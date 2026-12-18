@@ -41,6 +41,8 @@ export function CasaApp({ empresa, sair, ehAdmin, financeiro, gestao, dono, pend
     return () => removeEventListener("keydown", tecla);
   }, [router]);
   useEffect(() => { if (busca) campo.current?.focus(); }, [busca]);
+  // Registra o service worker (deixa o app instalável e mostra aviso sem internet)
+  useEffect(() => { if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {}); }, []);
 
   function alternar() { if (innerWidth <= 1150) setAberto((a) => !a); else setRecolhido((r) => !r); }
   const lateral = !recolhido;

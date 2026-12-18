@@ -10,6 +10,8 @@ const CAMPOS = [
   { id: "email", nome: "E-mail", pistas: ["email", "e-mail", "mail"] },
   { id: "origem", nome: "Origem", pistas: ["origem", "fonte", "source", "canal"] },
   { id: "tags", nome: "Tags", pistas: ["tags", "tag", "etiquetas"] },
+  { id: "documento", nome: "CPF ou CNPJ", pistas: ["cpf", "cnpj", "documento"] },
+  { id: "razao", nome: "Razão social (empresa)", pistas: ["razão", "razao", "empresa", "company"] },
 ] as const;
 type CampoId = (typeof CAMPOS)[number]["id"];
 
@@ -17,7 +19,7 @@ const caixa = "rounded-lg border border-linha bg-white px-3 py-2 text-sm outline
 
 export function Importador() {
   const [linhas, setLinhas] = useState<string[][]>([]);
-  const [mapa, setMapa] = useState<Record<CampoId, number>>({ nome: -1, telefone: -1, email: -1, origem: -1, tags: -1 });
+  const [mapa, setMapa] = useState<Record<CampoId, number>>({ nome: -1, telefone: -1, email: -1, origem: -1, tags: -1, documento: -1, razao: -1 });
   const [dups, setDups] = useState<{ telefones: Set<string>; emails: Set<string> } | null>(null);
   const [incluirDup, setIncluirDup] = useState(false);
   const [resultado, setResultado] = useState<string | null>(null);
@@ -29,10 +31,18 @@ export function Importador() {
   async function aoEscolher(e: React.ChangeEvent<HTMLInputElement>) {
     const arq = e.target.files?.[0];
     if (!arq) return;
-    const l = lerCsv(await arq.text());
+    let l: string[][];
+    try {
+      if (/\.xlsx$/i.test(arq.name)) {
+        const { default: lerXlsx } = await import("read-excel-file/browser");
+        const linhasX = (await lerXlsx(arq))[0]?.data ?? [];
+        l = linhasX.map((r) => r.map((c) => (c == null ? "" : c instanceof Date ? c.toISOString().slice(0, 10) : String(c))));
+      } else l = lerCsv(await arq.text());
+    } catch { setResultado("Não consegui ler este arquivo. Use .csv ou .xlsx (Excel) e tente de novo."); return; }
+    l = l.filter((r) => r.some((c) => c.trim() !== ""));
     setLinhas(l); setResultado(null); setDups(null);
     // Adivinha as colunas pelo título
-    const novo = { nome: -1, telefone: -1, email: -1, origem: -1, tags: -1 } as Record<CampoId, number>;
+    const novo = { nome: -1, telefone: -1, email: -1, origem: -1, tags: -1, documento: -1, razao: -1 } as Record<CampoId, number>;
     for (const c of CAMPOS) novo[c.id] = (l[0] ?? []).findIndex((h) => c.pistas.some((p) => h.trim().toLowerCase().includes(p)));
     setMapa(novo);
   }
@@ -43,6 +53,8 @@ export function Importador() {
     email: mapa.email >= 0 ? (r[mapa.email] ?? "") : "",
     origem: mapa.origem >= 0 ? (r[mapa.origem] ?? "") : "",
     tags: mapa.tags >= 0 ? (r[mapa.tags] ?? "") : "",
+    documento: mapa.documento >= 0 ? (r[mapa.documento] ?? "") : "",
+    razao: mapa.razao >= 0 ? (r[mapa.razao] ?? "") : "",
   })), [dados, mapa]);
 
   // Marca cada linha: sem nome, duplicada na empresa, duplicada dentro do arquivo
@@ -88,8 +100,9 @@ export function Importador() {
       {resultado && (
         <p className="mb-4 rounded-lg bg-salvia/40 px-4 py-2 text-sm">{resultado} <Link href="/contatos" className="underline">Ver contatos</Link></p>
       )}
-      <p className="mb-2 text-sm">1. Escolha um arquivo <strong>.csv</strong> (a primeira linha deve ter os títulos das colunas).</p>
-      <input type="file" accept=".csv,text/csv" onChange={aoEscolher} className="mb-6 text-sm" />
+      <p className="mb-2 text-sm">1. Escolha uma planilha <strong>.xlsx</strong> (Excel) ou <strong>.csv</strong>. A primeira linha deve ter os títulos das colunas. Até 2.000 contatos por vez.</p>
+      <input type="file" accept=".csv,text/csv,.xlsx" onChange={aoEscolher} className="mb-2 text-sm" />
+      <p className="mb-6 text-xs text-suave"><a className="text-bronze underline" href={"data:text/csv;charset=utf-8," + encodeURIComponent("\uFEFFnome;telefone;email;origem;tags;cpf ou cnpj;razão social\nMaria Souza;(65) 99999-0000;maria@exemplo.com;Instagram;vip;123.456.789-00;\n")} download="modelo-contatos-clientiva.csv">Baixar planilha modelo</a></p>
 
       {dados.length > 0 && (
         <>
@@ -109,7 +122,7 @@ export function Importador() {
           <p className="mb-2 text-sm">3. Prévia (primeiras 8 linhas de {total}):</p>
           <div className="mb-4 overflow-x-auto rounded-xl border border-linha bg-white shadow-[0_1px_2px_rgba(45,44,51,0.05)]">
             <table className="w-full text-left text-xs">
-              <thead className="bg-areia"><tr><th className="p-2">Situação</th>{CAMPOS.map((c) => <th key={c.id} className="p-2">{c.nome}</th>)}</tr></thead>
+              <thead className="bg-areia"><tr><th className="p-2">Situação</th>{CAMPOS.slice(0, 5).map((c) => <th key={c.id} className="p-2">{c.nome}</th>)}</tr></thead>
               <tbody>
                 {registros.slice(0, 8).map((r, i) => (
                   <tr key={i} className="border-t border-linha">

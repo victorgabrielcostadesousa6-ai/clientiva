@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
 import { cookies } from "next/headers";
 import "./globals.css";
@@ -9,7 +9,10 @@ const inter = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-inter" }
 export const metadata: Metadata = {
   title: "Clientiva",
   description: "CRM para quem vende pela internet",
+  appleWebApp: { capable: true, title: "Clientiva", statusBarStyle: "black-translucent" },
+  icons: { apple: "/apple-touch-icon.png" },
 };
+export const viewport: Viewport = { themeColor: "#781f3e" };
 
 // Faixa de aviso: só aparece no ambiente de testes (QA), nunca na produção
 const ehQA = process.env.NEXT_PUBLIC_AMBIENTE === "qa" || (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").includes("cxrvzjywfoxfabgoenuc");

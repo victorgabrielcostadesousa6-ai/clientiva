@@ -1,3 +1,4 @@
+import { InstalarApp } from "@/components/instalar-app";
 import { AtivarPush } from "@/components/ativar-push";
 import { salvarPreferencias } from "../notificacoes-actions";
 import { TIPOS_NOTIF } from "@/lib/notif-tipos";
@@ -150,6 +151,12 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
           </form>
         </section>
       )}
+
+      <section className="mb-10">
+        <h2 className="mb-3 text-base font-semibold">Aplicativo no celular</h2>
+        <p className="mb-2 max-w-2xl text-sm text-suave">Instale a Clientiva na tela inicial do celular ou do computador, sem loja de aplicativos. Se o botão não aparecer, abra o menu do navegador e escolha instalar ou adicionar à tela inicial.</p>
+        <InstalarApp />
+      </section>
 
       {dono && empForm?.codigo && (
         <section className="mb-10">

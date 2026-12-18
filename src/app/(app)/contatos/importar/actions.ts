@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { empresaAtual } from "@/lib/empresa";
 import { chaveTelefone } from "@/lib/csv";
 
-export type LinhaImport = { nome: string; telefone: string; email: string; origem: string; tags: string };
+export type LinhaImport = { nome: string; telefone: string; email: string; origem: string; tags: string; documento: string; razao: string };
 
 // Diz quais telefones/e-mails da planilha já existem na empresa.
 export async function verificarDuplicados(telefones: string[], emails: string[]) {
@@ -34,6 +34,11 @@ export async function importarContatos(linhas: LinhaImport[]) {
     telefone: l.telefone.trim() || null,
     email: l.email.trim().toLowerCase() || null,
     origem_id: porNome.get(l.origem.trim().toLowerCase()) ?? null,
+    ...(() => {
+      const doc = l.documento.replace(/\D/g, "").slice(0, 20);
+      const razao = l.razao.trim().slice(0, 120);
+      return { documento: doc || null, razao_social: razao || null, tipo_pessoa: doc.length === 14 || razao ? "pj" : "pf" };
+    })(),
     tags: l.tags.split(/[,;|]/).map((t) => t.trim()).filter(Boolean),
   }));
 

@@ -1,4 +1,17 @@
-// Service worker da Clientiva: mostra as notificações recebidas por push
+// Service worker da Clientiva: deixa o app instalável, mostra aviso sem internet e recebe notificações push
+const VERSAO = "clientiva-v1";
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(VERSAO).then((c) => c.add("/offline.html")).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", (event) => {
+  event.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSAO).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+// Só páginas navegadas ganham a tela de "sem internet"; dados e telas nunca são guardados (cada empresa vê só o seu)
+self.addEventListener("fetch", (event) => {
+  if (event.request.mode === "navigate") {
+    event.respondWith(fetch(event.request).catch(() => caches.match("/offline.html")));
+  }
+});
 self.addEventListener("push", (event) => {
   let d = { titulo: "Clientiva", corpo: "", link: "/" };
   try { d = { ...d, ...event.data.json() }; } catch {}
