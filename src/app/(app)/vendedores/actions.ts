@@ -40,3 +40,13 @@ export async function salvarMetaV(usuarioId: string, f: FormData) {
   await supabase.from("metas").upsert({ empresa_id: empresaId, usuario_id: usuarioId, mes, valor }, { onConflict: "empresa_id,usuario_id,mes" });
   revalidatePath("/vendedores");
 }
+
+export async function criarComSenhaProvisoria(_: { erro?: string; senha?: string; email?: string } | undefined, f: FormData) {
+  const { supabase, empresaId } = await empresaAtual();
+  if (!empresaId) return { erro: "Sem empresa." };
+  const email = String(f.get("email") ?? "").trim().toLowerCase();
+  const { data, error } = await supabase.rpc("criar_usuario_provisorio", { p_empresa: empresaId, p_email: email, p_nome: String(f.get("nome") ?? ""), p_papel: String(f.get("papel") ?? "vendedor") });
+  if (error || typeof data !== "string") return { erro: error?.message ?? "Não foi possível criar." };
+  revalidatePath("/vendedores");
+  return { senha: data, email };
+}

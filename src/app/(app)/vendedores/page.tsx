@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { empresaAtual } from "@/lib/empresa";
 import { mesAtual } from "@/lib/datas";
+import { CopiarLink } from "@/components/copiar-link";
+import { SenhaProvisoria } from "@/components/senha-provisoria";
 import { convidarVendedor, cancelarConviteV, mudarPapelV, removerVendedor, salvarMetaV } from "./actions";
 
 const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -18,7 +20,7 @@ export default async function Vendedores() {
     supabase.from("metas").select("usuario_id, valor").eq("mes", mesISO),
     supabase.from("negocios").select("responsavel_id, valor").eq("status", "ganho").gte("fechado_em", inicio.toISOString()).lt("fechado_em", fim.toISOString()).limit(5000),
     supabase.from("negocios").select("responsavel_id").eq("status", "aberto").limit(5000),
-    gerencia ? supabase.from("convites").select("id, email, papel, aceito").order("criado_em", { ascending: false }).limit(30) : Promise.resolve({ data: [] as { id: string; email: string; papel: string; aceito: boolean }[] }),
+    gerencia ? supabase.from("convites").select("id, email, papel, aceito, token, expira_em").order("criado_em", { ascending: false }).limit(30) : Promise.resolve({ data: [] as { id: string; email: string; papel: string; aceito: boolean; token: string; expira_em: string }[] }),
   ]);
   const caixa = "h-9 rounded-lg border border-linha bg-white px-3 text-sm";
   const lista = membros?.filter((m) => m.papel !== "dono" || true) ?? [];
@@ -72,12 +74,13 @@ export default async function Vendedores() {
             {dono ? <select name="papel" className={caixa}><option value="vendedor">vendedor</option><option value="gestor">gestor</option></select> : <input type="hidden" name="papel" value="vendedor" />}
             <button className="h-9 rounded-lg bg-champanhe px-4 text-sm font-semibold">Convidar</button>
           </form>
-          <p className="mb-3 text-xs text-suave">A pessoa abre a tela “Recebi um convite” (/cadastro) com este e-mail, cria a senha e entra direto na empresa. Depois, defina a meta dela acima.</p>
+          <p className="mb-3 text-xs text-suave">Sem e-mail por enquanto: copie o link do convite e envie pelo WhatsApp. O link vale 7 dias, serve uma vez só e é preso ao e-mail informado. Ou crie o acesso já com uma senha provisória, que a pessoa troca no primeiro login.</p>
+          <SenhaProvisoria dono={dono} />
           {!!convites?.length && (
             <ul className="divide-y divide-linha rounded-[13px] border border-linha bg-card">
               {convites.map((c) => (
-                <li key={c.id} className="flex items-center justify-between px-4 py-2 text-sm"><span>{c.email} · {c.papel} · <span className="text-suave">{c.aceito ? "aceito" : "pendente"}</span></span>
-                  {!c.aceito && <form action={cancelarConviteV.bind(null, c.id)}><button className="text-xs text-red-800/80 underline">cancelar</button></form>}</li>
+                <li key={c.id} className="flex items-center justify-between px-4 py-2 text-sm"><span>{c.email} · {c.papel} · <span className="text-suave">{c.aceito ? "aceito" : new Date(c.expira_em) < new Date() ? "expirado" : "pendente"}</span></span>
+                  {!c.aceito && <span className="flex gap-3">{new Date(c.expira_em) > new Date() && <CopiarLink token={c.token} />}<form action={cancelarConviteV.bind(null, c.id)}><button className="text-xs text-red-800/80 underline">cancelar</button></form></span>}</li>
               ))}
             </ul>
           )}

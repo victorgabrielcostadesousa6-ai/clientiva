@@ -28,6 +28,10 @@ export async function proxy(request: NextRequest) {
   if (!data.user && !publica) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
+  // Senha provisória: só libera o sistema depois de trocar a senha
+  if (data.user && data.user.app_metadata?.trocar_senha === true && !caminho.startsWith("/trocar-senha") && !caminho.startsWith("/auth/")) {
+    return NextResponse.redirect(new URL("/trocar-senha", request.url));
+  }
   if (data.user && emLogin) {
     return NextResponse.redirect(new URL("/", request.url));
   }

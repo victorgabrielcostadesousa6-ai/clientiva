@@ -1,36 +1,30 @@
-"use client";
 import Link from "next/link";
-import { useActionState } from "react";
-import { cadastrar } from "./actions";
+import { criarClienteServidor } from "@/lib/supabase/server";
+import { FormCadastro } from "./form";
 
-const campo = "mb-4 w-full rounded-lg border border-linha bg-marfim px-3 py-2 outline-none focus:border-champanhe";
-
-export default function Cadastro() {
-  const [estado, acao, pendente] = useActionState(cadastrar, undefined);
+export default async function Cadastro({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
+  const { t = "" } = await searchParams;
+  const supabase = await criarClienteServidor();
+  const { data } = t ? await supabase.rpc("convite_info", { p_token: t }) : { data: null };
+  const info = data as { email: string; papel: string; empresa: string } | null;
   return (
     <main className="flex min-h-screen items-center justify-center p-6">
-      <form action={acao} className="w-full max-w-sm rounded-2xl border border-champanhe/40 bg-white shadow-[0_1px_2px_rgba(45,44,51,0.05)] p-8 shadow-sm">
+      <div className="w-full max-w-sm rounded-2xl border border-champanhe/40 bg-white p-8 shadow-sm">
         <h1 className="text-3xl font-semibold">Clientiva</h1>
-        <p className="mb-6 mt-1 text-sm text-bronze">Crie seu acesso com o e-mail em que recebeu o convite.</p>
-        {estado?.ok ? (
-          <p className="text-sm">Quase lá! Enviamos um e-mail de confirmação. Abra o link para ativar a conta e depois <Link href="/login" className="text-bronze underline">entre aqui</Link>.</p>
+        {info ? (
+          <>
+            <p className="mb-6 mt-1 text-sm text-bronze">Você foi convidado para <b>{info.empresa}</b> como {info.papel}. Crie sua senha para entrar.</p>
+            <FormCadastro token={t} email={info.email} />
+          </>
         ) : (
           <>
-            <label className="mb-1 block text-sm">Nome</label>
-            <input name="nome" required className={campo} />
-            <label className="mb-1 block text-sm">E-mail do convite</label>
-            <input name="email" type="email" required className={campo} />
-            <label className="mb-1 block text-sm">Senha (mín. 8 caracteres)</label>
-            <input name="senha" type="password" required minLength={8} className={campo} />
-            {estado?.erro && <p className="mb-3 text-sm text-red-800/80">{estado.erro}</p>}
-            <button disabled={pendente} className="w-full rounded-lg bg-champanhe py-2.5 font-medium text-grafite hover:opacity-90 disabled:opacity-60">
-              {pendente ? "Criando..." : "Criar acesso"}
-            </button>
-            <p className="mt-4 text-center text-sm"><Link href="/login" className="text-bronze underline">Já tenho conta</Link></p>
-            <p className="mt-3 text-center text-xs text-grafite/60">Ao criar o acesso, você aceita os <Link href="/termos" className="underline">Termos</Link> e a <Link href="/privacidade" className="underline">Política de privacidade</Link>.</p>
+            <p className="mb-4 mt-1 text-sm text-bronze">O cadastro é só por convite.</p>
+            <p className="text-sm">Este link é inválido, já foi usado ou expirou. Peça um novo link ao gestor ou dono da sua empresa.</p>
           </>
         )}
-      </form>
+        <p className="mt-4 text-center text-sm"><Link href="/login" className="text-bronze underline">Já tenho conta</Link></p>
+        <p className="mt-3 text-center text-xs text-grafite/60">Ao criar o acesso, você aceita os <Link href="/termos" className="underline">Termos</Link> e a <Link href="/privacidade" className="underline">Política de privacidade</Link>.</p>
+      </div>
     </main>
   );
 }

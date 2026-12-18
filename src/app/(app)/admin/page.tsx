@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { empresaAtual } from "@/lib/empresa";
+import { CopiarLink } from "@/components/copiar-link";
 import { criarEmpresa, definirAtiva } from "./actions";
+import { DonoProvisorio } from "@/components/dono-provisorio";
 
 const caixa = "rounded-lg border border-linha bg-white px-3 py-2 text-sm outline-none focus:border-champanhe";
 
@@ -10,7 +12,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   if (!ehAdmin) redirect("/");
   // A administração enxerga todas as empresas (política do banco para administradores).
   const { data: empresas } = await supabase.from("empresas").select("id, nome, plano, ativa, criado_em").order("criado_em", { ascending: false });
-  const { data: convites } = await supabase.from("convites").select("empresa_id, email, aceito").eq("papel", "dono");
+  const { data: convites } = await supabase.from("convites").select("empresa_id, email, aceito, token, expira_em").eq("papel", "dono");
 
   return (
     <>
@@ -32,7 +34,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
             <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
               <div>
                 <p className="font-medium">{e.nome} <span className={`ml-1 rounded-full px-2 py-0.5 text-xs ${e.ativa ? "bg-salvia/60" : "bg-areia text-grafite/60"}`}>{e.ativa ? "ativa" : "desativada"}</span></p>
-                <p className="text-xs text-grafite/70">plano {e.plano}{dono ? ` · dono convidado: ${dono.email} (${dono.aceito ? "aceito" : "pendente"})` : ""}</p>
+                <p className="text-xs text-grafite/70">plano {e.plano}{dono ? ` · dono convidado: ${dono.email} (${dono.aceito ? "aceito" : "pendente"})` : ""}{dono && !dono.aceito && <> · <CopiarLink token={dono.token} /></>}</p>
+                <DonoProvisorio empresa={e.id} />
               </div>
               <form action={definirAtiva.bind(null, e.id, !e.ativa)}>
                 <button className="text-xs text-bronze underline">{e.ativa ? "desativar" : "reativar"}</button>
