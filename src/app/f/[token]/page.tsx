@@ -1,3 +1,4 @@
+import { TEXTO_CONSENTIMENTO } from "@/lib/lgpd";
 import { notFound } from "next/navigation";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { enviarLead } from "./actions";
@@ -26,6 +27,7 @@ export default async function FormularioPublico({ params, searchParams }: { para
               <input name="telefone" maxLength={30} placeholder="WhatsApp / telefone" className={campo} />
               <input name="email" type="email" maxLength={160} placeholder="E-mail (opcional)" className={campo} />
               <textarea name="mensagem" maxLength={1000} rows={3} placeholder="Como podemos ajudar?" className="mb-4 w-full rounded-[9px] border border-linha bg-white px-3 py-2 text-sm outline-none focus:border-champanhe" />
+              <label className="mb-4 flex items-start gap-2 text-xs text-grafite/70"><input type="checkbox" name="consentimento" required className="mt-0.5" /><span>{TEXTO_CONSENTIMENTO} <a href="/privacidade" target="_blank" className="underline">Ler política</a></span></label>
               <input type="hidden" name="campanha" value={utm_campaign.slice(0, 120)} />
               <input type="hidden" name="fonte" value={utm_source.slice(0, 60)} />
               <input name="site" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" />

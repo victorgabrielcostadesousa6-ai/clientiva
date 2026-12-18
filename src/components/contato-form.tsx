@@ -1,15 +1,18 @@
 "use client";
 import { startTransition, useActionState, useState } from "react";
-import { salvarContato } from "@/app/(app)/contatos/actions";
+import { mostrarDocumento, salvarContato } from "@/app/(app)/contatos/actions";
 
 type Contato = { id: string; nome: string; telefone: string | null; email: string | null; origem_id: string | null; tags: string[]; observacoes: string | null; status?: string; aniversario?: string | null; tipo_pessoa?: string; documento?: string | null; razao_social?: string | null; organizacao_nome?: string | null; campanha?: string | null; fonte_utm?: string | null; campos?: Record<string, string> };
 export type CampoDef = { id: string; nome: string; tipo: string };
 
 const campo = "mb-4 w-full rounded-lg border border-linha bg-white px-3 py-2 outline-none focus:border-champanhe";
 
-export function ContatoForm({ contato, origens, camposDef = [], organizacoes = [] }: { contato?: Contato; origens: { id: string; nome: string }[]; camposDef?: CampoDef[]; organizacoes?: string[] }) {
+export function ContatoForm({ contato, origens, camposDef = [], organizacoes = [], podeVerDoc = false }: { podeVerDoc?: boolean; contato?: Contato; origens: { id: string; nome: string }[]; camposDef?: CampoDef[]; organizacoes?: string[] }) {
   const [estado, acao, pendente] = useActionState(salvarContato.bind(null, contato?.id ?? null), undefined);
   const [pj, setPj] = useState(contato?.tipo_pessoa === "pj");
+  // Em contato já salvo, CPF/CNPJ aparece mascarado até a pessoa pedir para ver ou alterar
+  const [doc, setDoc] = useState<{ valor: string; livre: boolean }>({ valor: contato?.documento ?? "", livre: !contato?.documento });
+  const editando = !!contato?.documento;
   return (
     <form onSubmit={(e) => { e.preventDefault(); const dados = new FormData(e.currentTarget); startTransition(() => acao(dados)); }} className="max-w-xl">
       {estado?.duplicado && <input type="hidden" name="ignorar_duplicado" value="1" />}
@@ -20,7 +23,14 @@ export function ContatoForm({ contato, origens, camposDef = [], organizacoes = [
       <label className="mb-1 block text-sm">{pj ? "Nome do contato na empresa *" : "Nome *"}</label>
       <input name="nome" required defaultValue={contato?.nome} className={campo} />
       <label className="mb-1 block text-sm">{pj ? "CNPJ" : "CPF"}</label>
-      <input name="documento" defaultValue={contato?.documento ?? ""} maxLength={20} placeholder={pj ? "00.000.000/0000-00" : "000.000.000-00"} className={campo} />
+      <div className="mb-4 flex gap-2">
+        <input name="documento" value={doc.valor} readOnly={!doc.livre} onChange={(e) => setDoc({ valor: e.target.value, livre: true })} maxLength={20} placeholder={pj ? "00.000.000/0000-00" : "000.000.000-00"} className={campo.replace("mb-4 ", "") + (doc.livre ? "" : " bg-areia")} />
+        {editando && !doc.livre && (<>
+          {podeVerDoc && <button type="button" onClick={async () => { const v = await mostrarDocumento(contato!.id); if (v) setDoc({ valor: v, livre: true }); }} className="shrink-0 rounded-lg border border-linha bg-white px-3 text-sm hover:bg-areia">Mostrar</button>}
+          <button type="button" onClick={() => setDoc({ valor: "", livre: true })} className="shrink-0 rounded-lg border border-linha bg-white px-3 text-sm hover:bg-areia">Alterar</button>
+        </>)}
+        {doc.livre && editando && <input type="hidden" name="documento_alterado" value="1" />}
+      </div>
       {pj && (<><label className="mb-1 block text-sm">Razão social</label>
       <input name="razao_social" defaultValue={contato?.razao_social ?? ""} maxLength={120} className={campo} /></>)}
       <div className="grid gap-x-4 sm:grid-cols-2">

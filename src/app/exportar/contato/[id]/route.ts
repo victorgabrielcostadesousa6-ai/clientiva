@@ -1,11 +1,13 @@
+import { registrarEvento } from "@/lib/lgpd";
 import { empresaAtual } from "@/lib/empresa";
 
 // LGPD: todos os dados de um contato em JSON (o RLS limita ao que o usuário pode ver).
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { supabase } = await empresaAtual();
+  const { supabase, empresaId } = await empresaAtual();
   const { data: contato } = await supabase.from("contatos").select("*").eq("id", id).maybeSingle();
   if (!contato) return new Response("Não encontrado", { status: 404 });
+  await registrarEvento(supabase, empresaId, "exportar", "contato", id, { motivo: "dados do titular" });
   const [interacoes, tarefas, negocios] = await Promise.all([
     supabase.from("interacoes").select("tipo, descricao, data").eq("contato_id", id).order("data"),
     supabase.from("tarefas").select("titulo, data_hora, concluida").eq("contato_id", id),

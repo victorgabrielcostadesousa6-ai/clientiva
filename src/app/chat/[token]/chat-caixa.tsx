@@ -45,6 +45,7 @@ export function ChatCaixa({ token, nome }: { token: string; nome: string }) {
           <input name="nome" required maxLength={120} placeholder="Seu nome" className={campo} />
           <input name="contato" maxLength={160} placeholder="WhatsApp ou e-mail (opcional)" className={campo} />
           <textarea name="texto" required maxLength={1000} rows={3} placeholder="Como podemos ajudar?" className="mb-2 w-full rounded-lg border border-[#e4d8cc] bg-white px-3 py-2 text-sm outline-none focus:border-[#781f3e]" />
+          <label className="mb-2 flex items-start gap-2 text-xs text-[#5a4a4c]"><input type="checkbox" name="consentimento" required className="mt-0.5" /><span>Concordo que a empresa use meus dados para responder ao meu contato, conforme a <a href="/privacidade" target="_blank" className="underline">Política de Privacidade</a>.</span></label>
           <input name="site" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" />
           {erro && <p className="mb-2 text-xs text-red-700">{erro}</p>}
           <button className="h-10 w-full rounded-lg bg-[#781f3e] text-sm font-semibold text-white">Iniciar conversa</button>

@@ -1,4 +1,5 @@
 "use server";
+import { TEXTO_CONSENTIMENTO, VERSAO_POLITICA } from "@/lib/lgpd";
 import { redirect } from "next/navigation";
 import { criarClienteServidor } from "@/lib/supabase/server";
 
@@ -15,6 +16,9 @@ export async function enviarLead(token: string, f: FormData) {
     p_mensagem: String(f.get("mensagem") ?? ""),
     p_campanha: String(f.get("campanha") ?? "").slice(0, 120) || null,
     p_fonte: String(f.get("fonte") ?? "").slice(0, 60) || null,
+    p_consentimento: f.get("consentimento") === "on",
+    p_texto_consent: TEXTO_CONSENTIMENTO,
+    p_versao: VERSAO_POLITICA,
   });
   redirect(`/f/${token}?${data ? "ok=1" : "erro=1"}`);
 }

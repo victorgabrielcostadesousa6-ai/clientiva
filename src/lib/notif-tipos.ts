@@ -10,5 +10,6 @@ export const TIPOS_NOTIF: Record<string, string> = {
   convite_aceito: "Convite aceito",
   meta_atingida: "Meta atingida",
   mensagem_nova: "Nova mensagem na caixa de entrada",
+  exportacao: "Exportação de dados da empresa",
   aniversario: "Aniversário de contato",
 };

@@ -87,6 +87,7 @@ export function MenuLateral({ empresa, sair, ehAdmin, financeiro, gestao, dono, 
   const rodape: Item[] = [
     { href: "/configuracoes", nome: "Configurações", icone: "config" },
     ...(dono ? [{ href: "/whatsapp", nome: "Agente de WhatsApp", icone: "config" }] : []),
+    ...(dono ? [{ href: "/auditoria", nome: "Auditoria", icone: "lista" }] : []),
     ...(ehAdmin ? [{ href: "/admin", nome: "Administração", icone: "admin" }] : []),
   ];
   const todos = [...secoes.flatMap((x) => x.itens), ...rodape].map((i) => i.href);

@@ -1,4 +1,5 @@
 "use server";
+import { ipDoPedido, registrarEvento } from "@/lib/lgpd";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { empresaAtual } from "@/lib/empresa";
@@ -39,7 +40,9 @@ export async function salvarContato(id: string | null, _: { erro?: string; dupli
     }
   }
   const organizacao_id = await organizacaoPorNome(supabase, empresaId, String(f.get("organizacao") ?? ""));
-  const campos = { ...base, campos: extras, organizacao_id };
+  const campos: Record<string, unknown> = { ...base, campos: extras, organizacao_id };
+  // CPF/CNPJ só muda quando a pessoa clicou em "Alterar"/"Mostrar" (o campo vem mascarado na tela)
+  if (id && f.get("documento_alterado") !== "1") delete campos.documento;
   const { error } = id
     ? await supabase.from("contatos").update(campos).eq("id", id)
     : await supabase.from("contatos").insert({ ...campos, empresa_id: empresaId, responsavel_id: usuarioId });
@@ -59,8 +62,16 @@ export async function apagarContato(id: string) {
 export async function anonimizarContato(id: string) {
   const { supabase, papel } = await empresaAtual();
   if (papel !== "dono" && papel !== "gestor") return;
-  await supabase.from("interacoes").delete().eq("contato_id", id);
-  await supabase.from("contatos").update({ nome: "Contato anonimizado", telefone: null, email: null, observacoes: null, tags: [], campos: {}, status: "descartado" }).eq("id", id);
+  await supabase.rpc("anonimizar_contato", { p_contato: id, p_ip: await ipDoPedido() });
   revalidatePath("/contatos");
   redirect("/contatos");
+}
+
+// Mostra o CPF/CNPJ completo (só dono/gestor) e deixa registro na auditoria
+export async function mostrarDocumento(contatoId: string): Promise<string | null> {
+  const { supabase, papel, empresaId } = await empresaAtual();
+  if (papel !== "dono" && papel !== "gestor") return null;
+  const { data } = await supabase.from("contatos").select("documento").eq("id", contatoId).maybeSingle();
+  await registrarEvento(supabase, empresaId, "mostrar_documento", "contatos", contatoId);
+  return data?.documento ?? null;
 }
