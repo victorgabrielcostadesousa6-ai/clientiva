@@ -43,3 +43,4 @@ next-env.d.ts
 # Seeds de teste (nunca vão para o Git)
 supabase/seed-teste.sql
 supabase/seed-qa.sql
+supabase/.qa-senha.txt
