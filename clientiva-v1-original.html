@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clientiva • CRM</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#211a1b;--mut:#69575a;--line:#e7dacd;--green:#781f3e;--wash:#f3e0e5}
+body{margin:0;background:#fbf5e9;color:var(--ink);font:14px "Segoe UI",Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit;min-width:0}
+button,a{cursor:pointer;transition:.16s;text-decoration:none}
+button,.btn,input,select,textarea{background:white;border:1px solid #dce2e9;border-radius:9px;padding:0 14px;height:39px}
+button,.btn,.row,header,.person,.search,.brand,nav button{display:flex;align-items:center;gap:9px}
+button,.btn{justify-content:center;font-weight:600;font-size:13px;white-space:nowrap}
+button:hover,.btn:hover{background:#f2e5da;border-color:#c7d1db}
+button:focus-visible,input:focus,select:focus,textarea:focus,a:focus-visible{outline:3px solid #a9506c}
+.primary{background:var(--green);color:white;border-color:transparent;box-shadow:0 2px 4px #00756120}
+.primary:hover{background:#5a142e}
+svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.between,header{justify-content:space-between}.wrap{flex-wrap:wrap}.plain,nav button{background:transparent;border:0;color:var(--mut)}.plain{width:32px;height:32px;padding:0}
+aside{width:222px;position:fixed;inset:0 auto 0 0;background:white;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:0 15px;overflow:auto;z-index:3}
+.brand{height:78px;flex:none;font-size:25px;font-weight:700;letter-spacing:-1px;padding:0 10px}
+.brand svg{width:33px;height:33px;stroke:none}
+.workspace{height:55px;flex:none;justify-content:flex-start;margin:10px 0 30px;padding:0 10px;text-align:left}
+.workspace svg:last-child{margin-left:auto;width:15px}
+small,.mut,.person{font-size:13px;color:var(--mut);font-weight:400}
+small{display:block;font-size:12px}
+nav{display:grid;gap:5px}
+nav button{width:100%;justify-content:flex-start;gap:13px;padding:0 13px;font-size:14px;height:43px;font-weight:500;color:#536176}
+nav svg{width:20px;height:20px}
+nav button.active,.active{background:var(--wash);color:var(--green);font-weight:600}
+nav span{margin-left:auto;background:#edf1f6;border-radius:6px;padding:2px 7px;font-size:12px}
+.caption{color:#8390a2;font-size:10.5px;font-weight:700;letter-spacing:1.3px;margin:0 12px 12px}
+.bottom{margin-top:auto;padding:40px 0 16px}
+.profile{border-top:1px solid var(--line);padding:20px 6px;margin-top:16px;overflow-wrap:anywhere}
+.profile b{font-size:13px}
+main{margin-left:222px}
+header{height:68px;background:#fff;border-bottom:1px solid var(--line);padding:0 3%;gap:14px}
+.search{width:clamp(200px,23vw,360px);background:#fbf5e9;color:#748095;border:1px solid var(--line);font-weight:400;justify-content:start;padding:0 10px}
+kbd{font-family:inherit;font-size:11px;border:1px solid var(--line);padding:2px 5px;border-radius:4px;margin-left:auto;background:white}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.bell{position:relative}.bell:after{content:"";position:absolute;background:#ec6666;width:7px;height:7px;border:2px solid white;border-radius:50%;top:3px;right:5px}
+#page{max-width:1680px;margin:auto;padding:29px 3% 48px}
+h1,h2,p{margin:0}h1{font-size:29px;letter-spacing:-1px;line-height:1.25}h2{font-size:16px;letter-spacing:-.3px}
+.title{margin-bottom:23px}.title p{margin-top:5px;color:var(--mut)}
+.box,.deal{border:1px solid var(--line);background:white;box-shadow:0 2px 4px #192f4906,0 1px 2px #192f4904;border-radius:13px}
+.grid,.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.metric{padding:17px 18px;position:relative;overflow:hidden}
+.metric .row{font-size:13px;font-weight:500;color:#526078}
+.tile,.av{display:grid;place-items:center;flex:none;background:var(--bg,var(--wash));color:var(--c,var(--green));width:32px;height:32px;border-radius:9px}
+.av{border-radius:50%;font-size:12px;font-weight:600;width:36px;height:36px}
+.metric strong{display:block;font-size:clamp(22px,1.8vw,32px);overflow-wrap:anywhere;max-width:100%;letter-spacing:-.85px;margin-top:10px;position:relative;width:fit-content;background:white;padding-right:4px}
+.spark{position:absolute;bottom:17px;width:31%;height:37px;right:14px;stroke:var(--c);stroke-width:2}
+.tools{margin:26px 0 17px}
+.switch{background:#eee2d5;border-radius:10px;padding:4px;gap:1px}
+.switch button{height:32px;padding:0 12px;border:0;background:transparent;color:#617086}
+.switch .chosen{color:var(--ink);background:white;box-shadow:0 1px 4px #24375020;border-radius:7px}
+.tools select{font-size:13px;font-weight:500}
+.col{border-radius:13px;background:#f2e8dc;padding:0 10px 12px;min-width:0;border-top:3px solid var(--c);min-height:310px}
+.col.over{outline:2px dashed var(--c)}
+.stage{padding:14px 5px 15px}.stage b{letter-spacing:-.2px}.stage small{margin:5px 0 0 17px;font-size:13px}
+.count{font-size:12px;font-weight:600;background:#e9dbcf;color:#566278;border-radius:6px;padding:1px 6px}
+.stage button{width:23px;height:23px}
+.deal{display:block;text-align:left;width:100%;padding:14px 15px 15px;height:auto;white-space:normal;margin-bottom:11px;cursor:grab;overflow-wrap:anywhere}
+.deal:hover{background:white;transform:translateY(-2px);box-shadow:0 5px 14px #172e4410}
+.tag{font-size:11px;font-weight:600;background:var(--bg);color:var(--c);border-radius:6px;padding:4px 8px}
+.deal b{display:block;font-size:15px;letter-spacing:-.25px;margin:12px 0 9px;font-weight:600}
+.person{gap:7px}.person .av{width:25px;height:25px;font-size:10px}
+.foot{border-top:1px solid #edf0f4;margin-top:15px;padding-top:13px;font-size:14px;letter-spacing:-.2px}
+.date{font-size:12px;font-weight:400;color:var(--mut);gap:5px;letter-spacing:0}.date svg{width:14px;height:14px}
+.red{color:#c34545}.add{background:transparent;color:var(--mut);border:1px dashed #c6d0da;width:100%;font-weight:500}
+.add:hover{background:white}
+.panel{padding:22px;margin-top:20px}.scroll{overflow:auto;margin-top:18px}
+table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}td,th{padding:15px 18px;border-bottom:1px solid var(--line)}
+th{background:#f9fafb;font-size:12px;color:var(--mut)}tr:last-child td{border:0}
+td button,.link{background:transparent;border:none;height:auto;padding:4px;color:var(--green)}
+.task{padding:13px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}
+.task input{accent-color:var(--green);width:19px;height:19px;cursor:pointer}
+.task button{flex:1;text-align:left;justify-content:start;white-space:normal;height:auto;background:none;border:0;padding:6px}
+.track{height:9px;border-radius:12px;background:#edf1f6;margin:9px 0 20px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:12px;background:var(--c)}
+dialog{width:min(460px,94vw);border:none;border-radius:18px;padding:24px;color:inherit;box-shadow:0 20px 70px #0d213433}
+dialog::backdrop,#shade{background:#0c1c3361;backdrop-filter:blur(3px)}
+dialog h2{font-size:21px}dialog p{line-height:1.6;margin:14px 0;color:var(--mut)}
+form,label{display:grid;gap:7px}form{gap:14px;margin-top:18px}label{font-weight:600;font-size:13px}
+label>*{width:100%;font-weight:400}textarea{height:70px;padding:9px}
+#results button{width:100%;justify-content:start;padding:10px;height:auto;margin-top:7px;white-space:normal;text-align:left}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);border-radius:10px;background:var(--ink);color:white;padding:12px 20px;z-index:5}
+#shade{position:fixed;inset:0;z-index:2;display:none}
+body.hide aside{display:none}body.hide main{margin:0}
+@media(max-width:1280px){.grid,.board{gap:11px}#page{padding-inline:2%}.col{padding-inline:7px}.deal{padding:12px}.metric{padding:15px 12px}.spark{width:26%;right:9px}.stage .row{gap:6px}.stage b{font-size:13px}}
+@media(max-width:1150px){aside{display:none}main{margin:0}body.show aside,body.show #shade{display:flex}}
+@media(max-width:910px){.grid,.board{grid-template-columns:repeat(2,minmax(0,1fr))}#page{padding:22px 16px}.search{width:34px;font-size:0;padding:7px;background:none;border:0}kbd{display:none}.title{gap:15px}.spark{width:26%}}
+@media(max-width:600px){.board{grid-template-columns:1fr}.col{min-height:0;padding-inline:10px}.deal{padding:15px}.spark,.crumb{display:none}.metric .row{font-size:12px;gap:6px}.metric{padding:12px 9px}.tile{width:25px;height:25px}.tile svg{width:16px}.metric strong{font-size:21px}.tools{margin:16px 0}.tools .row{flex-wrap:wrap}.tools select,.tools button{padding-inline:9px}.panel{padding:15px}header{height:58px}.stage b{font-size:15px}h1{font-size:26px}.grid{gap:9px}.title p{font-size:13px}}
+aside{background:#211a1b;color:#fbf5e9;border-color:#3e3032}
+aside .workspace{background:#302527;color:#fbf5e9;border-color:#594348}
+aside small,aside .caption,aside nav button,aside .plain{color:#dac8c4}
+aside nav button:hover,aside .plain:hover{background:#3a292e;color:#fff4e9}
+aside nav button.active{background:#781f3e;color:#fff4e9}
+aside nav span{background:#483337;color:#fff4e9}
+aside .profile{border-color:#49383b}
+.brand:not(.custom) svg path:first-child{fill:#c97892}
+header,.box,.deal,.deal:hover,.metric strong{background:#fffaf0}
+.brand.custom svg{width:158px;height:auto;overflow:visible}</style>
+<body>
+<aside></aside><div id="shade" onclick="menu()"></div><main><header></header><div id="page"></div></main>
+<dialog></dialog><div id="toast" role="status" hidden></div>
+<script>
+const paths={
+board:'M3 4h18v16H3z M9 4v16M15 4v16',list:'M8 5h13M8 12h13M8 19h13M3 5h.3M3 12h.3M3 19h.3',
+today:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M9 15l2 2 4-4',calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M8 3v4m8-4v4M3 10h18',
+people:'M15 20v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M13 7a4 4 0 11-8 0 4 4 0 018 0M17 4a4 4 0 010 7m0 3q5 0 5 6',
+funnel:'M3 4h18v2l-7 8v5l-4 2v-7L3 6z',chart:'M3 3v18h18M8 16v-5m5 5V5m5 11V8',
+search:'M17 10a7 7 0 11-14 0 7 7 0 0114 0m-2 5 6 6',plus:'M5 12h14M12 5v14',down:'M7 10l5 5 5-5',right:'M10 7l5 5-5 5',
+panel:'M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M9 4v16',
+bell:'M4 17h16l-2-4V9a6 6 0 10-12 0v4zM10 20q2 3 4 0',
+download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',filter:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 11-4 0 2 2 0 014 0M17 17a2 2 0 11-4 0 2 2 0 014 0',
+more:'M5 12h.2M12 12h.2M19 12h.2',x:'M6 6l12 12M18 6 6 18',
+money:'M12 2v20m5-15c0-5-10-5-10 0s10 4 10 10-10 5-10 0',
+case:'M3 7h18v13H3zM8 7V4h8v3M3 12q9 4 18 0M12 12v3',
+target:'M21 12a9 9 0 11-9-9m5 9a5 5 0 11-5-5m0 5 6-6m-1 1V4l3-3v3h3l-3 3z',
+win:'M8 3h8v7a4 4 0 01-8 0zM8 5H4q0 7 5 7m7-7h4q0 7-5 7M12 14v6m-4 1h8',
+help:'M21 12a9 9 0 11-18 0 9 9 0 0118 0M9 9a3 3 0 115 2l-2 2v1m0 3h.1',
+office:'M5 21V3h12v18M2 21h20M9 7h.1m4 0h.1M9 11h.1m4 0h.1M9 15h.1m4 0h.1'}
+const I=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" '+(k=='more'?'style="stroke-width:3"':'')+'><path d="'+paths[k]+'"/></svg>'
+
+const $=s=>document.querySelector(s), dlg=$('dialog'), E=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const cash=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})
+function day(i=0){let d=new Date();d.setDate(d.getDate()+i);return new Date(+d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+const today=day(),date=s=>s?.slice(0,10)==today?'Hoje':s?.slice(0,10)==day(1)?'Amanhã':s? s.slice(8,10)+' '+['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][+s.slice(5,7)-1]:'Sem data'
+const stages=['Novo lead','Em contato','Proposta enviada','Negociação','Ganho','Perdido'],colors=['#a26a73','#a5896d','#463638','#781f3e','#2ba267','#de6868']
+const palette=[['#2564be','#e5efff'],['#8152c2','#f1e9ff'],['#a45b16','#fff0d9'],['#087d6b','#dbf6ed'],['#bd4872','#fce6ef'],['#485b73','#e7edf5']]
+const tone=i=>'style="--c:'+palette[i%6][0]+';--bg:'+palette[i%6][1]+'"'
+const seed={company:'Empresa Demo',user:'Ana Martins',
+c:['Mariana Alves','Carlos Pereira','Fernanda Lima','Roberto Santos','Juliana Costa','Lucas Mendes','Beatriz Rocha','Rafael Silva','Camila Souza','Bruno Castro','Gabriela Dias','Daniel Oliveira','Patrícia Nunes','Pedro Lopes'].map((name,i)=>({name,phone:['(65) 99911-2233','(65) 99822-3344','(65) 99733-4455','(65) 99644-5566','(65) 99555-6677'][i]||'',email:i==2?'':name.split(' ')[0].toLowerCase()+'@exemplo.com',source:i<3?'Instagram':['Site','Indicação','Evento'][i%3],status:[3,12].includes(i)?'Cliente':i==4?'Descartado':'Lead',tag:['VIP','Novo'][i]||''})),
+d:[['Pacote mensal',0,2500,0,0,0],['Identidade visual',5,3600,0,1,1],['Gestão de redes sociais',6,1800,0,0,3],['Consultoria comercial',1,4800,1,2,0],['Site institucional',7,6200,1,3,2],['Campanha de lançamento',10,3200,1,0,4],['Plano anual',2,9000,2,4,-1],['Redesign de marca',8,4500,2,1,2],['Implantação de CRM',9,7500,3,3,0],['Mentoria estratégica',11,5400,3,2,3],['Serviço avulso',3,1200,4,4,-2],['Loja virtual',12,8500,4,3,-5],['Plano trimestral',4,3000,5,4,-4]].map(([name,c,value,s,t,i])=>({name,c,value,s,tag:['Marketing','Design','Consultoria','Tecnologia','Serviços'][t],date:day(i)})),
+t:['Cobrar retorno da Fernanda','Enviar proposta para Mariana','Ligar para o Carlos'].map((name,i)=>({name,c:[2,0,1][i],date:day(i?0:-1)+(i==2?'T14:00':'T10:00')}))}
+let db=seed,key='clientiva.crm.demo.1',view=0,mode=0,scope=0,q='',filter={},timer
+try{db=JSON.parse(localStorage.getItem(key))||seed}catch{}
+function toast(s){clearTimeout(timer);$('#toast').textContent=s;$('#toast').hidden=false;timer=setTimeout(()=>$('#toast').hidden=true,3300)}
+function save(){dlg.close();render();try{localStorage.setItem(key,JSON.stringify(db));toast('Alterações salvas neste navegador')}catch{toast('Armazenamento indisponível. Alterações apenas nesta sessão.')}}
+const screens=['Funil de vendas','Hoje','Contatos','Painel'],icons=['funnel','today','people','chart']
+const btn=(i,label,act,cl='')=>`<button type="button" class="${cl}" onclick="${act}">${I(i)}${label}</button>`
+const plain=(i,label,act,cl='')=>`<button type="button" class="plain ${cl}" aria-label="${label}" title="${label}" onclick="${act}">${I(i)}</button>`
+const avatar=(name,i)=>`<span class="av" ${tone(i)}>${E(name.trim().split(/ +/).slice(0,2).map(x=>x[0]).join('').toUpperCase())}</span>`
+const person=i=>`<span class="person">${avatar(db.c[i].name,[1,0,4,3,2,0,4,2,3,0,1,2][i]??i)}${E(db.c[i].name)}</span>`
+const sum=a=>a.reduce((n,d)=>n+d.value,0),stage=s=>db.d.filter(d=>d.s==s)
+matchMedia('(max-width:1150px)').onchange=()=>document.body.classList.remove('show','hide')
+function menu(){document.body.classList.toggle(innerWidth<=1150?'show':'hide')}
+function go(i){view=i;document.body.classList.remove('show');filter={};q='';render();scrollTo(0,0)}
+function render(){
+const pending=db.t.filter(t=>!t.done&&t.date.slice(0,10)<=today).length
+$('aside').innerHTML=`<div class="brand ${+db.logo ? 'custom' : ''}">${brandOptions[db.logo] || '<svg viewBox="0 0 36 36"><path fill="#781f3e" d="M34 10A17 17 0 1 0 34 26L26 22A8 8 0 1 1 26 14Z"/><path fill="#ddb4bf" d="M18 13 28 18 18 23 13 18Z"/></svg>Clientiva'}</div>
+<button class="workspace" onclick="settings()"><span class="tile">${I('office')}</span><span style="overflow:hidden;text-overflow:ellipsis">${E(db.company)}<small>Espaço de trabalho</small></span>${I('down')}</button>
+<div class="caption">MENU PRINCIPAL</div><nav>${[1,2,0,3].map(i=>btn(icons[i],(i?screens[i]:'Funil de vendas')+(i==1&&pending?'<span>'+pending+'</span>':''),'go('+i+')',view==i?'active':'')).join('')}</nav>
+<div class="bottom"><nav>${btn('filter','Configurações','settings()')}${btn('help','Central de ajuda','help()')}</nav><div class="profile row">${avatar(db.user,3)}<div><b>${E(db.user)}</b><small>Administrador</small></div>${plain('more','Editar perfil','settings()')}</div></div>`
+$('header').innerHTML=`<div class="row">${plain('panel','Alternar menu','menu()')}<span class="row mut crumb">Comercial ${I('right')}</span><b>${screens[view]}</b></div><div class="row">${btn('search','Buscar em tudo<kbd>Ctrl K</kbd>','searchAll()','search')}${plain('bell','Tarefas pendentes','go(1)',pending?'bell':'')}</div>`
+const actions=[btn('download','Exportar CSV','csv()')+btn('plus','Novo negócio',"edit('d')",'primary'),btn('plus','Nova tarefa',"edit('t')",'primary'),btn('download','Exportar CSV','csv()')+btn('people','Importar CSV','upload()')+btn('plus','Novo contato',"edit('c')",'primary'),btn('funnel','Ver funil','go(0)')]
+$('#page').innerHTML=`<div class="row between title wrap"><div><h1>${screens[view]}</h1><p>${['Acompanhe seus negócios em cada etapa da venda.',new Date().toLocaleDateString('pt-BR',{dateStyle:'full'}),db.c.length+' contatos cadastrados','Resultados acumulados da equipe'][view]}</p></div><div class="row wrap">${actions[view]}</div></div>`+ [pipeline,tasks,contacts,dashboard][view]()
+}
+function metrics(){
+let open=db.d.filter(d=>d.s<4),won=stage(4),closed=won.length+stage(5).length
+return '<div class="grid">'+[['case','Negócios abertos',open.length,'#9c4b63','#f5e5e9','0,31 10,24 20,26 32,15 43,19 53,10 64,14 76,6 87,10 99,2'],['money','Valor em aberto',cash(sum(open)),'#781f3e','#f3e0e5','0,32 11,28 20,19 30,24 40,17 49,21 61,9 70,14 81,6 90,10 99,2'],['win','Valor ganho',cash(sum(won)),'#231c1d','#ebe2df','0,32 12,29 22,22 33,26 46,17 57,18 69,9 79,14 90,6 99,4'],['target','Taxa de conversão',closed?(won.length*100/closed).toFixed(1).replace('.',',')+'%':'—','#a36b44','#f5e9d7','0,30 10,23 19,28 30,17 42,21 52,12 62,18 72,9 82,14 92,5 99,3']].map(([icon,title,v,c,b,pts],i)=>`<div class="box metric" style="--c:${c};--bg:${b}"><div class="row"><span class="tile">${I(icon)}</span>${title}</div><svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none"><title>Traçado ilustrativo, sem série histórica</title><defs><linearGradient id="g${i}" x2="0" y2="1"><stop stop-color="${c}" stop-opacity=".23"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><polygon points="${pts} 99,40 0,40" stroke="none" fill="url(#g${i})"/><polyline points="${pts}"/></svg><strong>${v}</strong></div>`).join('')+'</div>'
+}
+const tag=t=>`<span class="tag" ${tone(({'Marketing':0,'Design':1,'Consultoria':2,'Tecnologia':3,'Serviços':4,'Cliente':3,'Lead':0})[t]??5)}>${E(t||'Geral')}</span>`
+const due=d=>`<span class="date row ${d.date&&d.date<today&&d.s<4?'red':''}" title="Prazo ${E(d.date)}">${I('calendar')}${date(d.date)}</span>`
+function card(d){
+let i=db.d.indexOf(d)
+return `<button class="deal" draggable="true" ondragstart="drag=${i};event.dataTransfer.setData('text/plain',drag)" ondragend="drag=null;clearOver()" onclick="edit('d',${i})"><span class="row between">${tag(d.tag)}<span class="row mut">${I('more')}</span></span><b>${E(d.name)}</b>${person(d.c)}<span class="row foot between wrap">${cash(d.value)}${due(d)}</span></button>`
+}
+let drag=null
+function clearOver(){document.querySelectorAll('.over').forEach(e=>e.classList.remove('over'))}
+function drop(e,s){e.preventDefault();if(drag===null)return;db.d[drag].s=s;drag=null;save()}
+const options=(a,v)=>a.map((x,i)=>`<option value="${i}" ${i==v?'selected':''}>${E(x)}</option>`).join('')
+function deals(){return db.d.filter(d=>(scope==2||(scope?d.s>=4:d.s<4))&&(!filter.tag||filter.tag==d.tag)&&(!filter.q||match(d.name+' '+db.c[d.c].name,filter.q))&&(!filter.date||d.date&&d.date<=filter.date))}
+function pipeline(){
+let a=deals()
+return metrics()+`<div class="row between tools wrap"><div class="switch row">${['Quadro','Lista'].map((x,i)=>btn(i?'list':'board',x,'mode='+i+';render()',i==mode?'chosen':'')).join('')}</div><div class="row"><select aria-label="Situação" onchange="scope=+this.value;render()">${options(['Em aberto','Fechados','Todos os negócios'],scope)}</select>${btn('filter','Filtros','filters()',Object.values(filter).some(Boolean)?'active':'')}</div></div>`+
+(mode?table(['Negócio','Contato','Etapa','Valor','Prazo'],a.map(d=>[editLink('d',d),person(d.c),stages[d.s],cash(d.value),due(d)])):`<div class="board">${stages.map((x,i)=>{
+if(scope==1&&i<4||!scope&&i>3)return ''
+let items=a.filter(d=>d.s==i)
+return `<section class="col" style="--c:${colors[i]}" ondragover="event.preventDefault();clearOver();this.classList.add('over')" ondrop="drop(event,${i})"><div class="stage"><div class="row between"><div class="row"><i class="dot"></i><b>${x}</b><span class="count">${items.length}</span></div>${plain('plus','Adicionar em '+x,"edit('d',-1,"+i+")")}</div><small>${cash(sum(items))}</small></div>${items.map(card).join('')}${btn('plus','Adicionar negócio',"edit('d',-1,"+i+")",'add')}</section>`
+}).join('')}</div>`)
+}
+function dashboard(){
+let v=stages.map((_,i)=>sum(stage(i)))
+return metrics()+'<section class="panel box"><h2>Valor por etapa</h2>'+stages.map((s,i)=>`<div class="row between" style="margin-top:20px">${s} (${stage(i).length})<b>${cash(v[i])}</b></div><div class="track"><i style="--c:${colors[i]};width:${v[i]*100/Math.max(1,...v)}%"></i></div>`).join('')+'</section><p class="mut" style="margin-top:14px">Conversão = ganhos ÷ negócios fechados. Os minigráficos são ilustrativos.</p>'
+}
+function tasks(){
+return ['Atrasadas','Para hoje','Próximas','Concluídas'].map((title,i)=>{
+let a=db.t.filter(t=>{let d=t.date.slice(0,10);return (t.done?3:d<today?0:d==today?1:2)==i}).sort((a,b)=>a.date.localeCompare(b.date))
+return !a.length&&i!=1?'':`<section class="box panel"><h2>${title} · ${a.length}</h2>${a.map(t=>`<div class="row task"><input type="checkbox" aria-label="Concluir tarefa" ${t.done?'checked':''} onchange="db.t[${db.t.indexOf(t)}].done=this.checked;save()"><button onclick="edit('t',${db.t.indexOf(t)})"><span>${E(t.name)}<small class="${i?'':'red'}">${date(t.date)} às ${t.date.slice(11)} · ${E(db.c[t.c]?.name||'Sem contato')}</small></span></button></div>`).join('')||'<p class="mut">Nenhuma tarefa para hoje.</p>'}</section>`
+}).join('')
+}
+function table(head,rows){return '<div class="box scroll"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+(!rows.length?'<div class="panel">Nenhum resultado.</div>':'')+'</div>'}
+const editLink=(k,d)=>`<button onclick="edit('${k}',${db[k].indexOf(d)})">${k=='c'?avatar(d.name,db.c.indexOf(d)):''}${E(d.name)}</button>`
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),match=(s,q)=>norm(s).includes(norm(q))
+function people(){return db.c.filter(c=>match(Object.values(c).join(' '),q)&&Object.keys(filter).every(k=>!filter[k]||c[k]==filter[k]))}
+function rows(){return table(['Nome','Contato','Origem','Status','Etiqueta',''],people().map(c=>[editLink('c',c),E(c.phone)+'<small>'+E(c.email)+'</small>',E(c.source),tag(c.status),E(c.tag),c.phone?`<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${c.phone.replace(/\D/g,'').replace(/^(?=\d{10,11}$)/,'55')}">WhatsApp</a>`:'']))}
+function contacts(){return `<div class="row"><input style="flex:1" type="search" placeholder="Buscar por nome, telefone ou e-mail" value="${E(q)}" oninput="q=this.value;document.getElementById('rows').innerHTML=rows()">${btn('filter','Filtros','filters()',Object.values(filter).some(Boolean)?'active':'')}</div><div id="rows">${rows()}</div>`}
+
+function modal(title,content){
+dlg.innerHTML=`<div class="row between"><h2>${title}</h2>${plain('x','Fechar','dlg.close()')}</div>`+content
+if(!dlg.open)dlg.showModal()
+}
+function field(k,title,v='',type='text',extra=''){return `<label>${title}<input name="${k}" type="${type}" value="${E(v)}" ${extra}></label>`}
+function select(k,title,v,a,empty=''){return `<label>${title}<select name="${k}">${empty?'<option value="">'+empty+'</option>':''}${options(a,v)}</select></label>`}
+function form(title,fields,fn,submit='Salvar',extra=''){
+modal(title,`<form>${fields}<div class="row between wrap">${extra}<button class="primary" style="margin-left:auto">${submit}</button></div></form>`)
+$('form').onsubmit=e=>{e.preventDefault();fn(Object.fromEntries(new FormData(e.target)))}
+}
+function edit(k,i=-1,s=0){
+let d=db[k][i]||{},kind={d:'negócio',c:'contato',t:'tarefa'}[k],contact=select('c','Contato',d.c,db.c.map(c=>c.name),k=='t'?'Sem contato':'')
+let fields=field('name',{d:'Nome do negócio',t:'Tarefa',c:'Nome completo'}[k],d.name,'text','required maxlength="100" pattern=".*\\S.*"')
+if(k=='d')fields+=contact+field('value','Valor (R$)',d.value,'number','step="0.01" min="0" max="999999999" required')+select('s','Etapa',d.s??s,stages)+field('date','Prazo',d.date,'date')+field('tag','Categoria',d.tag,'text','maxlength="28"')
+if(k=='t')fields+=field('date','Data e hora',d.date||today+'T10:00','datetime-local','required')+contact
+if(k=='c')fields+=field('phone','Telefone',d.phone,'tel')+field('email','E-mail',d.email,'email')+field('source','Origem',d.source)+select('status','Status',['Lead','Cliente','Descartado'].indexOf(d.status),['Lead','Cliente','Descartado'])+field('tag','Etiqueta',d.tag)
+fields+='<label>Observações<textarea name="notes">'+E(d.notes)+'</textarea></label>'
+form((i<0?k=='t'?'Nova ':'Novo ':'Editar ')+kind,fields,o=>{
+if(k=='d'){o.value=+o.value;o.s=+o.s;scope=o.s>=4?1:0}
+if(k=='c')o.status=['Lead','Cliente','Descartado'][o.status]
+if(o.c!=""&&o.c!=null)o.c=+o.c
+o.name=o.name.trim()
+if(i<0)db[k].push(o);else Object.assign(d,o)
+filter={};q='';save()
+},'Salvar',i<0?'':`<button class="red" type="button" onclick="removeItem('${k}',${i})">Excluir</button>`)
+}
+function removeItem(k,i){
+if(k=='c'&&([...db.t,...db.d].some(o=>o.c===i)||db.c.length==1)){alert('Mantenha pelo menos um contato e desvincule negócios e tarefas antes de excluir.');return}
+if(!confirm('Excluir este registro?'))return
+db[k].splice(i,1);if(k=='c')[...db.t,...db.d].forEach(o=>{if(o.c>i)o.c--});save()
+}
+function filters(){
+function pick(k,title){let a=[...new Set(db[view?'c':'d'].map(d=>d[k]).filter(Boolean))];return `<label>${title}<select name="${k}"><option value="">Qualquer</option>${a.map(x=>`<option ${x==filter[k]?'selected':''}>${E(x)}</option>`).join('')}</select></label>`}
+form('Filtros',view?pick('source','Origem')+pick('status','Status')+pick('tag','Etiqueta'):field('q','Negócio ou contato',filter.q)+pick('tag','Categoria')+field('date','Prazo até',filter.date,'date'),o=>{filter=o;dlg.close();render()},'Aplicar filtros',btn('x','Limpar','filter={};dlg.close();render()'))
+}
+const brandOptions = ["","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 238 62\" width=\"476\" height=\"124\" role=\"img\" aria-label=\"Clientiva\"><g transform=\"translate(2 5)\"><g fill=\"none\" stroke=\"#dc849b\" stroke-width=\"5.2\" stroke-linecap=\"round\"><path d=\"M42 11A21 21 0 1 0 42 41\"/><path d=\"M36 17A12.5 12.5 0 1 0 36 35\"/></g><circle cx=\"42\" cy=\"26\" r=\"4.6\" fill=\"#fff4e2\"/></g><text x=\"64\" y=\"46\" font-family=\"Segoe UI,serif\" font-weight=\"700\" font-size=\"43\" letter-spacing=\"-2\" fill=\"#fff4e2\">Clientiva</text></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 238 62\" width=\"476\" height=\"124\" role=\"img\" aria-label=\"Clientiva\"><g transform=\"translate(2 5)\"><path fill=\"#dc849b\" d=\"M43 3v16h-2C39 10 34 5 27 5 17 5 14 16 14 26s4 21 14 21c7 0 13-5 16-13h2C44 44 37 50 26 50 12 50 2 41 2 26 2 12 12 2 26 2c9 0 13 6 15 1Z\"/><path fill=\"#fff4e2\" d=\"M33 14Q34 25 45 26Q34 27 33 38Q32 27 21 26Q32 25 33 14\"/></g><text x=\"64\" y=\"46\" font-family=\"Georgia,serif\" font-weight=\"400\" font-size=\"44\" letter-spacing=\"-2\" fill=\"#fff4e2\">Clientiva</text></svg>","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 238 62\" width=\"476\" height=\"124\" role=\"img\" aria-label=\"Clientiva\"><g transform=\"translate(2 5)\"><path fill=\"#dc849b\" d=\"M26 24H14A12 12 0 0 1 14 0Q26 0 26 12ZM26 28H14A12 12 0 0 0 14 52Q26 52 26 40Z\"/><path fill=\"#fff4e2\" d=\"M30 24V12Q30 0 42 0H54V12Q54 24 42 24ZM30 28h12q12 0 12 12v12H42Q30 52 30 40Z\"/></g><text x=\"64\" y=\"46\" font-family=\"Arial,serif\" font-weight=\"700\" font-size=\"41\" letter-spacing=\"-1.8\" fill=\"#fff4e2\">Clientiva</text></svg>"]
+function settings(){form('Configurações',select('logo','Logo da Clientiva',db.logo||0,['Original','Órbita','Estrela','Elo'])+field('company','Espaço de trabalho',db.company,'text','required maxlength="35"')+field('user','Seu nome',db.user,'text','required maxlength="45"'),o=>{Object.assign(db,o);save()})}
+function help(){modal('Central de ajuda','<p>Arraste os cartões entre etapas ou abra um negócio para editar e marcar como ganho ou perdido. Use o seletor Em aberto para consultar os fechados.</p><p>Ctrl K busca negócios, contatos e tarefas. A exportação usa os filtros atuais.</p><p>Demonstração com dados fictícios e minigráficos ilustrativos. As alterações ficam neste navegador. Não use dados sensíveis. O WhatsApp abre um serviço externo.</p>')}
+function searchAll(){
+modal('Buscar em tudo','<input autofocus style="margin:15px 0;width:100%" type="search" placeholder="Negócios, contatos ou tarefas"><div id="results"></div>')
+let el=$('dialog input')
+el.oninput=()=>$('#results').innerHTML=['d','c','t'].flatMap((k,j)=>db[k].map((d,i)=>match(d.name+' '+(k=='c'?d.phone+' '+d.email:db.c[d.c]?.name),el.value)?btn(['case','people','today'][j],E(d.name),"edit('"+k+"',"+i+")"):'')).join('')||'Nenhum resultado.'
+el.oninput();el.focus()
+}
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=='k'){e.preventDefault();if(!dlg.open)searchAll()}})
+function csv(){
+let data=view?[['Nome','Telefone','Email','Origem','Status','Etiqueta','Observações'],...people().map(c=>[c.name,c.phone,c.email,c.source,c.status,c.tag,c.notes])]:[['Negócio','Contato','Valor','Etapa','Prazo','Categoria','Observações'],...deals().map(d=>[d.name,db.c[d.c].name,d.value.toFixed(2).replace('.',','),stages[d.s],d.date,d.tag,d.notes])]
+let a=document.createElement('a')
+a.href=URL.createObjectURL(new Blob(['\ufeff'+data.map(row=>row.map(x=>'"'+String(x??'').replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"').join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
+a.download=view?'contatos.csv':'negocios.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+function upload(){
+modal('Importar contatos','<p>CSV em UTF-8 com cabeçalho Nome, Telefone, Email, Origem, Status, Etiqueta e Observações. Só Nome é obrigatório. Novas linhas serão adicionadas à lista.</p><input style="width:100%" type="file" accept=".csv"><p id="msg"></p>')
+$('dialog input').onchange=async e=>{
+let file=e.target.files[0];if(!file)return
+let str=(await file.text()).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n'),sep=str.split('\n')[0].includes(';')?';':',',a=[],row=[],v='',quoted=false
+for(let i=0;i<=str.length;i++){
+let ch=str[i]??'\n'
+if(ch=='"'){if(quoted&&str[i+1]=='"'){v+='"';i++}else quoted=!quoted}
+else if(!quoted&&(ch==sep||ch=='\n')){row.push(v.trim());v='';if(ch=='\n'){a.push(row);row=[]}}
+else v+=ch
+}
+let head=a.shift().map(s=>norm(s).replace('-','')),items=[]
+for(let r of a){let get=k=>r[head.indexOf(k)]||'';if(get('nome'))items.push({name:get('nome'),phone:get('telefone'),email:get('email'),source:get('origem'),status:get('status')||'Lead',tag:get('etiqueta'),notes:get('observacoes')})}
+if(!$('#msg'))return
+if(quoted||!items.length){$('#msg').textContent='CSV inválido ou sem nomes. Confira o cabeçalho.';return}
+$('#msg').innerHTML='<button class="primary">Adicionar '+items.length+' contatos</button>'
+$('#msg button').onclick=()=>{db.c=db.c.concat(items);filter={};q='';save()}
+}
+}
+render()
+</script></body></html>
+
+
