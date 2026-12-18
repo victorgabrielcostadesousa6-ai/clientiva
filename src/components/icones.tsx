@@ -8,6 +8,7 @@ const caminhos: Record<string, string> = {
   config: "M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 11-4 0 2 2 0 014 0M17 17a2 2 0 11-4 0 2 2 0 014 0",
   admin: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z",
   busca: "M17 10a7 7 0 11-14 0 7 7 0 0114 0m-2 5 6 6",
+  setasDuplas: "M11 7l-5 5 5 5M18 7l-5 5 5 5",
   painelLado: "M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M9 4v16",
   sino: "M4 17h16l-2-4V9a6 6 0 10-12 0v4zM10 20q2 3 4 0",
   baixo: "M7 10l5 5 5-5",

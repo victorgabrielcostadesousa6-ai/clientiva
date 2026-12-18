@@ -53,7 +53,7 @@ export function CasaApp({ empresa, sair, ehAdmin, financeiro, gestao, dono, pend
       <div className={lateral ? "min-[1151px]:ml-[222px]" : ""}>
         <header className="vidro-cabecalho cabecalho-entra sticky top-0 z-10 flex h-16 items-center justify-between gap-3 border-b border-white/60 px-[3%] shadow-[inset_0_-1px_0_rgba(120,31,62,.07)]">
           <div className="flex items-center gap-2">
-            <button onClick={alternar} aria-label="Alternar menu" className="grid h-8 w-8 place-items-center rounded-lg text-suave hover:bg-areia"><Icone nome="painelLado" /></button>
+            <button onClick={alternar} aria-label="Alternar menu" className="grid h-8 w-8 place-items-center rounded-lg text-suave hover:bg-areia"><Icone nome="setasDuplas" className={`h-[18px] w-[18px] transition-transform duration-300 ease-[var(--ease)] ${recolhido ? "min-[1151px]:rotate-180" : ""} ${!aberto ? "max-[1150px]:rotate-180" : ""}`} /></button>
             <span className="flex items-center gap-1 text-sm text-suave max-sm:hidden">Comercial <Icone nome="direita" className="h-4 w-4" /></span>
             <b className="text-sm">{tela}</b>
           </div>
