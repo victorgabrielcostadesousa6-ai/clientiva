@@ -1,0 +1,31 @@
+
+1. Controle de Acesso e Autenticação
+
+• Autenticação Multifator (MFA): Exija 2FA (via aplicativo autenticador ou SMS/e-mail) para todos os usuários no login.
+• Princípio do Menor Privilégio (RBAC): Configure permissões baseadas em cargos. Vendedores não precisam ter acesso à exportação completa do banco de dados ou configurações do sistema.
+• Política de Senhas Fortes: Obrigue o uso de senhas complexas e troca periódica, além de bloquear tentativas excessivas de login (proteção contra força bruta).
+• Gestão de Sessão: Configure o encerramento automático de sessões inativas após um período determinado (ex: 15 a 30 minutos).
+
+2. Proteção e Criptografia de Dados
+
+• Criptografia em Trânsito: Utilize obrigatoriamente certificados SSL/TLS (HTTPS) para toda comunicação entre o navegador/app e o servidor.
+• Criptografia em Repouso: Garanta que o banco de dados e os backups estejam criptografados (ex: padrão AES-256) para que os arquivos sejam ilegíveis caso sejam roubados.
+• Mascaramento de Dados: Oculte parcialmente informações altamente sensíveis (como CPF, CNPJ ou dados bancários) na interface, exibindo apenas os últimos dígitos.
+
+3. Segurança da Aplicação e Código
+
+• Validação e Sanitização de Inputs: Proteja todos os formulários e campos de busca contra ataques de SQL Injection e XSS (Cross-Site Scripting).
+• Proteção contra CSRF: Implemente tokens anti-CSRF em todas as requisições que alteram dados no sistema.
+• Gestão de Dependências: Mantenha bibliotecas, frameworks e o servidor sempre atualizados para corrigir vulnerabilidades conhecidas.
+• Segurança de APIs: Se o CRM se integra a outros sistemas, exija tokens de autenticação seguros (OAuth 2.0 ou JWT) e limite a taxa de requisições (rate limiting).
+
+4. Auditoria e Continuidade
+
+• Logs de Auditoria: Registre quem acessou, editou, excluiu ou exportou dados importantes, incluindo data, hora e endereço IP.
+• Backups Automatizados: Configure cópias de segurança diárias armazenadas em local isolado e teste a restauração periodicamente.
+• Bloqueio de Exportação em Massa: Restrinja ou exija aprovação de um administrador para baixar planilhas completas de clientes.
+
+5. Conformidade Legal (LGPD)
+
+• Registro de Consentimento: Guarde a prova de que o cliente autorizou o armazenamento e uso de seus dados.
+• Funcionalidade de Exclusão/Anonimização: Tenha um fluxo fácil para apagar ou anonimizar os dados de um titular caso ele solicite, conforme exige a Lei Geral de Proteção de Dados.
