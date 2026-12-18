@@ -2,6 +2,8 @@ import Link from "next/link";
 import { empresaAtual } from "@/lib/empresa";
 import { Kanban, formatarPrazo, type NegocioCartao } from "@/components/kanban";
 import { CartoesMetricas, metricasDoFunil, moeda } from "@/components/metricas";
+import { FiltrosSalvos } from "@/components/filtros-salvos";
+import { mesAtual } from "@/lib/datas";
 import { Icone } from "@/components/icones";
 
 type Busca = { visao?: string; situacao?: string; q?: string; produto?: string; ate?: string; funil?: string };
@@ -11,7 +13,7 @@ export default async function Funil({ searchParams }: { searchParams: Promise<Bu
   const { visao = "quadro", situacao = "abertos", q = "", produto = "", ate = "", funil: funilParam = "" } = await searchParams;
   const { supabase } = await empresaAtual();
   const [{ data: etapasTodas }, { data: negociosTodos }, { data: produtos }, { data: radarLista }, { data: funis }] = await Promise.all([
-    supabase.from("etapas_funil").select("id, nome, tipo, funil_id").order("ordem"),
+    supabase.from("etapas_funil").select("id, nome, tipo, funil_id, probabilidade").order("ordem"),
     supabase.from("negocios").select("id, titulo, valor, status, etapa_id, produto_id, data_prevista, criado_em, fechado_em, contato_id, contatos(nome), produtos(nome)").order("criado_em", { ascending: false }).limit(5000),
     supabase.from("produtos").select("id, nome").order("nome"),
     supabase.from("contatos_radar").select("contato_id, temperatura").in("temperatura", ["quente", "morno"]).limit(10000),
@@ -24,6 +26,12 @@ export default async function Funil({ searchParams }: { searchParams: Promise<Bu
   let abertasIdx = 0;
   const etapas = (etapasTodas ?? []).filter((e) => e.funil_id === funilAtual?.id).map((e) => ({ ...e, cor: e.tipo === "ganho" ? "#2ba267" : e.tipo === "perdido" ? "#de6868" : CORES_ABERTAS[abertasIdx++ % CORES_ABERTAS.length] }));
   const todos = negocios;
+  const probEtapa = new Map(etapas.map((e) => [e.id, Number((e as { probabilidade?: number }).probabilidade ?? 0) / 100]));
+  const fimMes = mesAtual().fim.toISOString().slice(0, 10);
+  const previsao = negocios.filter((n) => n.status === "aberto").reduce((a, n) => {
+    const v = Number(n.valor) * (probEtapa.get(n.etapa_id) ?? 0);
+    return { total: a.total + v, mes: a.mes + (n.data_prevista && n.data_prevista < fimMes ? v : 0) };
+  }, { total: 0, mes: 0 });
   const termo = q.toLowerCase();
   const filtrados = todos.filter((n) => {
     const contato = (n.contatos as unknown as { nome: string } | null)?.nome ?? "";
@@ -67,7 +75,19 @@ export default async function Funil({ searchParams }: { searchParams: Promise<Bu
 
       <CartoesMetricas itens={metricasDoFunil(todos)} />
 
-      <div className="mb-4 mt-6 flex flex-wrap items-center justify-between gap-3">
+      {previsao.total > 0 && (
+        <section className="mt-4 rounded-[13px] border border-linha bg-card px-[22px] py-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <b className="text-sm">Previsão de vendas deste funil</b>
+            <span className="text-xl font-bold text-bronze tabular-nums">{moeda(previsao.total)}</span>
+          </div>
+          <p className="mt-1 text-xs text-suave">Soma de cada negócio em aberto multiplicada pela chance de fechar da etapa em que ele está. {previsao.mes > 0 && <>Só os que têm prazo neste mês: <b>{moeda(previsao.mes)}</b>.</>}</p>
+        </section>
+      )}
+
+      <div className="mt-6" />
+      <FiltrosSalvos tela="funil" consulta={new URLSearchParams(Object.entries({ funil: funilAtual?.id ?? "", q, produto, ate, situacao: situacao !== "abertos" ? situacao : "" }).filter(([, v]) => v)).toString()} />
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-px rounded-[10px] bg-[#eee2d5] p-1">
           {[["quadro", "Quadro", "quadro"], ["lista", "Lista", "lista"]].map(([v, nome, ic]) => (
             <Link key={v} href={alvo({ visao: v })} className={`flex h-8 items-center gap-2 rounded-[7px] px-3 text-[13px] font-semibold ${visao === v ? "bg-white text-grafite shadow-sm" : "text-[#617086]"}`}><Icone nome={ic} />{nome}</Link>

@@ -35,7 +35,7 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
   const { data: segredos } = dono && empresaId ? await supabase.from("empresa_segredos").select("webhook_url, webhook_segredo").eq("empresa_id", empresaId).maybeSingle() : { data: null };
   const [{ data: produtos }, { data: etapas }, { data: funis }, { data: origens }, { data: membros }, { data: convites }] = await Promise.all([
     supabase.from("produtos").select("id, nome, valor_padrao").order("nome"),
-    supabase.from("etapas_funil").select("id, nome, tipo, funil_id, tarefa_titulo, tarefa_dias").order("ordem"),
+    supabase.from("etapas_funil").select("id, nome, tipo, funil_id, tarefa_titulo, tarefa_dias, probabilidade").order("ordem"),
     supabase.from("funis").select("id, nome").order("ordem"),
     supabase.from("origens").select("id, nome").order("nome"),
     supabase.from("membros").select("usuario_id, nome, papel").order("criado_em"),
@@ -248,6 +248,13 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
                       <button className="text-xs text-bronze underline">renomear</button>
                       {e.tipo !== "aberta" && <span className="self-center text-xs text-grafite/60">({e.tipo})</span>}
                     </form>
+                    {e.tipo === "aberta" && (
+                      <form action={a.salvarProbabilidade.bind(null, e.id)} className="flex w-full items-center gap-2 text-xs text-suave">
+                        Chance de fechar a venda nesta etapa:
+                        <input name="prob" type="number" min="0" max="100" defaultValue={e.probabilidade} className={`${caixa} w-16 !py-1`} /> %
+                        <button className="text-bronze underline">salvar</button>
+                      </form>
+                    )}
                     <form action={a.salvarTarefaAuto.bind(null, e.id)} className="flex w-full flex-wrap items-center gap-2 text-xs text-suave">
                       Ao entrar nesta etapa, criar tarefa:
                       <input name="titulo" defaultValue={e.tarefa_titulo ?? ""} placeholder="(nenhuma) ex.: Ligar para o cliente" className={`${caixa} min-w-48 flex-1 !py-1`} />

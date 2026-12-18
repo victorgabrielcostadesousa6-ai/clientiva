@@ -21,11 +21,11 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
   const varios = (funis?.length ?? 0) > 1;
   const etapas = (funis ?? []).flatMap((fu) => (etapasBrutas ?? []).filter((e) => e.funil_id === fu.id).map((e) => ({ ...e, nome: varios ? `${fu.nome} · ${e.nome}` : e.nome })));
 
-  let qn = supabase.from("negocios").select("valor, status, etapa_id, fechado_em, motivo_perda").limit(5000);
-  let qc = supabase.from("contatos").select("id", { count: "exact", head: true })
-    .gte("criado_em", inicio.toISOString()).lt("criado_em", fim.toISOString());
+  let qn = supabase.from("negocios").select("valor, status, etapa_id, fechado_em, motivo_perda, contatos(origens(nome))").limit(5000);
+  let qc = supabase.from("contatos").select("id, origens(nome)", { count: "exact" })
+    .gte("criado_em", inicio.toISOString()).lt("criado_em", fim.toISOString()).limit(5000);
   if (filtro) { qn = qn.eq("responsavel_id", filtro); qc = qc.eq("responsavel_id", filtro); }
-  const [{ data: negocios }, { count: leads }] = await Promise.all([qn, qc]);
+  const [{ data: negocios }, { data: leadsMes, count: leads }] = await Promise.all([qn, qc]);
 
   const mesISO = inicio.toISOString().slice(0, 7) + "-01";
   let qm = supabase.from("metas").select("usuario_id, valor").eq("mes", mesISO);
@@ -47,6 +47,13 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
   const contagem: Record<string, number> = {};
   perdidos.forEach((n) => { const k = n.motivo_perda || "Sem motivo informado"; contagem[k] = (contagem[k] ?? 0) + 1; });
   const motivos = Object.entries(contagem).sort((a, b) => b[1] - a[1]);
+  const nomeOrigem = (x: unknown) => ((x as { contatos?: { origens?: { nome?: string } | null } | null } | null)?.contatos?.origens?.nome) || "Sem origem";
+  const porOrigem = new Map<string, { leads: number; ganhos: number; perdidos: number; vendido: number }>();
+  const linha = (k: string) => { if (!porOrigem.has(k)) porOrigem.set(k, { leads: 0, ganhos: 0, perdidos: 0, vendido: 0 }); return porOrigem.get(k)!; };
+  (leadsMes ?? []).forEach((c) => { linha((c.origens as unknown as { nome?: string } | null)?.nome || "Sem origem").leads++; });
+  ganhos.forEach((n) => { const l = linha(nomeOrigem(n)); l.ganhos++; l.vendido += Number(n.valor); });
+  perdidos.forEach((n) => { linha(nomeOrigem(n)).perdidos++; });
+  const origens = [...porOrigem.entries()].sort((a, b) => b[1].vendido - a[1].vendido || b[1].leads - a[1].leads);
   const maior = Math.max(1, ...abertas.map((a) => a.total));
 
   return (
@@ -94,6 +101,30 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
           </li>
         ))}
       </ul>
+      {origens.length > 0 && (
+        <>
+          <h2 className="mb-3 mt-10 text-base font-semibold">De onde vêm as vendas (mês)</h2>
+          <div className="max-w-3xl overflow-x-auto rounded-[13px] border border-linha bg-card">
+            <table className="w-full whitespace-nowrap text-left text-sm">
+              <thead className="bg-areia/60 text-xs text-suave"><tr>{["Origem", "Leads", "Ganhos", "Vendido", "Conversão"].map((h) => <th key={h} className="px-4 py-2.5 font-medium">{h}</th>)}</tr></thead>
+              <tbody>
+                {origens.map(([nome, o]) => {
+                  const f = o.ganhos + o.perdidos;
+                  return (
+                    <tr key={nome} className="border-t border-linha">
+                      <td className="px-4 py-2.5 font-medium">{nome}</td>
+                      <td className="px-4 py-2.5 tabular-nums">{o.leads}</td>
+                      <td className="px-4 py-2.5 tabular-nums">{o.ganhos}</td>
+                      <td className="px-4 py-2.5 tabular-nums">{moeda(o.vendido)}</td>
+                      <td className="px-4 py-2.5 tabular-nums">{f ? `${Math.round((o.ganhos / f) * 100)}%` : "-"}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
       {motivos.length > 0 && (
         <>
           <h2 className="mb-3 mt-10 text-base font-semibold">Motivos de perda no mês</h2>

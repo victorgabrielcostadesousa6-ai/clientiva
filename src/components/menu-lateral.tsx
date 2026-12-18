@@ -34,8 +34,8 @@ function GrupoNav({ itens, atual, pendentes, fechar }: { itens: Item[]; atual: s
   );
 }
 
-export function MenuLateral({ empresa, sair, ehAdmin, financeiro, pendentes, aberto, fechar, escuro, logo }: {
-  empresa: string; sair: () => Promise<void>; ehAdmin?: boolean; financeiro?: boolean; pendentes: number; aberto: boolean; fechar: () => void; escuro: boolean; logo?: string | null;
+export function MenuLateral({ empresa, sair, ehAdmin, financeiro, gestao, pendentes, aberto, fechar, escuro, logo }: {
+  empresa: string; sair: () => Promise<void>; ehAdmin?: boolean; financeiro?: boolean; gestao?: boolean; pendentes: number; aberto: boolean; fechar: () => void; escuro: boolean; logo?: string | null;
 }) {
   const atual = usePathname();
   const principal: Item[] = [
@@ -43,6 +43,7 @@ export function MenuLateral({ empresa, sair, ehAdmin, financeiro, pendentes, abe
     { href: "/contatos", nome: "Contatos", icone: "contatos" },
     { href: "/funil", nome: "Funil de vendas", icone: "funil" },
     { href: "/painel", nome: "Painel", icone: "painel" },
+    ...(gestao ? [{ href: "/equipe", nome: "Tarefas da equipe", icone: "hoje" }] : []),
     ...(financeiro ? [{ href: "/financeiro", nome: "Financeiro", icone: "financeiro" }] : []),
   ];
   const rodape: Item[] = [

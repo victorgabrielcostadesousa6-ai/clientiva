@@ -204,3 +204,10 @@ export async function salvarWebhook(f: FormData) {
   const { error } = await supabase.from("empresa_segredos").update({ webhook_url: url }).eq("empresa_id", empresaId);
   return volta(error ? "Endereço inválido. Use um link https:// público." : undefined);
 }
+
+export async function salvarProbabilidade(id: string, f: FormData) {
+  const { supabase } = await empresaAtual();
+  const v = Math.min(100, Math.max(0, Math.round(Number(f.get("prob") ?? 0)) || 0));
+  await supabase.from("etapas_funil").update({ probabilidade: v }).eq("id", id);
+  return volta();
+}
