@@ -11,11 +11,17 @@ export const metadata: Metadata = {
   description: "CRM para quem vende pela internet",
 };
 
+// Faixa de aviso: só aparece no ambiente de testes (QA), nunca na produção
+const ehQA = process.env.NEXT_PUBLIC_AMBIENTE === "qa" || (process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").includes("cxrvzjywfoxfabgoenuc");
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const escuro = (await cookies()).get("tema")?.value === "escuro";
   return (
     <html lang="pt-BR" className={`${inter.variable}${escuro ? " escuro" : ""}`}>
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen antialiased">
+        {children}
+        {ehQA && <div role="status" className="pointer-events-none fixed inset-x-0 bottom-0 z-[100] bg-amber-400 py-0.5 text-center text-[11px] font-bold tracking-wide text-black" data-nao-imprimir>AMBIENTE DE TESTE · os dados daqui não são de clientes reais</div>}
+      </body>
     </html>
   );
 }
