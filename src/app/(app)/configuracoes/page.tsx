@@ -1,3 +1,6 @@
+import { AtivarPush } from "@/components/ativar-push";
+import { salvarPreferencias } from "../notificacoes-actions";
+import { TIPOS_NOTIF } from "@/lib/notif-tipos";
 import { empresaAtual } from "@/lib/empresa";
 import { cookies, headers } from "next/headers";
 import * as a from "./actions";
@@ -28,6 +31,7 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
     gerencia ? supabase.from("metas").select("usuario_id, valor").eq("mes", mesISO) : Promise.resolve({ data: [] }),
     supabase.from("campos_personalizados").select("id, nome, tipo").order("ordem"),
   ]);
+  const { data: pref } = await supabase.from("preferencias_notif").select("desativados, push").maybeSingle();
   const { data: segredos } = dono && empresaId ? await supabase.from("empresa_segredos").select("webhook_url, webhook_segredo").eq("empresa_id", empresaId).maybeSingle() : { data: null };
   const [{ data: produtos }, { data: etapas }, { data: funis }, { data: origens }, { data: membros }, { data: convites }] = await Promise.all([
     supabase.from("produtos").select("id, nome, valor_padrao").order("nome"),
@@ -48,6 +52,21 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
         <form action={definirTema.bind(null, escuro ? "claro" : "escuro")} className="flex max-w-2xl items-center gap-3">
           <button className={botao}>{escuro ? "Voltar ao modo claro" : "Ativar modo escuro"}</button>
           <span className="text-sm text-bronze">Tema atual: {escuro ? "escuro" : "claro"} (salvo na sua conta)</span>
+        </form>
+      </section>
+
+      <section className="mb-10">
+        <h2 className="mb-1 text-base font-semibold">Notificações</h2>
+        <p className="mb-3 max-w-2xl text-sm text-suave">Receba avisos de leads quentes, tarefas e vendas no sino e, se quiser, direto no computador. Vale só para a sua conta.</p>
+        <AtivarPush chavePublica={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? ""} />
+        <form action={salvarPreferencias} className="max-w-2xl">
+          <label className="mb-2 flex items-center gap-2 text-sm"><input type="checkbox" name="push" defaultChecked={pref?.push ?? true} /> Mostrar também como aviso do computador</label>
+          <div className="grid gap-1.5 sm:grid-cols-2">
+            {Object.entries(TIPOS_NOTIF).map(([t, nome]) => (
+              <label key={t} className="flex items-center gap-2 text-sm"><input type="checkbox" name="tipo" value={t} defaultChecked={!(pref?.desativados ?? []).includes(t)} /> {nome}</label>
+            ))}
+          </div>
+          <button className={`${botao} mt-3`}>Salvar avisos</button>
         </form>
       </section>
 

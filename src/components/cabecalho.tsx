@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Icone } from "@/components/icones";
+import { Sino } from "@/components/sino";
 import { MenuLateral } from "@/components/menu-lateral";
 
 const nomes: Record<string, string> = { "": "Hoje", contatos: "Contatos", funil: "Funil de vendas", painel: "Painel", financeiro: "Financeiro", configuracoes: "Configurações", admin: "Administração", busca: "Busca" };
@@ -62,9 +63,7 @@ export function CasaApp({ empresa, sair, ehAdmin, financeiro, pendentes, escuro,
               <kbd className="ml-auto rounded border border-linha bg-white px-1.5 py-0.5 text-[11px] max-sm:hidden">Ctrl K</kbd>
             </button>
             <button onClick={() => setAjuda(true)} aria-label="Atalhos do teclado" title="Atalhos (?)" className="grid h-8 w-8 place-items-center rounded-lg text-suave hover:bg-areia"><Icone nome="ajuda" /></button>
-            <Link href="/" aria-label="Tarefas pendentes" title="Tarefas pendentes" className="relative grid h-8 w-8 place-items-center rounded-lg text-suave hover:bg-areia">
-              <Icone nome="sino" />{pendentes > 0 && <span className="absolute right-1 top-0.5 h-2 w-2 rounded-full border-2 border-card bg-[#ec6666] box-content" />}
-            </Link>
+            <Sino pendentes={pendentes} />
           </div>
         </header>
         <main key={caminho} className="pagina mx-auto max-w-[1680px] px-[3%] pb-12 pt-7 max-sm:px-4">{children}</main>
