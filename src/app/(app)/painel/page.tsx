@@ -67,15 +67,15 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
 
       <div className="mb-10">
         <CartoesMetricas itens={[
-          { icone: "trofeu", titulo: "Vendido no mês", valor: moeda(vendido), cor: "#781f3e", fundo: "#f3e0e5", serie: serieDiaria(ganhos.map((n) => ({ data: n.fechado_em, valor: Number(n.valor) }))), nota: `${ganhos.length} negócio(s) ganho(s)` },
-          { icone: "contatos", titulo: "Leads novos no mês", valor: String(leads ?? 0), cor: "#9c4b63", fundo: "#f5e5e9" },
-          { icone: "alvo", titulo: "Conversão", valor: `${conversao}%`, cor: "#a36b44", fundo: "#f5e9d7", nota: fechados ? `${ganhos.length} ganhos de ${fechados} fechados` : "Sem negócios fechados no mês" },
-          { icone: "pasta", titulo: "Em aberto no funil", valor: moeda(abertas.reduce((s, a) => s + a.total, 0)), cor: "#211a1b", fundo: "#ebe2df", nota: `${abertas.reduce((s, a) => s + a.qtd, 0)} negócio(s)` },
+          { icone: "trofeu", titulo: "Vendido no mês", valor: moeda(vendido), cor: "var(--bronze)", fundo: "#f3e0e5", serie: serieDiaria(ganhos.map((n) => ({ data: n.fechado_em, valor: Number(n.valor) }))), nota: `${ganhos.length} negócio(s) ganho(s)` },
+          { icone: "contatos", titulo: "Leads novos no mês", valor: String(leads ?? 0), cor: "var(--bronze)", fundo: "#f5e5e9" },
+          { icone: "alvo", titulo: "Conversão", valor: `${conversao}%`, cor: "#c28a5a", fundo: "#f5e9d7", nota: fechados ? `${ganhos.length} ganhos de ${fechados} fechados` : "Sem negócios fechados no mês" },
+          { icone: "pasta", titulo: "Em aberto no funil", valor: moeda(abertas.reduce((s, a) => s + a.total, 0)), cor: "var(--grafite)", fundo: "#ebe2df", nota: `${abertas.reduce((s, a) => s + a.qtd, 0)} negócio(s)` },
         ]} />
       </div>
 
       {metaTotal > 0 && (
-        <section className="mb-10 max-w-2xl rounded-[13px] border border-linha bg-[#fffaf0] p-5">
+        <section className="mb-10 max-w-2xl rounded-[13px] border border-linha bg-card p-5">
           <div className="mb-2 flex justify-between text-sm"><b>Meta do mês</b><span>{moeda(vendido)} de {moeda(metaTotal)} · {Math.min(100, Math.round((vendido / metaTotal) * 100))}%</span></div>
           <div className="h-2.5 rounded-full bg-areia"><div className="h-2.5 rounded-full bg-champanhe" style={{ width: `${Math.min(100, (vendido / metaTotal) * 100)}%` }} /></div>
           <p className="mt-2 text-xs text-suave">{vendido >= metaTotal ? "Meta batida. Parabéns!" : `Faltam ${moeda(metaTotal - vendido)}.`}</p>
@@ -95,7 +95,7 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
         <>
           <h2 className="mb-3 mt-10 text-base font-semibold">Motivos de perda no mês</h2>
           <ul className="max-w-2xl space-y-2 text-sm">
-            {motivos.map(([m, q]) => <li key={m} className="flex justify-between rounded-lg border border-linha bg-[#fffaf0] px-4 py-2"><span>{m}</span><b>{q}</b></li>)}
+            {motivos.map(([m, q]) => <li key={m} className="flex justify-between rounded-lg border border-linha bg-card px-4 py-2"><span>{m}</span><b>{q}</b></li>)}
           </ul>
         </>
       )}

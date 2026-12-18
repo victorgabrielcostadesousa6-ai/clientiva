@@ -50,7 +50,7 @@ export function CasaApp({ empresa, sair, ehAdmin, financeiro, pendentes, escuro,
         <MenuLateral empresa={empresa} sair={sair} ehAdmin={ehAdmin} financeiro={financeiro} pendentes={pendentes} escuro={escuro} aberto={aberto} fechar={() => setAberto(false)} />
       </div>
       <div className={lateral ? "min-[1151px]:ml-[222px]" : ""}>
-        <header className="sticky top-0 z-10 flex h-[68px] items-center justify-between gap-3 border-b border-linha bg-[#fffaf0] px-[3%]">
+        <header className="sticky top-0 z-10 flex h-[68px] items-center justify-between gap-3 border-b border-linha bg-card px-[3%]">
           <div className="flex items-center gap-2">
             <button onClick={alternar} aria-label="Alternar menu" className="grid h-8 w-8 place-items-center rounded-lg text-suave hover:bg-areia"><Icone nome="painelLado" /></button>
             <span className="flex items-center gap-1 text-sm text-suave max-sm:hidden">Comercial <Icone nome="direita" className="h-4 w-4" /></span>
@@ -63,7 +63,7 @@ export function CasaApp({ empresa, sair, ehAdmin, financeiro, pendentes, escuro,
             </button>
             <button onClick={() => setAjuda(true)} aria-label="Atalhos do teclado" title="Atalhos (?)" className="grid h-8 w-8 place-items-center rounded-lg text-suave hover:bg-areia"><Icone nome="ajuda" /></button>
             <Link href="/" aria-label="Tarefas pendentes" title="Tarefas pendentes" className="relative grid h-8 w-8 place-items-center rounded-lg text-suave hover:bg-areia">
-              <Icone nome="sino" />{pendentes > 0 && <span className="absolute right-1 top-0.5 h-2 w-2 rounded-full border-2 border-[#fffaf0] bg-[#ec6666] box-content" />}
+              <Icone nome="sino" />{pendentes > 0 && <span className="absolute right-1 top-0.5 h-2 w-2 rounded-full border-2 border-card bg-[#ec6666] box-content" />}
             </Link>
           </div>
         </header>

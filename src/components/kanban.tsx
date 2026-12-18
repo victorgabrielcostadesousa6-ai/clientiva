@@ -56,7 +56,7 @@ export function Kanban({ etapas, negocios: inicial }: { etapas: Etapa[]; negocio
             </div>
             {itens.map((n) => (
               <article key={n.id} draggable onDragStart={(ev) => ev.dataTransfer.setData("text/plain", n.id)}
-                className="mb-2.5 cursor-grab rounded-[13px] border border-linha bg-[#fffaf0] p-[14px_15px_15px] shadow-[0_2px_4px_rgba(25,47,73,0.03)] hover:-translate-y-0.5 hover:shadow-[0_5px_14px_rgba(23,46,68,0.08)] active:cursor-grabbing">
+                className="mb-2.5 cursor-grab rounded-[13px] border border-linha bg-card p-[14px_15px_15px] shadow-[0_2px_4px_rgba(25,47,73,0.03)] hover:-translate-y-0.5 hover:shadow-[0_5px_14px_rgba(23,46,68,0.08)] active:cursor-grabbing">
                 <Link href={`/funil/${n.id}`} draggable={false} className="block">
                   {n.tag && <span className="rounded-md bg-lavanda px-2 py-1 text-[11px] font-semibold text-champanhe">{n.tag}</span>}
                   <b className="mb-2 mt-3 block text-[15px] font-semibold leading-snug">{n.titulo}</b>

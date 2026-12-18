@@ -30,7 +30,7 @@ export default async function Hoje() {
   const caixa = "h-10 rounded-[9px] border border-linha bg-white px-3 text-sm outline-none focus:border-champanhe";
   const grupo = (titulo: string, itens: typeof lista, opts?: { atrasada?: boolean; vazio?: string }) =>
     (itens.length > 0 || opts?.vazio) && (
-      <section className="mb-5 rounded-[13px] border border-linha bg-[#fffaf0] p-[22px]">
+      <section className="mb-5 rounded-[13px] border border-linha bg-card p-[22px]">
         <h2 className="mb-1 text-base font-semibold">{titulo} · {itens.length}</h2>
         {itens.length === 0 ? <p className="mt-2 text-sm text-suave">{opts?.vazio}</p> : (
           <ul className="divide-y divide-linha">{itens.map((t) => <TarefaItem key={t.id} t={t} atrasada={opts?.atrasada} />)}</ul>

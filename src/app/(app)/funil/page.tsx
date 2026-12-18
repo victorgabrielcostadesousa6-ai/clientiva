@@ -70,7 +70,7 @@ export default async function Funil({ searchParams }: { searchParams: Promise<Bu
       </div>
 
       {visao === "lista" ? (
-        <div className="overflow-x-auto rounded-[13px] border border-linha bg-[#fffaf0]">
+        <div className="overflow-x-auto rounded-[13px] border border-linha bg-card">
           <table className="w-full whitespace-nowrap text-left text-sm">
             <thead className="bg-areia/60 text-xs text-suave"><tr>{["Negócio", "Contato", "Etapa", "Valor", "Prazo"].map((h) => <th key={h} className="px-[18px] py-3 font-medium">{h}</th>)}</tr></thead>
             <tbody>
