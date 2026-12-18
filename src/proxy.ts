@@ -20,7 +20,10 @@ export async function proxy(request: NextRequest) {
     }
   );
 
-  const { data } = await supabase.auth.getUser();
+  // getClaims confere a assinatura do login localmente (sem ida ao servidor de login a cada clique) e renova o token quando vence
+  const { data: cl } = await supabase.auth.getClaims();
+  const claims = cl?.claims;
+  const data = { user: claims ? { id: claims.sub as string, app_metadata: (claims.app_metadata ?? {}) as Record<string, unknown> } : null };
   const caminho = request.nextUrl.pathname;
   const emLogin = caminho.startsWith("/login") || caminho.startsWith("/cadastro");
   const publica = emLogin || caminho.startsWith("/auth/") || caminho === "/termos" || caminho === "/privacidade" || caminho.startsWith("/f/") || caminho.startsWith("/chat/") || caminho === "/widget.js" || caminho === "/api/push" || caminho === "/sw.js" || caminho === "/manifest.webmanifest" || caminho === "/offline.html";
