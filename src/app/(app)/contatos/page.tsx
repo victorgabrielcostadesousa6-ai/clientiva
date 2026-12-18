@@ -21,7 +21,10 @@ export default async function Contatos({ searchParams }: { searchParams: Promise
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-4xl font-semibold">Contatos</h1>
-        <Link href="/contatos/novo" className="rounded-lg bg-champanhe px-4 py-2 text-sm font-medium text-grafite hover:opacity-90">Novo contato</Link>
+        <div className="flex gap-2">
+          <Link href="/contatos/importar" className="rounded-lg border border-champanhe px-4 py-2 text-sm text-bronze">Importar CSV</Link>
+          <Link href="/contatos/novo" className="rounded-lg bg-champanhe px-4 py-2 text-sm font-medium text-grafite hover:opacity-90">Novo contato</Link>
+        </div>
       </div>
 
       <form className="mb-6 flex flex-wrap gap-2">
