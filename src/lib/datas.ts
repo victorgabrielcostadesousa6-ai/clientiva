@@ -15,3 +15,15 @@ export function formatarDataHora(iso: string): string {
 export function localParaIso(valor: string): string {
   return new Date(`${valor}:00-04:00`).toISOString();
 }
+
+// Início e fim do mês atual no fuso de Cuiabá
+export function mesAtual(): { inicio: Date; fim: Date; nome: string } {
+  const [a, m] = new Intl.DateTimeFormat("en-CA", { timeZone: FUSO }).format(new Date()).split("-").map(Number);
+  const prox = m === 12 ? [a + 1, 1] : [a, m + 1];
+  const p = (n: number) => String(n).padStart(2, "0");
+  return {
+    inicio: new Date(`${a}-${p(m)}-01T00:00:00-04:00`),
+    fim: new Date(`${prox[0]}-${p(prox[1])}-01T00:00:00-04:00`),
+    nome: new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, month: "long", year: "numeric" }).format(new Date()),
+  };
+}
