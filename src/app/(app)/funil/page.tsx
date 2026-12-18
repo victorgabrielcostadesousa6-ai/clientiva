@@ -1,25 +1,96 @@
 import Link from "next/link";
 import { empresaAtual } from "@/lib/empresa";
-import { Kanban } from "@/components/kanban";
+import { Kanban, formatarPrazo, type NegocioCartao } from "@/components/kanban";
+import { CartoesMetricas, metricasDoFunil, moeda } from "@/components/metricas";
+import { Icone } from "@/components/icones";
 
-export default async function Funil() {
+type Busca = { visao?: string; situacao?: string; q?: string; produto?: string; ate?: string };
+const CORES_ABERTAS = ["#a26a73", "#a5896d", "#463638", "#781f3e", "#c07a4f", "#6b5b7a"];
+
+export default async function Funil({ searchParams }: { searchParams: Promise<Busca> }) {
+  const { visao = "quadro", situacao = "abertos", q = "", produto = "", ate = "" } = await searchParams;
   const { supabase } = await empresaAtual();
-  const { data: etapas } = await supabase.from("etapas_funil").select("id, nome, tipo").order("ordem");
-  const { data: negocios } = await supabase
-    .from("negocios").select("id, titulo, valor, etapa_id, contatos(nome)").order("criado_em", { ascending: false });
-  const lista = (negocios ?? []).map((n) => ({
+  const [{ data: etapasTodas }, { data: negocios }, { data: produtos }] = await Promise.all([
+    supabase.from("etapas_funil").select("id, nome, tipo").order("ordem"),
+    supabase.from("negocios").select("id, titulo, valor, status, etapa_id, produto_id, data_prevista, criado_em, fechado_em, contatos(nome), produtos(nome)").order("criado_em", { ascending: false }).limit(5000),
+    supabase.from("produtos").select("id, nome").order("nome"),
+  ]);
+  let abertasIdx = 0;
+  const etapas = (etapasTodas ?? []).map((e) => ({ ...e, cor: e.tipo === "ganho" ? "#2ba267" : e.tipo === "perdido" ? "#de6868" : CORES_ABERTAS[abertasIdx++ % CORES_ABERTAS.length] }));
+  const todos = negocios ?? [];
+  const termo = q.toLowerCase();
+  const filtrados = todos.filter((n) => {
+    const contato = (n.contatos as unknown as { nome: string } | null)?.nome ?? "";
+    return (situacao === "todos" || (situacao === "fechados" ? n.status !== "aberto" : n.status === "aberto"))
+      && (!termo || (n.titulo + " " + contato).toLowerCase().includes(termo))
+      && (!produto || n.produto_id === produto)
+      && (!ate || (n.data_prevista && n.data_prevista <= ate));
+  });
+  const cartoes: NegocioCartao[] = filtrados.map((n) => ({
     id: n.id, titulo: n.titulo, valor: Number(n.valor), etapa_id: n.etapa_id,
     contato: (n.contatos as unknown as { nome: string } | null)?.nome ?? null,
+    tag: (n.produtos as unknown as { nome: string } | null)?.nome ?? null, prazo: n.data_prevista,
   }));
+  const etapasVisiveis = etapas.filter((e) => situacao === "todos" || (situacao === "fechados" ? e.tipo !== "aberta" : e.tipo === "aberta"));
+  const nomeEtapa = (id: string) => etapas.find((e) => e.id === id)?.nome ?? "";
+
+  const alvo = (o: Partial<Busca>) => {
+    const p = new URLSearchParams({ visao, situacao, ...(q && { q }), ...(produto && { produto }), ...(ate && { ate }), ...o } as Record<string, string>);
+    return `/funil?${p.toString()}`;
+  };
+  const sel = "h-10 rounded-[9px] border border-linha bg-white px-3 text-[13px] font-medium";
+
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div><h1 className="text-3xl font-semibold">Funil</h1><p className="text-sm text-grafite/60">{lista.length} negócios · arraste os cartões entre as etapas</p></div>
-        <div className="flex gap-2"><a href="/exportar/negocios" className="rounded-lg border border-linha bg-white px-4 py-2 text-sm text-grafite/80 hover:border-champanhe">Exportar CSV</a>
-        <Link href="/funil/novo" className="rounded-lg bg-champanhe px-4 py-2 text-sm font-medium text-grafite hover:opacity-90">Novo negócio</Link></div>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div><h1 className="text-[29px] font-bold leading-tight">Funil de vendas</h1><p className="mt-1 text-suave">Acompanhe seus negócios em cada etapa da venda.</p></div>
+        <div className="flex flex-wrap gap-2">
+          <a href="/exportar/negocios" className="flex h-10 items-center gap-2 rounded-[9px] border border-linha bg-white px-4 text-[13px] font-semibold hover:bg-areia"><Icone nome="baixar" />Exportar CSV</a>
+          <Link href="/funil/novo" className="flex h-10 items-center gap-2 rounded-[9px] bg-champanhe px-4 text-[13px] font-semibold hover:opacity-90"><Icone nome="mais" />Novo negócio</Link>
+        </div>
       </div>
-      {/* key força o quadro a recarregar quando os dados mudam */}
-      <Kanban key={lista.map((n) => n.id + n.etapa_id).join()} etapas={etapas ?? []} negocios={lista} />
+
+      <CartoesMetricas itens={metricasDoFunil(todos)} />
+
+      <div className="mb-4 mt-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex gap-px rounded-[10px] bg-[#eee2d5] p-1">
+          {[["quadro", "Quadro", "quadro"], ["lista", "Lista", "lista"]].map(([v, nome, ic]) => (
+            <Link key={v} href={alvo({ visao: v })} className={`flex h-8 items-center gap-2 rounded-[7px] px-3 text-[13px] font-semibold ${visao === v ? "bg-white text-grafite shadow-sm" : "text-[#617086]"}`}><Icone nome={ic} />{nome}</Link>
+          ))}
+        </div>
+        <form className="flex flex-wrap items-center gap-2">
+          <input type="hidden" name="visao" value={visao} />
+          <input name="q" defaultValue={q} placeholder="Negócio ou contato" className="h-10 w-44 rounded-[9px] border border-linha bg-white px-3 text-[13px]" />
+          <select name="produto" defaultValue={produto} className={sel}><option value="">Todos os produtos</option>{produtos?.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select>
+          <input name="ate" type="date" defaultValue={ate} title="Prazo até" className={sel} />
+          <select name="situacao" defaultValue={situacao} className={sel}><option value="abertos">Em aberto</option><option value="fechados">Fechados</option><option value="todos">Todos os negócios</option></select>
+          <button className="h-10 rounded-[9px] border border-linha bg-white px-4 text-[13px] font-semibold hover:bg-areia">Aplicar</button>
+          {(q || produto || ate || situacao !== "abertos") && <Link href={`/funil?visao=${visao}`} className="text-[13px] text-bronze underline">Limpar</Link>}
+        </form>
+      </div>
+
+      {visao === "lista" ? (
+        <div className="overflow-x-auto rounded-[13px] border border-linha bg-[#fffaf0]">
+          <table className="w-full whitespace-nowrap text-left text-sm">
+            <thead className="bg-areia/60 text-xs text-suave"><tr>{["Negócio", "Contato", "Etapa", "Valor", "Prazo"].map((h) => <th key={h} className="px-[18px] py-3 font-medium">{h}</th>)}</tr></thead>
+            <tbody>
+              {cartoes.map((n) => (
+                <tr key={n.id} className="border-t border-linha hover:bg-white">
+                  <td className="px-[18px] py-3.5"><Link href={`/funil/${n.id}`} className="font-medium text-champanhe hover:underline">{n.titulo}</Link></td>
+                  <td className="px-[18px] py-3.5 text-suave">{n.contato}</td>
+                  <td className="px-[18px] py-3.5">{nomeEtapa(n.etapa_id)}</td>
+                  <td className="px-[18px] py-3.5 tabular-nums">{moeda(n.valor)}</td>
+                  <td className="px-[18px] py-3.5 text-suave">{formatarPrazo(n.prazo)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {!cartoes.length && <p className="p-6 text-sm text-suave">Nenhum negócio encontrado.</p>}
+        </div>
+      ) : (
+        // key força o quadro a recarregar quando os dados mudam
+        <Kanban key={cartoes.map((n) => n.id + n.etapa_id).join()} etapas={etapasVisiveis} negocios={cartoes} />
+      )}
     </>
   );
 }

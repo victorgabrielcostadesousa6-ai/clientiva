@@ -1,59 +1,56 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Icone } from "@/components/icones";
 
-// Ícones simples (traço de 1.5px) para cada área
-const ic = (d: string) => (
-  <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>
-);
-const icones: Record<string, string> = {
-  "/": "M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z",
-  "/contatos": "M16 19v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM20 19v-1a3 3 0 00-2-2.8M16 4.2a3.5 3.5 0 010 6.6",
-  "/funil": "M4 5h16l-6 7v6l-4 2v-8L4 5z",
-  "/painel": "M4 20V10M10 20V4M16 20v-7M22 20H2",
-  "/financeiro": "M12 3v18M16.5 7.5C16 6 14.3 5 12 5c-2.5 0-4 1.2-4 3s1.5 2.6 4 3 4 1.2 4 3-1.5 3-4 3c-2.3 0-4-1-4.5-2.5",
-  "/configuracoes": "M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z",
-  "/admin": "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z",
-  "/busca": "M21 21l-4.3-4.3M10.5 18a7.5 7.5 0 110-15 7.5 7.5 0 010 15z",
-};
-const itens = [
-  { href: "/", nome: "Hoje" },
-  { href: "/contatos", nome: "Contatos" },
-  { href: "/funil", nome: "Funil" },
-  { href: "/painel", nome: "Painel" },
-  { href: "/configuracoes", nome: "Configurações" },
-];
+type Item = { href: string; nome: string; icone: string };
 
-export function MenuLateral({ empresa, sair, ehAdmin, financeiro }: { empresa: string; sair: () => Promise<void>; ehAdmin?: boolean; financeiro?: boolean }) {
+export function MenuLateral({ empresa, sair, ehAdmin, financeiro, pendentes, aberto, fechar }: {
+  empresa: string; sair: () => Promise<void>; ehAdmin?: boolean; financeiro?: boolean; pendentes: number; aberto: boolean; fechar: () => void;
+}) {
   const atual = usePathname();
-  const lista = [...itens.slice(0, 4), ...(financeiro ? [{ href: "/financeiro", nome: "Financeiro" }] : []), ...itens.slice(4), ...(ehAdmin ? [{ href: "/admin", nome: "Administração" }] : [])];
+  const principal: Item[] = [
+    { href: "/", nome: "Hoje", icone: "hoje" },
+    { href: "/contatos", nome: "Contatos", icone: "contatos" },
+    { href: "/funil", nome: "Funil de vendas", icone: "funil" },
+    { href: "/painel", nome: "Painel", icone: "painel" },
+    ...(financeiro ? [{ href: "/financeiro", nome: "Financeiro", icone: "financeiro" }] : []),
+  ];
+  const rodape: Item[] = [
+    { href: "/configuracoes", nome: "Configurações", icone: "config" },
+    ...(ehAdmin ? [{ href: "/admin", nome: "Administração", icone: "admin" }] : []),
+  ];
+  const link = (i: Item) => {
+    const ativo = i.href === "/" ? atual === "/" : atual.startsWith(i.href);
+    return (
+      <Link key={i.href} href={i.href} onClick={fechar}
+        className={`flex h-11 items-center gap-3 rounded-[9px] px-3 text-sm ${ativo ? "bg-champanhe font-semibold" : "font-medium text-[#dac8c4] hover:bg-[#3a292e] hover:text-[#fff4e9]"}`}>
+        <Icone nome={i.icone} className="h-5 w-5" />{i.nome}
+        {i.href === "/" && pendentes > 0 && <span className="ml-auto rounded-md bg-[#483337] px-2 py-0.5 text-xs text-[#fff4e9]">{pendentes}</span>}
+      </Link>
+    );
+  };
   return (
-    <aside className="flex w-60 shrink-0 flex-col bg-grafite p-4 text-marfim max-md:w-full md:sticky md:top-0 md:h-screen">
-      <div className="mb-5 flex items-center gap-3 px-1">
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-champanhe font-serif text-xl font-bold text-grafite">C</span>
-        <div className="min-w-0">
-          <p className="font-serif text-xl font-semibold leading-tight">Clientiva</p>
-          <p className="truncate text-xs text-marfim/60">{empresa}</p>
+    <>
+      {aberto && <div onClick={fechar} className="fixed inset-0 z-20 bg-black/40 backdrop-blur-[2px] min-[1151px]:hidden" />}
+      <aside className={`fixed inset-y-0 left-0 z-30 flex w-[222px] flex-col overflow-auto border-r border-[#3e3032] bg-grafite px-[15px] text-marfim transition-transform ${aberto ? "translate-x-0" : "max-[1150px]:-translate-x-full"}`}>
+        <div className="flex h-[78px] shrink-0 items-center gap-2 px-2.5 text-[25px] font-bold tracking-tight">
+          <svg viewBox="0 0 36 36" className="h-8 w-8"><path fill="#c97892" d="M34 10A17 17 0 1 0 34 26L26 22A8 8 0 1 1 26 14Z" /><path fill="#ddb4bf" d="M18 13 28 18 18 23 13 18Z" /></svg>
+          Clientiva
         </div>
-      </div>
-      <form action="/busca" className="relative mb-4 max-md:hidden">
-        <span className="pointer-events-none absolute left-3 top-2.5 text-marfim/50">{ic(icones["/busca"])}</span>
-        <input name="q" placeholder="Buscar em tudo" className="w-full rounded-lg border border-white/10 bg-white/[0.07] py-2 pl-10 pr-3 text-sm text-marfim placeholder:text-marfim/45 outline-none focus:border-champanhe" />
-      </form>
-      <nav className="flex flex-1 gap-1 md:flex-col max-md:overflow-x-auto">
-        {lista.map((i) => {
-          const ativo = i.href === "/" ? atual === "/" : atual.startsWith(i.href);
-          return (
-            <Link key={i.href} href={i.href}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm max-md:whitespace-nowrap ${ativo ? "bg-white/10 font-medium text-champanhe" : "text-marfim/75 hover:bg-white/5 hover:text-marfim"}`}>
-              {ic(icones[i.href])}{i.nome}
-            </Link>
-          );
-        })}
-      </nav>
-      <form action={sair} className="border-t border-white/10 pt-3">
-        <button className="px-3 text-sm text-marfim/60 hover:text-marfim">Sair</button>
-      </form>
-    </aside>
+        <div className="mb-7 mt-2 flex h-[55px] shrink-0 items-center gap-2.5 rounded-[9px] border border-[#594348] bg-[#302527] px-2.5">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] bg-lavanda text-champanhe"><Icone nome="empresa" /></span>
+          <span className="min-w-0 flex-1 truncate text-sm font-medium">{empresa}<small className="block text-xs font-normal text-[#dac8c4]">Espaço de trabalho</small></span>
+        </div>
+        <p className="mx-3 mb-3 text-[10.5px] font-bold tracking-[1.3px] text-[#dac8c4]">MENU PRINCIPAL</p>
+        <nav className="grid gap-1.5">{principal.map(link)}</nav>
+        <div className="mt-auto pb-4 pt-10">
+          <nav className="grid gap-1.5">{rodape.map(link)}</nav>
+          <form action={sair} className="mt-4 border-t border-[#49383b] px-3 pt-4">
+            <button className="text-sm text-[#dac8c4] hover:text-[#fff4e9]">Sair</button>
+          </form>
+        </div>
+      </aside>
+    </>
   );
 }

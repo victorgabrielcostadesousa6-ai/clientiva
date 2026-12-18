@@ -1,18 +1,9 @@
 import Link from "next/link";
 import { empresaAtual } from "@/lib/empresa";
 import { mesAtual } from "@/lib/datas";
+import { CartoesMetricas, serieDiaria } from "@/components/metricas";
 
 const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-
-function Cartao({ titulo, valor, detalhe }: { titulo: string; valor: string; detalhe?: string }) {
-  return (
-    <div className="rounded-xl border border-linha border-t-2 border-t-champanhe bg-white p-5 shadow-[0_1px_2px_rgba(45,44,51,0.05)]">
-      <p className="text-sm text-grafite/70">{titulo}</p>
-      <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">{valor}</p>
-      {detalhe && <p className="mt-1 text-xs text-grafite/70">{detalhe}</p>}
-    </div>
-  );
-}
 
 export default async function Painel({ searchParams }: { searchParams: Promise<{ vendedor?: string }> }) {
   const { vendedor = "" } = await searchParams;
@@ -65,11 +56,13 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
         )}
       </div>
 
-      <div className="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Cartao titulo="Vendido no mês" valor={moeda(vendido)} detalhe={`${ganhos.length} negócio(s) ganho(s)`} />
-        <Cartao titulo="Leads novos no mês" valor={String(leads ?? 0)} />
-        <Cartao titulo="Conversão" valor={`${conversao}%`} detalhe={fechados ? `${ganhos.length} ganhos de ${fechados} fechados` : "Sem negócios fechados no mês"} />
-        <Cartao titulo="Em aberto no funil" valor={moeda(abertas.reduce((s, a) => s + a.total, 0))} detalhe={`${abertas.reduce((s, a) => s + a.qtd, 0)} negócio(s)`} />
+      <div className="mb-10">
+        <CartoesMetricas itens={[
+          { icone: "trofeu", titulo: "Vendido no mês", valor: moeda(vendido), cor: "#781f3e", fundo: "#f3e0e5", serie: serieDiaria(ganhos.map((n) => ({ data: n.fechado_em, valor: Number(n.valor) }))), nota: `${ganhos.length} negócio(s) ganho(s)` },
+          { icone: "contatos", titulo: "Leads novos no mês", valor: String(leads ?? 0), cor: "#9c4b63", fundo: "#f5e5e9" },
+          { icone: "alvo", titulo: "Conversão", valor: `${conversao}%`, cor: "#a36b44", fundo: "#f5e9d7", nota: fechados ? `${ganhos.length} ganhos de ${fechados} fechados` : "Sem negócios fechados no mês" },
+          { icone: "pasta", titulo: "Em aberto no funil", valor: moeda(abertas.reduce((s, a) => s + a.total, 0)), cor: "#211a1b", fundo: "#ebe2df", nota: `${abertas.reduce((s, a) => s + a.qtd, 0)} negócio(s)` },
+        ]} />
       </div>
 
       <h2 className="mb-3 text-base font-semibold">Valor por etapa</h2>

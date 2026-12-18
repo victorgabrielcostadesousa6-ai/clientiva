@@ -11,23 +11,23 @@ export async function moverNegocio(id: string, etapaId: string) {
   return { ok: !error };
 }
 
-export async function criarNegocio(_: { erro?: string } | undefined, f: FormData) {
+// Cria (id = null) ou edita um negócio
+export async function salvarNegocio(id: string | null, _: { erro?: string } | undefined, f: FormData) {
   const { supabase, empresaId, usuarioId } = await empresaAtual();
   if (!empresaId) return { erro: "Usuário sem empresa." };
   const titulo = String(f.get("titulo") ?? "").trim();
   const contato_id = String(f.get("contato_id") ?? "");
   const etapa_id = String(f.get("etapa_id") ?? "");
   if (!titulo || !contato_id || !etapa_id) return { erro: "Preencha título, contato e etapa." };
-  const { error } = await supabase.from("negocios").insert({
-    empresa_id: empresaId,
-    titulo,
-    contato_id,
-    etapa_id,
+  const campos = {
+    titulo, contato_id, etapa_id,
     produto_id: String(f.get("produto_id") ?? "") || null,
     valor: Number(String(f.get("valor") ?? "0").replace(/\./g, "").replace(",", ".")) || 0,
     data_prevista: String(f.get("data_prevista") ?? "") || null,
-    responsavel_id: usuarioId,
-  });
+  };
+  const { error } = id
+    ? await supabase.from("negocios").update(campos).eq("id", id)
+    : await supabase.from("negocios").insert({ ...campos, empresa_id: empresaId, responsavel_id: usuarioId });
   if (error) return { erro: "Não foi possível salvar: " + error.message };
   revalidatePath("/funil");
   redirect("/funil");
@@ -37,4 +37,5 @@ export async function apagarNegocio(id: string) {
   const { supabase } = await empresaAtual();
   await supabase.from("negocios").delete().eq("id", id);
   revalidatePath("/funil");
+  redirect("/funil");
 }

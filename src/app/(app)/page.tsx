@@ -14,47 +14,51 @@ export default async function Hoje() {
   const inicio = inicioDeHoje().getTime();
 
   // Tela "Hoje" é pessoal: só tarefas em que o usuário é o responsável.
-  const { data: abertas } = await supabase
-    .from("tarefas").select("id, titulo, data_hora, concluida, contatos(nome)")
-    .eq("responsavel_id", usuarioId).eq("concluida", false).lt("data_hora", fim).order("data_hora");
-  const { data: contatos } = await supabase.from("contatos").select("id, nome").order("nome");
-
-  const lista = (abertas ?? []).map((t) => ({ ...t, contato: (t.contatos as unknown as { nome: string } | null)?.nome ?? null }));
+  const [{ data: abertas }, { data: feitas }, { data: contatos }] = await Promise.all([
+    supabase.from("tarefas").select("id, titulo, data_hora, concluida, contatos(nome)")
+      .eq("responsavel_id", usuarioId).eq("concluida", false).order("data_hora").limit(300),
+    supabase.from("tarefas").select("id, titulo, data_hora, concluida, contatos(nome)")
+      .eq("responsavel_id", usuarioId).eq("concluida", true).order("data_hora", { ascending: false }).limit(15),
+    supabase.from("contatos").select("id, nome").order("nome"),
+  ]);
+  const mapa = (a: NonNullable<typeof abertas>) => a.map((t) => ({ ...t, contato: (t.contatos as unknown as { nome: string } | null)?.nome ?? null }));
+  const lista = mapa(abertas ?? []);
   const atrasadas = lista.filter((t) => new Date(t.data_hora).getTime() < inicio);
-  const hoje = lista.filter((t) => new Date(t.data_hora).getTime() >= inicio);
-  const caixa = "rounded-lg border border-linha bg-white px-3 py-2 text-sm outline-none focus:border-champanhe";
+  const hoje = lista.filter((t) => { const h = new Date(t.data_hora).getTime(); return h >= inicio && t.data_hora < fim; });
+  const proximas = lista.filter((t) => t.data_hora >= fim);
+  const concluidas = mapa(feitas ?? []);
+  const caixa = "h-10 rounded-[9px] border border-linha bg-white px-3 text-sm outline-none focus:border-champanhe";
+  const grupo = (titulo: string, itens: typeof lista, opts?: { atrasada?: boolean; vazio?: string }) =>
+    (itens.length > 0 || opts?.vazio) && (
+      <section className="mb-5 rounded-[13px] border border-linha bg-[#fffaf0] p-[22px]">
+        <h2 className="mb-1 text-base font-semibold">{titulo} · {itens.length}</h2>
+        {itens.length === 0 ? <p className="mt-2 text-sm text-suave">{opts?.vazio}</p> : (
+          <ul className="divide-y divide-linha">{itens.map((t) => <TarefaItem key={t.id} t={t} atrasada={opts?.atrasada} />)}</ul>
+        )}
+      </section>
+    );
 
   return (
     <>
-      <h1 className="text-3xl font-semibold">Hoje</h1>
-      <p className="mb-6 mt-1 text-sm text-bronze">{empresaNome}</p>
+      <div className="mb-6">
+        <h1 className="text-[29px] font-bold leading-tight">Hoje</h1>
+        <p className="mt-1 text-suave first-letter:uppercase">{new Intl.DateTimeFormat("pt-BR", { dateStyle: "full", timeZone: "America/Cuiaba" }).format(new Date())} · {empresaNome}</p>
+      </div>
 
-      <form action={criarTarefa} className="mb-8 flex flex-wrap gap-2">
+      <form action={criarTarefa} className="mb-6 flex flex-wrap gap-2">
         <input name="titulo" required placeholder="Nova tarefa (ex.: ligar para o cliente)" className={`${caixa} min-w-64 flex-1`} />
         <input name="data_hora" type="datetime-local" required className={caixa} />
         <select name="contato_id" className={caixa}>
           <option value="">Sem contato</option>
           {contatos?.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
         </select>
-        <button className="rounded-lg bg-champanhe px-4 py-2 text-sm font-medium text-grafite">Adicionar</button>
+        <button className="h-10 rounded-[9px] bg-champanhe px-5 text-sm font-semibold hover:opacity-90">Adicionar</button>
       </form>
 
-      {atrasadas.length > 0 && (
-        <>
-          <h2 className="mb-2 text-base font-semibold">Atrasadas</h2>
-          <ul className="mb-8 divide-y divide-linha rounded-xl border border-linha bg-white shadow-[0_1px_2px_rgba(45,44,51,0.05)]">
-            {atrasadas.map((t) => <TarefaItem key={t.id} t={t} atrasada />)}
-          </ul>
-        </>
-      )}
-      <h2 className="mb-2 text-base font-semibold">Para hoje</h2>
-      {hoje.length === 0 ? (
-        <p className="text-sm text-grafite/70">Nada pendente para hoje.</p>
-      ) : (
-        <ul className="divide-y divide-linha rounded-xl border border-linha bg-white shadow-[0_1px_2px_rgba(45,44,51,0.05)]">
-          {hoje.map((t) => <TarefaItem key={t.id} t={t} />)}
-        </ul>
-      )}
+      {grupo("Atrasadas", atrasadas, { atrasada: true })}
+      {grupo("Para hoje", hoje, { vazio: "Nenhuma tarefa para hoje." })}
+      {grupo("Próximas", proximas)}
+      {grupo("Concluídas", concluidas)}
     </>
   );
 }

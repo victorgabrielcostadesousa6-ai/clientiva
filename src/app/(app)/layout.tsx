@@ -1,13 +1,16 @@
 import { empresaAtual } from "@/lib/empresa";
-import { MenuLateral } from "@/components/menu-lateral";
+import { fimDeHoje } from "@/lib/datas";
+import { CasaApp } from "@/components/cabecalho";
 import { sair } from "../login/actions";
 
 export default async function LayoutApp({ children }: { children: React.ReactNode }) {
-  const { empresaNome, ehAdmin, financeiro } = await empresaAtual();
+  const { supabase, usuarioId, empresaNome, ehAdmin, financeiro } = await empresaAtual();
+  // Número de tarefas suas que vencem até hoje (aparece no menu e no sino)
+  const { count } = await supabase.from("tarefas").select("id", { count: "exact", head: true })
+    .eq("responsavel_id", usuarioId).eq("concluida", false).lt("data_hora", fimDeHoje().toISOString());
   return (
-    <div className="flex min-h-screen max-md:flex-col">
-      <MenuLateral empresa={empresaNome} sair={sair} ehAdmin={ehAdmin} financeiro={financeiro} />
-      <main className="min-w-0 flex-1 p-6 md:px-12 md:py-9"><div className="mx-auto max-w-6xl">{children}</div></main>
-    </div>
+    <CasaApp empresa={empresaNome} sair={sair} ehAdmin={ehAdmin} financeiro={financeiro} pendentes={count ?? 0}>
+      {children}
+    </CasaApp>
   );
 }

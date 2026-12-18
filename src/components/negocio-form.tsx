@@ -1,42 +1,43 @@
 "use client";
 import { useActionState } from "react";
-import { criarNegocio } from "@/app/(app)/funil/actions";
+import { salvarNegocio } from "@/app/(app)/funil/actions";
 
 const campo = "mb-4 w-full rounded-lg border border-linha bg-white px-3 py-2 outline-none focus:border-champanhe";
 type Op = { id: string; nome: string };
+export type NegocioEdicao = { id: string; titulo: string; contato_id: string; produto_id: string | null; valor: number; etapa_id: string; data_prevista: string | null };
 
-export function NegocioForm({ contatos, produtos, etapas }: { contatos: Op[]; produtos: (Op & { valor_padrao: number })[]; etapas: Op[] }) {
-  const [estado, acao, pendente] = useActionState(criarNegocio, undefined);
+export function NegocioForm({ contatos, produtos, etapas, negocio, etapaInicial }: { contatos: Op[]; produtos: (Op & { valor_padrao: number })[]; etapas: Op[]; negocio?: NegocioEdicao; etapaInicial?: string }) {
+  const [estado, acao, pendente] = useActionState(salvarNegocio.bind(null, negocio?.id ?? null), undefined);
   return (
     <form action={acao} className="max-w-xl">
       <label className="mb-1 block text-sm">Título *</label>
-      <input name="titulo" required className={campo} placeholder="Ex.: Site institucional" />
+      <input name="titulo" required defaultValue={negocio?.titulo} className={campo} placeholder="Ex.: Site institucional" />
       <label className="mb-1 block text-sm">Contato *</label>
-      <select name="contato_id" required className={campo}>
+      <select name="contato_id" required defaultValue={negocio?.contato_id ?? ""} className={campo}>
         <option value="">Selecione…</option>
         {contatos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
       </select>
       <div className="grid gap-x-4 sm:grid-cols-2">
         <div>
           <label className="mb-1 block text-sm">Produto</label>
-          <select name="produto_id" className={campo}>
+          <select name="produto_id" defaultValue={negocio?.produto_id ?? ""} className={campo}>
             <option value="">—</option>
             {produtos.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
           </select>
         </div>
         <div>
           <label className="mb-1 block text-sm">Valor (R$)</label>
-          <input name="valor" inputMode="decimal" placeholder="1.500,00" className={campo} />
+          <input name="valor" inputMode="decimal" defaultValue={negocio ? String(negocio.valor).replace(".", ",") : ""} placeholder="1.500,00" className={campo} />
         </div>
         <div>
           <label className="mb-1 block text-sm">Etapa *</label>
-          <select name="etapa_id" required className={campo}>
+          <select name="etapa_id" required defaultValue={negocio?.etapa_id ?? etapaInicial} className={campo}>
             {etapas.map((e) => <option key={e.id} value={e.id}>{e.nome}</option>)}
           </select>
         </div>
         <div>
           <label className="mb-1 block text-sm">Data prevista</label>
-          <input name="data_prevista" type="date" className={campo} />
+          <input name="data_prevista" type="date" defaultValue={negocio?.data_prevista ?? ""} className={campo} />
         </div>
       </div>
       {estado?.erro && <p className="mb-3 text-sm text-red-800/80">{estado.erro}</p>}
