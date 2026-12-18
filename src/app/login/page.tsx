@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import { entrar } from "./actions";
+import { CampoSenha } from "@/components/campo-senha";
 
 export default function Login() {
   const [estado, acao, pendente] = useActionState(entrar, undefined);
@@ -20,7 +21,7 @@ export default function Login() {
         <label className="mb-1 block text-sm">E-mail</label>
         <input name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mb-4 w-full rounded-lg border border-linha bg-marfim px-3 py-2 outline-none focus:border-champanhe" />
         <label className="mb-1 block text-sm">Senha</label>
-        <input name="senha" type="password" required className="mb-4 w-full rounded-lg border border-linha bg-marfim px-3 py-2 outline-none focus:border-champanhe" />
+        <CampoSenha name="senha" required className="mb-4 w-full rounded-lg border border-linha bg-marfim px-3 py-2 outline-none focus:border-champanhe" />
         {expirou && !estado?.erro && <p className="mb-3 text-sm text-bronze">Você ficou 30 minutos sem usar o sistema e foi desconectado por segurança. Entre de novo.</p>}
         {estado?.erro && <p className="mb-3 text-sm text-red-800/80">{estado.erro}</p>}
         <button disabled={pendente} className="w-full rounded-lg bg-champanhe py-2.5 font-medium text-grafite hover:opacity-90 disabled:opacity-60">
