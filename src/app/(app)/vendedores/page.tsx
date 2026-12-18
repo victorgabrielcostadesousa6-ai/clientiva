@@ -10,6 +10,7 @@ export default async function Vendedores() {
   const { supabase, papel } = await empresaAtual();
   if (papel !== "dono" && papel !== "gestor") redirect("/");
   const dono = papel === "dono";
+  const gerencia = true;
   const { inicio, fim, nome } = mesAtual();
   const mesISO = inicio.toISOString().slice(0, 7) + "-01";
   const [{ data: membros }, { data: metas }, { data: ganhos }, { data: abertos }, { data: convites }] = await Promise.all([
@@ -17,7 +18,7 @@ export default async function Vendedores() {
     supabase.from("metas").select("usuario_id, valor").eq("mes", mesISO),
     supabase.from("negocios").select("responsavel_id, valor").eq("status", "ganho").gte("fechado_em", inicio.toISOString()).lt("fechado_em", fim.toISOString()).limit(5000),
     supabase.from("negocios").select("responsavel_id").eq("status", "aberto").limit(5000),
-    dono ? supabase.from("convites").select("id, email, papel, aceito").order("criado_em", { ascending: false }).limit(30) : Promise.resolve({ data: [] as { id: string; email: string; papel: string; aceito: boolean }[] }),
+    gerencia ? supabase.from("convites").select("id, email, papel, aceito").order("criado_em", { ascending: false }).limit(30) : Promise.resolve({ data: [] as { id: string; email: string; papel: string; aceito: boolean }[] }),
   ]);
   const caixa = "h-9 rounded-lg border border-linha bg-white px-3 text-sm";
   const lista = membros?.filter((m) => m.papel !== "dono" || true) ?? [];
@@ -50,25 +51,25 @@ export default async function Vendedores() {
               {meta > 0 && (
                 <div className="mt-3"><div className="h-2 rounded-full bg-areia"><div className="h-2 rounded-full bg-champanhe" style={{ width: `${pct}%` }} /></div><p className="mt-1 text-xs text-suave">{pct}% da meta</p></div>
               )}
-              {dono && m.papel !== "dono" && (
+              {m.papel !== "dono" && (dono || m.papel === "vendedor") && (
                 <div className="mt-3 flex flex-wrap items-center gap-4 border-t border-linha pt-3 text-sm">
-                  <form action={mudarPapelV.bind(null, m.usuario_id)} className="flex gap-1">
+                  {dono && <form action={mudarPapelV.bind(null, m.usuario_id)} className="flex gap-1">
                     <select name="papel" defaultValue={m.papel} className={caixa}><option value="vendedor">vendedor</option><option value="gestor">gestor</option></select>
                     <button className="text-xs text-bronze underline">alterar papel</button>
-                  </form>
-                  <form action={removerVendedor.bind(null, m.usuario_id)}><button className="text-xs text-red-800/80 underline">remover da equipe</button></form>
+                  </form>}
+                  <form action={removerVendedor.bind(null, m.usuario_id)}><button className="text-xs text-red-800/80 underline">remover da equipe (os contatos e negócios dele passam para você)</button></form>
                 </div>
               )}
             </li>
           );
         })}
       </ul>
-      {dono && (
+      {gerencia && (
         <section className="max-w-2xl">
           <h2 className="mb-3 text-base font-semibold">Cadastrar vendedor</h2>
           <form action={convidarVendedor} className="mb-3 flex flex-wrap gap-2">
             <input name="email" type="email" required placeholder="E-mail da pessoa" className={`${caixa} min-w-56 flex-1`} />
-            <select name="papel" className={caixa}><option value="vendedor">vendedor</option><option value="gestor">gestor</option></select>
+            {dono ? <select name="papel" className={caixa}><option value="vendedor">vendedor</option><option value="gestor">gestor</option></select> : <input type="hidden" name="papel" value="vendedor" />}
             <button className="h-9 rounded-lg bg-champanhe px-4 text-sm font-semibold">Convidar</button>
           </form>
           <p className="mb-3 text-xs text-suave">A pessoa abre a tela “Recebi um convite” (/cadastro) com este e-mail, cria a senha e entra direto na empresa. Depois, defina a meta dela acima.</p>

@@ -6,14 +6,14 @@ import { mesAtual } from "@/lib/datas";
 export async function convidarVendedor(f: FormData) {
   const { supabase, empresaId, papel } = await empresaAtual();
   const email = String(f.get("email") ?? "").trim().toLowerCase();
-  const p = String(f.get("papel")) === "gestor" ? "gestor" : "vendedor";
-  if (!empresaId || papel !== "dono" || !email) return;
+  const p = String(f.get("papel")) === "gestor" && papel === "dono" ? "gestor" : "vendedor";
+  if (!empresaId || !email || (papel !== "dono" && papel !== "gestor")) return;
   await supabase.from("convites").insert({ empresa_id: empresaId, email, papel: p });
   revalidatePath("/vendedores");
 }
 export async function cancelarConviteV(id: string) {
   const { supabase, papel } = await empresaAtual();
-  if (papel !== "dono") return;
+  if (papel !== "dono" && papel !== "gestor") return;
   await supabase.from("convites").delete().eq("id", id);
   revalidatePath("/vendedores");
 }
@@ -26,8 +26,9 @@ export async function mudarPapelV(usuarioId: string, f: FormData) {
 }
 export async function removerVendedor(usuarioId: string) {
   const { supabase, empresaId, papel } = await empresaAtual();
-  if (!empresaId || papel !== "dono") return;
-  await supabase.from("membros").delete().eq("empresa_id", empresaId).eq("usuario_id", usuarioId).neq("papel", "dono");
+  if (!empresaId || (papel !== "dono" && papel !== "gestor")) return;
+  // O banco reatribui contatos, negócios, tarefas e conversas ao responsável pela remoção
+  await supabase.rpc("remover_membro", { p_empresa: empresaId, p_usuario: usuarioId });
   revalidatePath("/vendedores");
 }
 export async function salvarMetaV(usuarioId: string, f: FormData) {
