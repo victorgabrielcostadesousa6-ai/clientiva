@@ -9,8 +9,8 @@ import { MenuLateral } from "@/components/menu-lateral";
 
 const nomes: Record<string, string> = { "": "Hoje", contatos: "Contatos", funil: "Funil de vendas", painel: "Painel", financeiro: "Financeiro", caixa: "Caixa de entrada", metas: "Metas", vendedores: "Vendedores", mensagens: "Mensagens prontas", whatsapp: "Agente de WhatsApp", equipe: "Tarefas da equipe", configuracoes: "Configurações", admin: "Administração", busca: "Busca" };
 
-export function CasaApp({ empresa, sair, ehAdmin, financeiro, gestao, pendentes, escuro, logo, children }: {
-  escuro: boolean; logo?: string | null; empresa: string; sair: () => Promise<void>; ehAdmin?: boolean; financeiro?: boolean; gestao?: boolean; pendentes: number; children: React.ReactNode;
+export function CasaApp({ empresa, sair, ehAdmin, financeiro, gestao, dono, pendentes, escuro, logo, children }: {
+  escuro: boolean; logo?: string | null; empresa: string; sair: () => Promise<void>; ehAdmin?: boolean; financeiro?: boolean; gestao?: boolean; dono?: boolean; pendentes: number; children: React.ReactNode;
 }) {
   const [aberto, setAberto] = useState(false);
   const [recolhido, setRecolhido] = useState(false);
@@ -48,7 +48,7 @@ export function CasaApp({ empresa, sair, ehAdmin, financeiro, gestao, pendentes,
   return (
     <div className="min-h-screen">
       <div className={recolhido ? "min-[1151px]:hidden" : ""}>
-        <MenuLateral empresa={empresa} sair={sair} ehAdmin={ehAdmin} financeiro={financeiro} gestao={gestao} pendentes={pendentes} escuro={escuro} logo={logo} aberto={aberto} fechar={() => setAberto(false)} />
+        <MenuLateral empresa={empresa} sair={sair} ehAdmin={ehAdmin} financeiro={financeiro} gestao={gestao} dono={dono} pendentes={pendentes} escuro={escuro} logo={logo} aberto={aberto} fechar={() => setAberto(false)} />
       </div>
       <div className={lateral ? "min-[1151px]:ml-[222px]" : ""}>
         <header className="vidro-cabecalho cabecalho-entra sticky top-0 z-10 flex h-16 items-center justify-between gap-3 border-b border-white/60 px-[3%] shadow-[inset_0_-1px_0_rgba(120,31,62,.07)]">

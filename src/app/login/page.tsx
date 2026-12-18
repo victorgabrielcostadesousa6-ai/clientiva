@@ -1,15 +1,20 @@
 "use client";
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { entrar } from "./actions";
 
 export default function Login() {
   const [estado, acao, pendente] = useActionState(entrar, undefined);
+  // Lembra o código da empresa neste aparelho
+  const [codigo, setCodigo] = useState("");
+  useEffect(() => { setCodigo(localStorage.getItem("clientiva-empresa") ?? ""); }, []);
   return (
     <main className="flex min-h-screen items-center justify-center p-6">
-      <form action={acao} className="w-full max-w-sm rounded-2xl border border-champanhe/40 bg-white shadow-[0_1px_2px_rgba(45,44,51,0.05)] p-8 shadow-sm">
+      <form action={(f) => { localStorage.setItem("clientiva-empresa", String(f.get("empresa") ?? "").trim().toUpperCase()); acao(f); }} className="w-full max-w-sm rounded-2xl border border-champanhe/40 bg-white shadow-[0_1px_2px_rgba(45,44,51,0.05)] p-8 shadow-sm">
         <h1 className="text-3xl font-semibold">Clientiva</h1>
         <p className="mb-6 mt-1 text-sm text-bronze">Entre para acessar o seu CRM.</p>
+        <label className="mb-1 block text-sm">Empresa (código)</label>
+        <input name="empresa" value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase())} maxLength={12} autoCapitalize="characters" autoComplete="off" placeholder="Ex.: AB12CD" className="mb-4 w-full rounded-lg border border-linha bg-marfim px-3 py-2 uppercase tracking-wider outline-none focus:border-champanhe" />
         <label className="mb-1 block text-sm">E-mail</label>
         <input name="email" type="email" required className="mb-4 w-full rounded-lg border border-linha bg-marfim px-3 py-2 outline-none focus:border-champanhe" />
         <label className="mb-1 block text-sm">Senha</label>

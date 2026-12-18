@@ -27,7 +27,7 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
   const origemSite = `${cab.get("x-forwarded-proto") ?? "https"}://${cab.get("host")}`;
   const mesISO = mesAtual().inicio.toISOString().slice(0, 7) + "-01";
   const [{ data: empForm }, { data: metas }, { data: campos }] = await Promise.all([
-    dono && empresaId ? supabase.from("empresas").select("token_formulario").eq("id", empresaId).maybeSingle() : Promise.resolve({ data: null }),
+    dono && empresaId ? supabase.from("empresas").select("token_formulario, codigo").eq("id", empresaId).maybeSingle() : Promise.resolve({ data: null }),
     gerencia ? supabase.from("metas").select("usuario_id, valor").eq("mes", mesISO) : Promise.resolve({ data: [] }),
     supabase.from("campos_personalizados").select("id, nome, tipo").order("ordem"),
   ]);
@@ -148,6 +148,14 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
             <button className={botao}>{financeiro ? "Desativar financeiro" : "Ativar financeiro"}</button>
             <span className="ml-3 text-sm text-bronze">{financeiro ? "Ativo" : "Desativado"}</span>
           </form>
+        </section>
+      )}
+
+      {dono && empForm?.codigo && (
+        <section className="mb-10">
+          <h2 className="mb-3 text-base font-semibold">Código de acesso da empresa</h2>
+          <p className="mb-2 max-w-2xl text-sm text-suave">Todos da equipe digitam este código na tela de login, junto com e-mail e senha. Passe o código só para quem trabalha com você.</p>
+          <p className="select-all font-mono text-2xl font-bold tracking-widest">{empForm.codigo}</p>
         </section>
       )}
 

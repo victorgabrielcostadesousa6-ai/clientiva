@@ -14,6 +14,7 @@ export default async function Vendedores() {
   const dono = papel === "dono";
   const gerencia = true;
   const { inicio, fim, nome } = mesAtual();
+  const { data: emp } = await supabase.from("empresas").select("codigo").maybeSingle();
   const mesISO = inicio.toISOString().slice(0, 7) + "-01";
   const [{ data: membros }, { data: metas }, { data: ganhos }, { data: abertos }, { data: convites }] = await Promise.all([
     supabase.from("membros").select("usuario_id, nome, papel").order("criado_em"),
@@ -28,6 +29,7 @@ export default async function Vendedores() {
     <>
       <h1 className="text-[29px] font-bold leading-tight">Vendedores</h1>
       <p className="mb-6 mt-1 max-w-2xl text-suave">Cadastro da equipe, meta de {nome} e acesso ao painel de cada um.</p>
+      {emp?.codigo && <p className="mb-5 rounded-lg bg-areia px-3 py-2 text-sm">Código da empresa para o login: <b className="select-all font-mono text-base tracking-widest">{emp.codigo}</b>. Passe junto com o link do convite.</p>}
       <ul className="mb-8 space-y-3">
         {lista.map((m) => {
           const vendido = (ganhos ?? []).filter((n) => n.responsavel_id === m.usuario_id).reduce((s, n) => s + Number(n.valor), 0);

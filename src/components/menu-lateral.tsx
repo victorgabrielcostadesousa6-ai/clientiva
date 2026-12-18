@@ -12,7 +12,7 @@ type Item = { href: string; nome: string; icone: string };
 function GrupoNav({ itens, atual, pendentes, fechar }: { itens: Item[]; atual: string; pendentes: number; fechar: () => void }) {
   const caixa = useRef<HTMLElement>(null);
   const [pos, setPos] = useState<{ y: number; h: number } | null>(null);
-  const ativoHref = itens.find((i) => (i.href === "/" ? atual === "/" : atual.startsWith(i.href)))?.href;
+  const ativoHref = itens.filter((i) => (i.href === "/" ? atual === "/" : atual === i.href || atual.startsWith(i.href + "/"))).sort((a, b) => b.href.length - a.href.length)[0]?.href;
   useLayoutEffect(() => {
     const el = caixa.current?.querySelector<HTMLElement>("[data-ativo='true']");
     setPos(el ? { y: el.offsetTop, h: el.offsetHeight } : null);
@@ -34,23 +34,54 @@ function GrupoNav({ itens, atual, pendentes, fechar }: { itens: Item[]; atual: s
   );
 }
 
-export function MenuLateral({ empresa, sair, ehAdmin, financeiro, gestao, pendentes, aberto, fechar, escuro, logo }: {
-  empresa: string; sair: () => Promise<void>; ehAdmin?: boolean; financeiro?: boolean; gestao?: boolean; pendentes: number; aberto: boolean; fechar: () => void; escuro: boolean; logo?: string | null;
+type Secao = { id: string; titulo: string; itens: Item[] };
+
+// Seção recolhível; lembra no navegador quais ficaram fechadas
+function SecaoMenu({ secao, atual, pendentes, fechar }: { secao: Secao; atual: string; pendentes: number; fechar: () => void }) {
+  const temAtivo = secao.itens.some((i) => (i.href === "/" ? atual === "/" : atual === i.href || atual.startsWith(i.href + "/")));
+  const [recolhida, setRecolhida] = useState(false);
+  useLayoutEffect(() => { setRecolhida(localStorage.getItem(`menu-${secao.id}`) === "1"); }, [secao.id]);
+  const aberta = !recolhida || temAtivo;
+  return (
+    <div className="mb-4">
+      <button type="button" aria-expanded={aberta} onClick={() => { const v = !recolhida; setRecolhida(v); localStorage.setItem(`menu-${secao.id}`, v ? "1" : "0"); }}
+        className="mx-[13px] mb-1.5 flex w-[calc(100%-26px)] items-center justify-between text-xs font-medium text-[#bfaaa7] hover:text-[#fff4e9]">
+        {secao.titulo}<Icone nome={aberta ? "baixo" : "direita"} className="h-3.5 w-3.5" />
+      </button>
+      {aberta && <GrupoNav itens={secao.itens} atual={atual} pendentes={pendentes} fechar={fechar} />}
+    </div>
+  );
+}
+
+export function MenuLateral({ empresa, sair, ehAdmin, financeiro, gestao, dono, pendentes, aberto, fechar, escuro, logo }: {
+  empresa: string; sair: () => Promise<void>; ehAdmin?: boolean; financeiro?: boolean; gestao?: boolean; dono?: boolean; pendentes: number; aberto: boolean; fechar: () => void; escuro: boolean; logo?: string | null;
 }) {
   const atual = usePathname();
-  const principal: Item[] = [
-    { href: "/", nome: "Hoje", icone: "hoje" },
-    { href: "/contatos", nome: "Contatos", icone: "contatos" },
-    { href: "/metas", nome: "Metas", icone: "painel" },
-    { href: "/caixa", nome: "Caixa de entrada", icone: "contatos" },
-    { href: "/mensagens", nome: "Mensagens prontas", icone: "contatos" },
-    { href: "/funil", nome: "Funil de vendas", icone: "funil" },
-    { href: "/painel", nome: "Painel", icone: "painel" },
-    ...(gestao ? [{ href: "/vendedores", nome: "Vendedores", icone: "contatos" }, { href: "/equipe", nome: "Tarefas da equipe", icone: "hoje" }] : []),
-    ...(financeiro ? [{ href: "/financeiro", nome: "Financeiro", icone: "financeiro" }] : []),
+  // Ordem de uso: começar o dia, vender, atender, gerir a equipe
+  const secoes: Secao[] = [
+    { id: "inicio", titulo: "Início", itens: [
+      { href: "/", nome: "Hoje", icone: "hoje" },
+      { href: "/painel", nome: "Painel", icone: "painel" },
+    ] },
+    { id: "vendas", titulo: "Vendas", itens: [
+      { href: "/funil", nome: "Funil de vendas", icone: "funil" },
+      { href: "/metas", nome: "Metas", icone: "alvo" },
+      ...(financeiro ? [{ href: "/financeiro", nome: "Financeiro", icone: "financeiro" }] : []),
+    ] },
+    { id: "relacionamento", titulo: "Relacionamento", itens: [
+      { href: "/contatos", nome: "Contatos", icone: "contatos" },
+      { href: "/contatos/empresas", nome: "Empresas", icone: "empresa" },
+      { href: "/caixa", nome: "Caixa de entrada", icone: "lista" },
+      { href: "/mensagens", nome: "Mensagens", icone: "pasta" },
+    ] },
+    ...(gestao ? [{ id: "equipe", titulo: "Equipe", itens: [
+      { href: "/vendedores", nome: "Vendedores", icone: "trofeu" },
+      { href: "/equipe", nome: "Tarefas da equipe", icone: "calendario" },
+    ] }] : []),
   ];
   const rodape: Item[] = [
     { href: "/configuracoes", nome: "Configurações", icone: "config" },
+    ...(dono ? [{ href: "/whatsapp", nome: "Agente de WhatsApp", icone: "config" }] : []),
     ...(ehAdmin ? [{ href: "/admin", nome: "Administração", icone: "admin" }] : []),
   ];
   return (
@@ -62,9 +93,8 @@ export function MenuLateral({ empresa, sair, ehAdmin, financeiro, gestao, penden
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] bg-lavanda text-champanhe"><Icone nome="empresa" /></span>
           <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{empresa}<small className="block text-xs font-normal text-[#bfaaa7]">Espaço de trabalho</small></span>
         </div>
-        <p className="mx-[13px] mb-2.5 text-xs font-medium text-[#bfaaa7]">Menu principal</p>
-        <GrupoNav itens={principal} atual={atual} pendentes={pendentes} fechar={fechar} />
-        <div className="mt-auto pb-4 pt-10">
+        {secoes.map((sc) => <SecaoMenu key={sc.id} secao={sc} atual={atual} pendentes={sc.id === "inicio" ? pendentes : 0} fechar={fechar} />)}
+        <div className="mt-auto pb-4 pt-6">
           <GrupoNav itens={rodape} atual={atual} pendentes={0} fechar={fechar} />
           <div className="mt-4 flex items-center justify-between border-t border-[#49383b] px-3 pt-4">
             <form action={sair}><button className="text-sm text-[#d8c6c2] hover:text-[#fff4e9]">Sair</button></form>

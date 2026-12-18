@@ -11,7 +11,7 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
     .eq("responsavel_id", usuarioId).eq("concluida", false).lt("data_hora", fimDeHoje().toISOString());
   const escuro = (await cookies()).get("tema")?.value === "escuro";
   return (
-    <CasaApp escuro={escuro} logo={logo} empresa={empresaNome} sair={sair} ehAdmin={ehAdmin} financeiro={financeiro} gestao={papel === "dono" || papel === "gestor"} pendentes={count ?? 0}>
+    <CasaApp escuro={escuro} logo={logo} empresa={empresaNome} sair={sair} ehAdmin={ehAdmin} financeiro={financeiro} gestao={papel === "dono" || papel === "gestor"} dono={papel === "dono"} pendentes={count ?? 0}>
       {children}
     </CasaApp>
   );

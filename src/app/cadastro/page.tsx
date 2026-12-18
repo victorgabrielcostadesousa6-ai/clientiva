@@ -6,14 +6,14 @@ export default async function Cadastro({ searchParams }: { searchParams: Promise
   const { t = "" } = await searchParams;
   const supabase = await criarClienteServidor();
   const { data } = t ? await supabase.rpc("convite_info", { p_token: t }) : { data: null };
-  const info = data as { email: string; papel: string; empresa: string } | null;
+  const info = data as { email: string; papel: string; empresa: string; codigo: string } | null;
   return (
     <main className="flex min-h-screen items-center justify-center p-6">
       <div className="w-full max-w-sm rounded-2xl border border-champanhe/40 bg-white p-8 shadow-sm">
         <h1 className="text-3xl font-semibold">Clientiva</h1>
         {info ? (
           <>
-            <p className="mb-6 mt-1 text-sm text-bronze">Você foi convidado para <b>{info.empresa}</b> como {info.papel}. Crie sua senha para entrar.</p>
+            <p className="mb-6 mt-1 text-sm text-bronze">Você foi convidado para <b>{info.empresa}</b> como {info.papel}. Crie sua senha para entrar. O código da empresa para o login é <b className="font-mono tracking-widest">{info.codigo}</b>.</p>
             <FormCadastro token={t} email={info.email} />
           </>
         ) : (
