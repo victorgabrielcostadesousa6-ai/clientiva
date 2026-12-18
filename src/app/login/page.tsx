@@ -19,6 +19,7 @@ export default function Login() {
           {pendente ? "Entrando..." : "Entrar"}
         </button>
         <p className="mt-4 text-center text-sm"><Link href="/cadastro" className="text-bronze underline">Recebi um convite</Link></p>
+        <p className="mt-3 text-center text-xs text-grafite/60"><Link href="/termos" className="underline">Termos de uso</Link> · <Link href="/privacidade" className="underline">Privacidade</Link></p>
       </form>
     </main>
   );

@@ -27,6 +27,7 @@ export default function Cadastro() {
               {pendente ? "Criando..." : "Criar acesso"}
             </button>
             <p className="mt-4 text-center text-sm"><Link href="/login" className="text-bronze underline">Já tenho conta</Link></p>
+            <p className="mt-3 text-center text-xs text-grafite/60">Ao criar o acesso, você aceita os <Link href="/termos" className="underline">Termos</Link> e a <Link href="/privacidade" className="underline">Política de privacidade</Link>.</p>
           </>
         )}
       </form>
