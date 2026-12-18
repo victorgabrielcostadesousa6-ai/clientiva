@@ -41,6 +41,7 @@ export function MenuLateral({ empresa, sair, ehAdmin, financeiro, gestao, penden
   const principal: Item[] = [
     { href: "/", nome: "Hoje", icone: "hoje" },
     { href: "/contatos", nome: "Contatos", icone: "contatos" },
+    { href: "/caixa", nome: "Caixa de entrada", icone: "contatos" },
     { href: "/funil", nome: "Funil de vendas", icone: "funil" },
     { href: "/painel", nome: "Painel", icone: "painel" },
     ...(gestao ? [{ href: "/equipe", nome: "Tarefas da equipe", icone: "hoje" }] : []),

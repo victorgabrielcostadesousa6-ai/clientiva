@@ -23,7 +23,7 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getUser();
   const caminho = request.nextUrl.pathname;
   const emLogin = caminho.startsWith("/login") || caminho.startsWith("/cadastro");
-  const publica = emLogin || caminho.startsWith("/auth/") || caminho === "/termos" || caminho === "/privacidade" || caminho.startsWith("/f/") || caminho === "/api/push" || caminho === "/sw.js";
+  const publica = emLogin || caminho.startsWith("/auth/") || caminho === "/termos" || caminho === "/privacidade" || caminho.startsWith("/f/") || caminho.startsWith("/chat/") || caminho === "/widget.js" || caminho === "/api/push" || caminho === "/sw.js";
 
   if (!data.user && !publica) {
     return NextResponse.redirect(new URL("/login", request.url));

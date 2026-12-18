@@ -160,6 +160,15 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
         </section>
       )}
 
+      {dono && empForm?.token_formulario && (
+        <section className="mb-10">
+          <h2 className="mb-3 text-base font-semibold">Chat no seu site</h2>
+          <p className="mb-2 max-w-2xl text-sm text-suave">Cole esta linha no código do seu site, antes de fechar a tag body. Aparece um botão de chat; quem escrever vira lead e a conversa chega na Caixa de entrada.</p>
+          <textarea readOnly rows={2} value={`<script src="${origemSite}/widget.js" data-token="${empForm.token_formulario}" defer></script>`} className={`${caixa} mb-2 w-full max-w-2xl font-mono text-xs`} />
+          <p className="text-xs text-suave">Usa o mesmo token do formulário: se você gerar um novo link acima, atualize esta linha no site.</p>
+        </section>
+      )}
+
       {gerencia && (
         <section className="mb-10">
           <h2 className="mb-3 text-base font-semibold">Metas do mês</h2>
