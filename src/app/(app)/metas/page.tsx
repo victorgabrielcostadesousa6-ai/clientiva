@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { empresaAtual } from "@/lib/empresa";
 import { mesAtual } from "@/lib/datas";
+import { RoscaMeta, PizzaParticipacao } from "@/components/rosca";
 
 const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const pctDe = (a: number, b: number) => (b > 0 ? Math.min(100, Math.round((a / b) * 100)) : 0);
@@ -32,6 +33,7 @@ export default async function Metas() {
   const metaDe = (id: string) => Number(metas?.find((m) => m.usuario_id === id)?.valor ?? 0);
   const metaLoja = (metas ?? []).reduce((s, m) => s + Number(m.valor), 0);
 
+  const vendedores = (membros ?? []).filter((m) => m.papel !== "dono");
   const minhaMeta = metaDe(usuarioId), meuVendido = vendidoDe(usuarioId);
   const card = "rounded-[13px] border border-linha bg-card p-4 sm:p-5";
   return (
@@ -45,20 +47,23 @@ export default async function Metas() {
             <p className="text-sm text-suave">A loja vendeu</p>
             <p className="text-3xl font-bold tabular-nums">{moeda(vendidoLoja)}</p>
             <p className="mb-3 text-sm text-suave">Meta da loja (soma das metas): <b className="text-grafite">{moeda(metaLoja)}</b></p>
-            <Barra vendido={vendidoLoja} meta={metaLoja} />
+            <RoscaMeta vendido={vendidoLoja} meta={metaLoja} />
           </section>
+          {vendedores.length > 0 && (
+            <section className={`${card} mb-5`}>
+              <h2 className="mb-3 text-base font-semibold">Participação de cada vendedor</h2>
+              <PizzaParticipacao itens={vendedores.map((m) => ({ nome: m.nome ?? "Sem nome", valor: vendidoDe(m.usuario_id) }))} />
+            </section>
+          )}
           <h2 className="mb-3 text-base font-semibold">Vendedores</h2>
           <ul className="space-y-3">
-            {membros?.filter((m) => m.papel !== "dono").map((m) => (
+            {vendedores.map((m) => (
               <li key={m.usuario_id} className={card}>
-                <div className="mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                  <b>{m.nome ?? "Sem nome"}</b>
-                  <span className="text-sm tabular-nums">{moeda(vendidoDe(m.usuario_id))} <span className="text-suave">de {moeda(metaDe(m.usuario_id))}</span></span>
-                </div>
-                <Barra vendido={vendidoDe(m.usuario_id)} meta={metaDe(m.usuario_id)} />
+                <b className="mb-2 block">{m.nome ?? "Sem nome"}</b>
+                <RoscaMeta vendido={vendidoDe(m.usuario_id)} meta={metaDe(m.usuario_id)} tam="h-32 w-32" />
               </li>
             ))}
-            {!membros?.some((m) => m.papel !== "dono") && <li className="text-sm text-suave">Nenhum vendedor cadastrado ainda.</li>}
+            {!vendedores.length && <li className="text-sm text-suave">Nenhum vendedor cadastrado ainda.</li>}
           </ul>
           <p className="mt-4 text-xs text-suave">Para mudar uma meta, use a aba Vendedores.</p>
         </>
@@ -66,9 +71,8 @@ export default async function Metas() {
         <>
           <section className={`${card} mb-4`}>
             <p className="text-sm text-suave">Sua meta</p>
-            <p className="text-3xl font-bold tabular-nums">{moeda(minhaMeta)}</p>
-            <p className="mb-3 mt-2 text-sm">Você vendeu <b className="tabular-nums">{moeda(meuVendido)}</b></p>
-            <Barra vendido={meuVendido} meta={minhaMeta} />
+            <p className="mb-3 text-3xl font-bold tabular-nums">{moeda(minhaMeta)}</p>
+            <RoscaMeta vendido={meuVendido} meta={minhaMeta} />
           </section>
           <section className={card}>
             <p className="text-sm text-suave">A loja vendeu</p>
