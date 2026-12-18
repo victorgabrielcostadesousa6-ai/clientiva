@@ -1,0 +1,248 @@
+import { empresaAtual } from "@/lib/empresa";
+import { cookies, headers } from "next/headers";
+import * as a from "./actions";
+import { definirTema } from "../tema-actions";
+import { mesAtual } from "@/lib/datas";
+import { Logo, LOGOS } from "@/components/logo";
+
+const caixa = "rounded-lg border border-linha bg-white px-3 py-2 text-sm outline-none focus:border-champanhe";
+const botao = "rounded-lg bg-champanhe px-4 py-2 text-sm font-medium text-grafite hover:opacity-90";
+const lista = "mb-3 max-w-2xl divide-y divide-linha rounded-xl border border-linha bg-white shadow-[0_1px_2px_rgba(45,44,51,0.05)]";
+const link = "text-xs text-red-800/80 underline";
+const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+export default async function Configuracoes({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
+  const { erro } = await searchParams;
+  const { supabase, papel, empresaId, empresaNome, financeiro, logo } = await empresaAtual();
+  const dono = papel === "dono";
+  const gerencia = dono || papel === "gestor";
+
+  const escuro = (await cookies()).get("tema")?.value === "escuro";
+  const cab = await headers();
+  const origemSite = `${cab.get("x-forwarded-proto") ?? "https"}://${cab.get("host")}`;
+  const mesISO = mesAtual().inicio.toISOString().slice(0, 7) + "-01";
+  const [{ data: empForm }, { data: metas }, { data: campos }] = await Promise.all([
+    dono && empresaId ? supabase.from("empresas").select("token_formulario").eq("id", empresaId).maybeSingle() : Promise.resolve({ data: null }),
+    gerencia ? supabase.from("metas").select("usuario_id, valor").eq("mes", mesISO) : Promise.resolve({ data: [] }),
+    supabase.from("campos_personalizados").select("id, nome, tipo").order("ordem"),
+  ]);
+  const [{ data: produtos }, { data: etapas }, { data: origens }, { data: membros }, { data: convites }] = await Promise.all([
+    supabase.from("produtos").select("id, nome, valor_padrao").order("nome"),
+    supabase.from("etapas_funil").select("id, nome, tipo").order("ordem"),
+    supabase.from("origens").select("id, nome").order("nome"),
+    supabase.from("membros").select("usuario_id, nome, papel").order("criado_em"),
+    dono ? supabase.from("convites").select("id, email, papel, aceito").order("criado_em", { ascending: false }) : Promise.resolve({ data: [] }),
+  ]);
+
+  return (
+    <>
+      <h1 className="mb-6 text-3xl font-semibold">Configurações</h1>
+      {erro && <p className="mb-4 max-w-2xl rounded-lg bg-areia px-4 py-2 text-sm text-red-800/90">{erro}</p>}
+
+      <section className="mb-10">
+        <h2 className="mb-3 text-base font-semibold">Aparência</h2>
+        <form action={definirTema.bind(null, escuro ? "claro" : "escuro")} className="flex max-w-2xl items-center gap-3">
+          <button className={botao}>{escuro ? "Voltar ao modo claro" : "Ativar modo escuro"}</button>
+          <span className="text-sm text-bronze">Tema atual: {escuro ? "escuro" : "claro"} (salvo na sua conta)</span>
+        </form>
+      </section>
+
+      {dono && empresaId && (
+        <section className="mb-10">
+          <h2 className="mb-3 text-base font-semibold">Logo no menu</h2>
+          <form action={a.salvarLogo} className="max-w-2xl">
+            <div className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {LOGOS.map((l) => (
+                <label key={l.id} className="cursor-pointer">
+                  <input type="radio" name="logo" value={l.id} defaultChecked={(logo ?? "original") === l.id} className="peer sr-only" />
+                  <span className="block rounded-xl border border-linha bg-[#211a1b] p-3 text-center peer-checked:border-champanhe peer-checked:ring-2 peer-checked:ring-champanhe peer-focus-visible:ring-2">
+                    <span className="flex h-10 items-center justify-center"><Logo tipo={l.id === "original" ? null : l.id} className="h-8" /></span>
+                    <span className="mt-1 block text-xs text-[#dac8c4]">{l.nome}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            <button className={botao}>Salvar logo</button>
+          </form>
+        </section>
+      )}
+
+      {dono && empresaId && (
+        <section className="mb-10">
+          <h2 className="mb-3 text-base font-semibold">Empresa</h2>
+          <form action={a.salvarEmpresa} className="flex max-w-2xl gap-2">
+            <input name="nome" defaultValue={empresaNome} required className={`${caixa} flex-1`} />
+            <button className={botao}>Salvar</button>
+          </form>
+        </section>
+      )}
+
+      {dono && empresaId && (
+        <section className="mb-10">
+          <h2 className="mb-3 text-base font-semibold">Módulo financeiro</h2>
+          <p className="mb-2 max-w-2xl text-sm text-grafite/70">Receitas e despesas simples, visíveis só para dono e gestor.</p>
+          <form action={a.alternarFinanceiro}>
+            <input type="hidden" name="ativo" value={financeiro ? "0" : "1"} />
+            <button className={botao}>{financeiro ? "Desativar financeiro" : "Ativar financeiro"}</button>
+            <span className="ml-3 text-sm text-bronze">{financeiro ? "Ativo" : "Desativado"}</span>
+          </form>
+        </section>
+      )}
+
+      {dono && empForm?.token_formulario && (
+        <section className="mb-10">
+          <h2 className="mb-3 text-base font-semibold">Formulário de captação de leads</h2>
+          <p className="mb-2 max-w-2xl text-sm text-suave">Coloque este link na bio do Instagram, no site ou no WhatsApp. Quem preencher vira um lead na sua lista de contatos, com a origem “Formulário”.</p>
+          <input readOnly value={`${origemSite}/f/${empForm.token_formulario}`} className={`${caixa} mb-2 w-full max-w-2xl`} />
+          <form action={a.renovarTokenFormulario}><button className="text-xs text-red-800/80 underline">Gerar novo link (o antigo para de funcionar)</button></form>
+        </section>
+      )}
+
+      {gerencia && (
+        <section className="mb-10">
+          <h2 className="mb-3 text-base font-semibold">Metas do mês</h2>
+          <ul className={lista}>
+            {membros?.map((m) => {
+              const meta = metas?.find((x) => x.usuario_id === m.usuario_id);
+              return (
+                <li key={m.usuario_id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm">
+                  <span>{m.nome ?? "Sem nome"}</span>
+                  <form action={a.salvarMeta.bind(null, m.usuario_id)} className="flex gap-2">
+                    <input name="valor" inputMode="decimal" defaultValue={meta ? String(Number(meta.valor)).replace(".", ",") : ""} placeholder="Meta em R$" className={`${caixa} w-36`} />
+                    <button className="text-xs text-bronze underline">salvar</button>
+                  </form>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="max-w-2xl text-xs text-suave">A meta aparece no Painel como barra de progresso do valor vendido no mês.</p>
+        </section>
+      )}
+
+      <section className="mb-10">
+        <h2 className="mb-3 text-base font-semibold">Campos personalizados dos contatos</h2>
+        <ul className={lista}>
+          {!campos?.length && <li className="px-4 py-3 text-sm text-suave">Nenhum campo criado. Crie campos como “Aniversário” ou “Cidade”.</li>}
+          {campos?.map((c) => (
+            <li key={c.id} className="flex items-center justify-between px-4 py-2 text-sm">
+              <span>{c.nome} <span className="text-suave">({c.tipo})</span></span>
+              {dono && <form action={a.apagarCampo.bind(null, c.id)}><button className={link}>apagar</button></form>}
+            </li>
+          ))}
+        </ul>
+        {dono && (
+          <form action={a.adicionarCampo} className="flex max-w-2xl flex-wrap gap-2">
+            <input name="nome" required placeholder="Nome do campo" className={`${caixa} min-w-48 flex-1`} />
+            <select name="tipo" className={caixa}><option value="texto">texto</option><option value="numero">número</option><option value="data">data</option></select>
+            <button className={botao}>Adicionar</button>
+          </form>
+        )}
+      </section>
+
+      {dono && (
+        <section className="mb-10">
+          <h2 className="mb-3 text-base font-semibold">Equipe</h2>
+          <ul className={lista}>
+            {membros?.map((m) => (
+              <li key={m.usuario_id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+                <span>{m.nome ?? "Sem nome"} · <span className="text-bronze">{m.papel}</span></span>
+                {m.papel !== "dono" && (
+                  <span className="flex items-center gap-3">
+                    <form action={a.mudarPapel.bind(null, m.usuario_id)} className="flex gap-1">
+                      <select name="papel" defaultValue={m.papel} className={caixa}>
+                        <option value="gestor">gestor</option><option value="vendedor">vendedor</option>
+                      </select>
+                      <button className="text-xs text-bronze underline">salvar</button>
+                    </form>
+                    <form action={a.removerMembro.bind(null, m.usuario_id)}><button className={link}>remover</button></form>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+          {!!convites?.length && (
+            <ul className={lista}>
+              {convites.map((c) => (
+                <li key={c.id} className="flex items-center justify-between px-4 py-2 text-sm">
+                  <span>{c.email} · {c.papel} · <span className="text-grafite/60">{c.aceito ? "aceito" : "pendente"}</span></span>
+                  {!c.aceito && <form action={a.cancelarConvite.bind(null, c.id)}><button className={link}>cancelar</button></form>}
+                </li>
+              ))}
+            </ul>
+          )}
+          <form action={a.convidar} className="flex max-w-2xl flex-wrap gap-2">
+            <input name="email" type="email" required placeholder="E-mail da pessoa" className={`${caixa} min-w-56 flex-1`} />
+            <select name="papel" className={caixa}><option value="vendedor">vendedor</option><option value="gestor">gestor</option></select>
+            <button className={botao}>Convidar</button>
+          </form>
+          <p className="mt-2 max-w-2xl text-xs text-grafite/70">A pessoa convidada acessa a tela “Recebi um convite” (/cadastro) com este e-mail e entra direto na empresa.</p>
+        </section>
+      )}
+
+      {dono && (
+        <section className="mb-10">
+          <h2 className="mb-3 text-base font-semibold">Etapas do funil</h2>
+          <ul className={lista}>
+            {etapas?.map((e) => (
+              <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm">
+                <form action={a.renomearEtapa.bind(null, e.id)} className="flex gap-2">
+                  <input name="nome" defaultValue={e.nome} className={caixa} />
+                  <button className="text-xs text-bronze underline">renomear</button>
+                  {e.tipo !== "aberta" && <span className="self-center text-xs text-grafite/60">({e.tipo})</span>}
+                </form>
+                <span className="flex gap-3">
+                  <form action={a.moverEtapa.bind(null, e.id, -1)}><button className="text-xs underline">subir</button></form>
+                  <form action={a.moverEtapa.bind(null, e.id, 1)}><button className="text-xs underline">descer</button></form>
+                  <form action={a.apagarEtapa.bind(null, e.id)}><button className={link}>apagar</button></form>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <form action={a.adicionarEtapa} className="flex max-w-2xl flex-wrap gap-2">
+            <input name="nome" required placeholder="Nova etapa" className={`${caixa} min-w-48 flex-1`} />
+            <select name="tipo" className={caixa}><option value="aberta">em andamento</option><option value="ganho">ganho</option><option value="perdido">perdido</option></select>
+            <button className={botao}>Adicionar</button>
+          </form>
+        </section>
+      )}
+
+      {dono && (
+        <section className="mb-10">
+          <h2 className="mb-3 text-base font-semibold">Origens dos contatos</h2>
+          <ul className={lista}>
+            {origens?.map((o) => (
+              <li key={o.id} className="flex items-center justify-between px-4 py-2 text-sm">
+                <span>{o.nome}</span>
+                <form action={a.apagarOrigem.bind(null, o.id)}><button className={link}>apagar</button></form>
+              </li>
+            ))}
+          </ul>
+          <form action={a.adicionarOrigem} className="flex max-w-2xl gap-2">
+            <input name="nome" required placeholder="Nova origem" className={`${caixa} flex-1`} />
+            <button className={botao}>Adicionar</button>
+          </form>
+        </section>
+      )}
+
+      <section>
+        <h2 className="mb-3 text-base font-semibold">Produtos e serviços</h2>
+        <ul className={lista}>
+          {!produtos?.length && <li className="px-4 py-3 text-sm text-grafite/70">Nenhum produto cadastrado.</li>}
+          {produtos?.map((p) => (
+            <li key={p.id} className="flex items-center justify-between px-4 py-3 text-sm">
+              <span>{p.nome} · {moeda(Number(p.valor_padrao))}</span>
+              {gerencia && <form action={a.apagarProduto.bind(null, p.id)}><button className={link}>apagar</button></form>}
+            </li>
+          ))}
+        </ul>
+        {gerencia && (
+          <form action={a.adicionarProduto} className="flex max-w-2xl flex-wrap gap-2">
+            <input name="nome" required placeholder="Nome do produto" className={`${caixa} min-w-48 flex-1`} />
+            <input name="valor" placeholder="Valor padrão" inputMode="decimal" className={`${caixa} w-36`} />
+            <button className={botao}>Adicionar</button>
+          </form>
+        )}
+      </section>
+    </>
+  );
+}

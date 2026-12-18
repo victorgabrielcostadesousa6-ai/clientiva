@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clientiva – Layout (dados de exemplo)</title>
+<!-- Arquivo estático: só dados fictícios. As fontes do Google são opcionais; sem internet usa Georgia/system-ui. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--marfim:#faf8f4;--areia:#f0ebe3;--champanhe:#c9a96e;--salvia:#a7b59e;--bronze:#7d5d35;--grafite:#2d2c33;--linha:#e6dfd3}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--marfim);color:var(--grafite);font-size:14px;display:flex;min-height:100vh}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;font-weight:600;letter-spacing:-.01em}
+h2{font-size:15px;font-weight:600}
+aside{width:240px;background:var(--grafite);color:var(--marfim);padding:16px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;flex-shrink:0}
+.marca{display:flex;gap:12px;align-items:center;margin-bottom:20px;padding:0 4px}
+.logo{width:36px;height:36px;border-radius:8px;background:var(--champanhe);color:var(--grafite);display:flex;align-items:center;justify-content:center;font:700 20px "Cormorant Garamond",Georgia,serif}
+.marca b{font:600 20px "Cormorant Garamond",Georgia,serif;display:block;line-height:1.1}
+.marca small{color:rgba(250,248,244,.6);font-size:12px}
+.busca{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:8px 12px;color:rgba(250,248,244,.5);margin-bottom:16px}
+nav{flex:1;display:flex;flex-direction:column;gap:4px}
+nav a{display:flex;gap:12px;align-items:center;padding:8px 12px;border-radius:8px;color:rgba(250,248,244,.75);text-decoration:none;cursor:pointer}
+nav a:hover{background:rgba(255,255,255,.05);color:var(--marfim)}
+nav a.on{background:rgba(255,255,255,.1);color:var(--champanhe);font-weight:500}
+nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sair{border-top:1px solid rgba(255,255,255,.1);padding:12px 12px 0;color:rgba(250,248,244,.6)}
+main{flex:1;min-width:0;padding:36px 48px}
+.wrap{max-width:1150px;margin:0 auto}
+.tela{display:none}.tela.on{display:block}
+.topo{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+.topo p{color:rgba(45,44,51,.6)}
+.btn{border:1px solid var(--linha);background:#fff;border-radius:8px;padding:8px 16px;color:rgba(45,44,51,.8)}
+.btn.p{background:var(--champanhe);border-color:var(--champanhe);color:var(--grafite);font-weight:500}
+.acoes{display:flex;gap:8px}
+.card{background:#fff;border:1px solid var(--linha);border-radius:12px;box-shadow:0 1px 2px rgba(45,44,51,.05)}
+/* Funil */
+.kanban{display:flex;gap:16px;overflow-x:auto;padding-bottom:16px}
+.col{width:288px;flex-shrink:0;background:rgba(240,235,227,.7);border-radius:12px;padding:12px}
+.col header{display:flex;justify-content:space-between;align-items:center;padding:0 4px;margin-bottom:12px}
+.col h2{display:flex;gap:8px;align-items:center;font-size:14px}
+.pt{width:8px;height:8px;border-radius:50%;background:var(--champanhe)}.pt.g{background:var(--salvia)}.pt.x{background:rgba(45,44,51,.35)}
+.n{background:#fff;border-radius:99px;padding:2px 8px;font-size:12px;color:rgba(45,44,51,.7)}
+.tot{padding:0 4px;margin-bottom:12px;font-size:12px;color:rgba(45,44,51,.6)}
+.neg{background:#fff;border:1px solid var(--linha);border-radius:8px;padding:12px;margin-bottom:8px;box-shadow:0 1px 2px rgba(45,44,51,.06);cursor:grab}
+.neg:hover{border-color:var(--champanhe)}
+.neg p{font-weight:500;line-height:1.35}
+.neg div{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;color:rgba(45,44,51,.7)}
+.neg b{font-size:14px;color:var(--grafite)}
+.av{display:inline-flex;width:24px;height:24px;border-radius:50%;background:var(--areia);color:var(--bronze);font-size:10px;font-weight:600;align-items:center;justify-content:center;margin-right:8px}
+.vazio{border:1px dashed var(--linha);border-radius:8px;padding:16px 12px;text-align:center;font-size:12px;color:rgba(45,44,51,.5)}
+/* Tabela */
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.campo{background:#fff;border:1px solid var(--linha);border-radius:8px;padding:8px 12px;color:rgba(45,44,51,.55)}
+table{width:100%;border-collapse:collapse;text-align:left}
+thead{background:rgba(240,235,227,.5);border-bottom:1px solid var(--linha);font-size:12px;color:rgba(45,44,51,.6)}
+th{padding:10px 16px;font-weight:500}td{padding:12px 16px;border-top:1px solid var(--linha);vertical-align:middle}
+tbody tr:first-child td{border-top:0}tbody tr:hover{background:var(--marfim)}
+.nm{display:flex;align-items:center;gap:12px}.nm .av{width:32px;height:32px;font-size:12px;margin:0}
+.tag{background:var(--areia);color:var(--bronze);font-size:11px;padding:0 6px;border-radius:4px;margin-right:4px}
+.mut{color:rgba(45,44,51,.7)}.mut small{display:block}
+.st{padding:2px 10px;border-radius:99px;font-size:12px}.st.l{background:rgba(201,169,110,.25);color:var(--bronze)}.st.c{background:rgba(167,181,158,.4)}.st.d{background:rgba(45,44,51,.1);color:rgba(45,44,51,.6)}
+.wa{border:1px solid var(--linha);border-radius:8px;padding:6px 12px;font-size:12px}
+/* Painel */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:32px}
+.kpi{padding:20px;border-top:2px solid var(--champanhe)}
+.kpi span{color:rgba(45,44,51,.7)}.kpi b{display:block;font-size:30px;font-weight:600;letter-spacing:-.02em;margin-top:8px}.kpi small{color:rgba(45,44,51,.7);font-size:12px}
+.barra{max-width:640px}.barra li{list-style:none;margin-bottom:14px}.barra div{display:flex;justify-content:space-between;margin-bottom:4px}
+.trilho{height:8px;border-radius:99px;background:var(--areia)}.trilho i{display:block;height:8px;border-radius:99px;background:var(--champanhe)}
+h2.sec{margin-bottom:12px}
+@media(max-width:800px){body{flex-direction:column}aside{width:100%;height:auto;position:static}nav{flex-direction:row;overflow-x:auto}.busca{display:none}main{padding:20px}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="marca"><span class="logo">C</span><div><b>Clientiva</b><small>Empresa Demonstração</small></div></div>
+  <div class="busca">Buscar em tudo</div>
+  <nav>
+    <a data-t="hoje"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>Hoje</a>
+    <a data-t="contatos"><svg viewBox="0 0 24 24"><path d="M16 19v-1a4 4 0 00-4-4H8a4 4 0 00-4 4v1M10 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM20 19v-1a3 3 0 00-2-2.8M16 4.2a3.5 3.5 0 010 6.6"/></svg>Contatos</a>
+    <a data-t="funil" class="on"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8L4 5z"/></svg>Funil</a>
+    <a data-t="painel"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Painel</a>
+  </nav>
+  <div class="sair">Sair</div>
+</aside>
+<main><div class="wrap">
+
+<section class="tela" id="hoje">
+  <h1>Hoje</h1><p class="mut" style="margin:4px 0 24px">Empresa Demonstração</p>
+  <div class="filtros"><span class="campo" style="flex:1;min-width:240px">Nova tarefa (ex.: ligar para o cliente)</span><span class="campo">dd/mm/aaaa hh:mm</span><span class="campo">Sem contato</span><span class="btn p">Adicionar</span></div>
+  <h2 class="sec">Atrasadas</h2>
+  <div class="card" style="margin-bottom:28px"><table><tbody><tr><td>○ Cobrar retorno da Fernanda<br><small style="color:#9a3b32">17/12 10:00 · Fernanda Lima</small></td></tr></tbody></table></div>
+  <h2 class="sec">Para hoje</h2>
+  <div class="card"><table><tbody><tr><td>○ Enviar proposta para Mariana<br><small class="mut">18/12 10:00 · Mariana Alves</small></td></tr><tr><td>○ Ligar para o Carlos<br><small class="mut">18/12 14:00 · Carlos Pereira</small></td></tr></tbody></table></div>
+</section>
+
+<section class="tela" id="contatos">
+  <div class="topo"><div><h1>Contatos</h1><p>5 na lista</p></div><div class="acoes"><span class="btn">Exportar CSV</span><span class="btn">Importar CSV</span><span class="btn p">Novo contato</span></div></div>
+  <div class="filtros"><span class="campo" style="flex:1;min-width:240px">Buscar por nome, telefone ou e-mail</span><span class="campo">Todas as origens</span><span class="campo">Todos os status</span><span class="campo">Tag</span><span class="btn">Filtrar</span></div>
+  <div class="card" style="overflow-x:auto"><table>
+    <thead><tr><th>Nome</th><th>Contato</th><th>Origem</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+      <tr><td><div class="nm"><span class="av">MA</span><div>Mariana Alves<br><span class="tag">vip</span></div></div></td><td class="mut">(65) 99911-2233<small>mariana@exemplo.com</small></td><td class="mut">Instagram</td><td><span class="st l">Lead</span></td><td><span class="wa">WhatsApp</span></td></tr>
+      <tr><td><div class="nm"><span class="av">CP</span><div>Carlos Pereira<br><span class="tag">novo</span></div></div></td><td class="mut">(65) 99822-3344<small>carlos@exemplo.com</small></td><td class="mut">Instagram</td><td><span class="st l">Lead</span></td><td><span class="wa">WhatsApp</span></td></tr>
+      <tr><td><div class="nm"><span class="av">FL</span><div>Fernanda Lima</div></div></td><td class="mut">(65) 99733-4455</td><td class="mut">Instagram</td><td><span class="st l">Lead</span></td><td><span class="wa">WhatsApp</span></td></tr>
+      <tr><td><div class="nm"><span class="av">RS</span><div>Roberto Santos</div></div></td><td class="mut">(65) 99644-5566<small>roberto@exemplo.com</small></td><td class="mut">—</td><td><span class="st c">Cliente</span></td><td><span class="wa">WhatsApp</span></td></tr>
+      <tr><td><div class="nm"><span class="av">JC</span><div>Juliana Costa</div></div></td><td class="mut">(65) 99555-6677</td><td class="mut">—</td><td><span class="st d">Descartado</span></td><td><span class="wa">WhatsApp</span></td></tr>
+    </tbody></table></div>
+</section>
+
+<section class="tela on" id="funil">
+  <div class="topo"><div><h1>Funil</h1><p>4 negócios · arraste os cartões entre as etapas</p></div><div class="acoes"><span class="btn">Exportar CSV</span><span class="btn p">Novo negócio</span></div></div>
+  <div class="kanban">
+    <div class="col"><header><h2><span class="pt"></span>Novo lead</h2><span class="n">1</span></header><div class="tot">R$ 2.500,00</div>
+      <div class="neg"><p>Pacote mensal – Mariana</p><div><span><span class="av">MA</span>Mariana Alves</span><b>R$ 2.500,00</b></div></div></div>
+    <div class="col"><header><h2><span class="pt"></span>Em contato</h2><span class="n">1</span></header><div class="tot">R$ 4.800,00</div>
+      <div class="neg"><p>Consultoria – Carlos</p><div><span><span class="av">CP</span>Carlos Pereira</span><b>R$ 4.800,00</b></div></div></div>
+    <div class="col"><header><h2><span class="pt"></span>Proposta enviada</h2><span class="n">1</span></header><div class="tot">R$ 9.000,00</div>
+      <div class="neg"><p>Plano anual – Fernanda</p><div><span><span class="av">FL</span>Fernanda Lima</span><b>R$ 9.000,00</b></div></div></div>
+    <div class="col"><header><h2><span class="pt"></span>Negociação</h2><span class="n">0</span></header><div class="tot">R$ 0,00</div><div class="vazio">Arraste um negócio para cá</div></div>
+    <div class="col"><header><h2><span class="pt g"></span>Fechado (ganho)</h2><span class="n">1</span></header><div class="tot">R$ 1.200,00</div>
+      <div class="neg"><p>Serviço avulso – Roberto</p><div><span><span class="av">RS</span>Roberto Santos</span><b>R$ 1.200,00</b></div></div></div>
+    <div class="col"><header><h2><span class="pt x"></span>Fechado (perdido)</h2><span class="n">0</span></header><div class="tot">R$ 0,00</div><div class="vazio">Arraste um negócio para cá</div></div>
+  </div>
+</section>
+
+<section class="tela" id="painel">
+  <div class="topo"><div><h1>Painel</h1><p>dezembro de 2026</p></div><div class="acoes"><span class="campo">Toda a equipe</span><span class="btn">Filtrar</span></div></div>
+  <div class="kpis">
+    <div class="card kpi"><span>Vendido no mês</span><b>R$ 1.200,00</b><small>1 negócio(s) ganho(s)</small></div>
+    <div class="card kpi"><span>Leads novos no mês</span><b>5</b></div>
+    <div class="card kpi"><span>Conversão</span><b>100%</b><small>1 ganho de 1 fechado</small></div>
+    <div class="card kpi"><span>Em aberto no funil</span><b>R$ 16.300,00</b><small>3 negócio(s)</small></div>
+  </div>
+  <h2 class="sec">Valor por etapa</h2>
+  <ul class="barra">
+    <li><div><span>Novo lead (1)</span><span class="mut">R$ 2.500,00</span></div><div class="trilho"><i style="width:28%"></i></div></li>
+    <li><div><span>Em contato (1)</span><span class="mut">R$ 4.800,00</span></div><div class="trilho"><i style="width:53%"></i></div></li>
+    <li><div><span>Proposta enviada (1)</span><span class="mut">R$ 9.000,00</span></div><div class="trilho"><i style="width:100%"></i></div></li>
+    <li><div><span>Negociação (0)</span><span class="mut">R$ 0,00</span></div><div class="trilho"><i style="width:0"></i></div></li>
+  </ul>
+</section>
+
+</div></main>
+<script>
+// Troca de tela só para visualizar o layout (nenhum dado real, nenhuma conexão)
+document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>{
+  document.querySelectorAll('nav a').forEach(x=>x.classList.toggle('on',x===a));
+  document.querySelectorAll('.tela').forEach(t=>t.classList.toggle('on',t.id===a.dataset.t));
+});
+</script>
+</body>
+</html>
