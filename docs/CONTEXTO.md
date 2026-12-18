@@ -32,21 +32,32 @@ O CRM responde, para cada empresa: quem são meus leads e clientes; em que etapa
 | Nome | **Clientiva** |
 | Modelo | Produto multiempresa, configurável por cliente |
 | Etapas do funil | Configuráveis por empresa. Padrão para empresa nova: Novo lead → Em contato → Proposta enviada → Negociação → Fechado (ganho) → Perdido |
-| Identidade visual | Clara, leve e sofisticada (abaixo) |
+| Identidade visual | Vidro em vinho e creme, fonte Schibsted Grotesk (abaixo) |
 | Stack | Next.js (App Router) + TypeScript, Tailwind CSS + shadcn/ui, Supabase (Postgres + Auth + RLS), GitHub, Vercel |
 
-**Paleta de cores**
+**Paleta de cores (a que está no ar, em `globals.css`; substitui a paleta champanhe do planejamento)**
 
-| Cor | Código | Uso |
+Layout "vidro" em vinho e creme. Os nomes das variáveis CSS ficaram os antigos, mas os valores mudaram:
+
+| Variável | Código | Uso |
 | --- | --- | --- |
-| Marfim | `#FAF8F4` | Fundo das telas |
-| Areia | `#F0EBE3` | Fundo de apoio, menu lateral, colunas do Kanban |
-| Champanhe | `#C9A96E` | Destaque: botões principais, bordas, ícones (texto grafite por cima, nunca branco) |
-| Sálvia | `#A7B59E` | Sucesso: venda ganha, tarefa concluída |
-| Bronze | `#7D5D35` | Textos de destaque e links |
-| Grafite | `#2D2C33` | Títulos e textos (no lugar do preto) |
+| --marfim | `#FBF5E9` | Fundo das telas (com brilhos rosados `#C97892` e terracota `#A36B44` nos cantos) |
+| --areia | `#F2E8DC` | Fundo de apoio |
+| --card | `#FFFAF0` | Cartões (vidro: branco translúcido com borda clara e sombra suave) |
+| --champanhe | `#781F3E` | Vinho, cor principal: botões e destaques |
+| --bronze | `#8A3552` | Vinho rosado: textos de destaque e links |
+| --lavanda | `#F3E0E5` | Rosa claro de apoio |
+| --grafite | `#211A1B` | Títulos e textos |
+| --suave | `#69575A` | Texto secundário |
+| --linha | `#E7DACD` | Linhas e bordas |
+| --salvia | `#2BA267` | Sucesso |
+| --vermelho | `#9F2A2A` | Erro |
 
-Fontes: títulos em **Cormorant Garamond** (serifada), textos em **Inter**. Sem preto puro nem cores fortes.
+Modo escuro: fundo `#1B1415`, cartão `#261D20`, vinho `#8E2A4D`, destaque `#E594AE`, texto `#F6ECE4`.
+
+Fonte: **Schibsted Grotesk** em tudo (títulos e textos).
+
+**Logo:** a do topo do sistema (`src/components/logo.tsx`, opção "Original"): símbolo C rosa `#C97892` com losango `#DDB4BF` + "Clientiva" em Schibsted Grotesk 700. **A logo não inverte cores:** sempre texto creme `#FFF4E2` e símbolo rosa sobre fundo escuro `#211A1B`. Arquivos em `marca/` (.svg e .png): `clientiva-logo` (já com o fundo escuro, usar em fundo claro), `clientiva-logo-creme` (sem fundo, só sobre fundo escuro), `clientiva-simbolo` e `clientiva-icone-app`.
 
 **Ainda em aberto:** a primeira empresa piloto (sugestão: o próprio negócio do Victor como cliente nº 1) e o domínio (ex.: clientiva.com.br — verificar no Registro.br e a marca no INPI antes de divulgar).
 
@@ -109,9 +120,11 @@ Construir e testar: grátis (planos gratuitos de Supabase, Vercel, GitHub). Com 
 
 - Planejamento detalhado (doc com checklists por fase): https://claude.ai/artifact/F7aNBGyBteCi6tMyPxcn76
 - Portfólio / apresentação (13 slides): https://claude.ai/artifact/D1ZyRcB5ENLVhSEU7xoNEz
+- Painel do projeto para celular (link do sistema, módulos, como usar, permissões, checklist de lançamento): https://claude.ai/artifact/KeGd9HsB5iGunKpGK1bVWy (arquivo: `painel/index.html`)
 - Roteiro da reunião de demonstração e perguntas ao cliente: `reuniao-demonstracao.md` nesta pasta
+- Slides da reunião de demonstração (10 slides, com roteiro nas notas do apresentador): https://claude.ai/artifact/84Un7j2rJWakZvs2LPfkoC
 - Especificação original: `especificacao-original.md` nesta pasta
-- Pesquisas: `pesquisas/video-crm-claude-code-supabase.md` e `pesquisas/mercado-crm-brasil-e-roadmap.md` (mercado BR, preços, WhatsApp, LGPD, RLS e roadmap priorizado P0 a P3)
+- Pesquisas: `pesquisas/video-crm-claude-code-supabase.md`, `pesquisas/video-crm-ia-whatsapp-deskcomm.md` (ideias: radar de leads esfriando, webhook de captura, vários funis, WhatsApp oficial), `pesquisas/video-o-que-e-crm-salestime.md` (critérios de escolha de CRM + visão consolidada dos 3 vídeos; próximo pacote sugerido: vários funis, campos personalizados, radar de leads esfriando, webhook de entrada, tarefa automática por etapa), `pesquisas/video-crm-email-marketing-convology.md` (CRM + e-mail marketing; ideias novas: números e previsão no topo do funil, probabilidade por etapa, linha do tempo unificada, tags e filtros salvos, tarefas da equipe, receita por origem, webhook de saída), `pesquisas/transcricoes-zip-concorrentes.md` (5 vídeos de concorrentes: Alturi, WeSales, Bitrix24; novidades: motivo de perda, rodízio de leads, automações prontas para ativar, aniversário, UTM do anúncio, comissão, NPS) e `pesquisas/mercado-crm-brasil-e-roadmap.md` (mercado BR, preços, WhatsApp, LGPD, RLS e roadmap priorizado P0 a P3)
 
 Os links acima abrem na conta onde foram criados. Em outra conta, use este arquivo como fonte principal.
 
@@ -124,6 +137,9 @@ Os links acima abrem na conta onde foram criados. Em outra conta, use este arqui
 - 18/12/2026: pesquisa de mercado concluída; roadmap priorizado em `pesquisas/mercado-crm-brasil-e-roadmap.md` (P0: domínio, e-mail, LGPD, backups, RLS com índices; P1: WhatsApp simples, captura de leads, campos personalizados).
 
 - 18/12/2026: criado `reuniao-demonstracao.md` (roteiro de 60 min da reunião de demonstração, 68 perguntas ao cliente, ficha de anotação e pós-reunião). Domínio será criado em 19/12.
+- 18/12/2026: criados os slides da reunião de demonstração (link na seção 8).
+
+- 18/12/2026: estudo do curso Bitrix24 em `pesquisas/curso-bitrix24.md`. 14 de 17 vídeos cobertos (12 lidos por transcrição, 04 e 16 já analisados no zip, 01 só com resumo). Faltam 15 e 17 (sem transcrição). Transcrições em `pesquisas/transcricoes-bitrix/` (.vtt). Ideias mais valiosas: caixa de entrada unificada com atribuição por canal, widget de chat/formulário que cria o negócio, timer e checklist por tarefa, painel de eficiência. Pendente: o Victor decidir se a IA entra no roadmap de médio prazo.
 
 ## 10. Como continuar em outra conta
 
@@ -137,3 +153,12 @@ Os links acima abrem na conta onde foram criados. Em outra conta, use este arqui
 - B (monograma C bronze/sálvia + "CRM"): https://canva.link/rx8v2xir2u1oi7f
 - C (símbolo de duas curvas + wordmark): https://canva.link/d3ecp45h3nnt82c
 Obs.: download dos PNGs exportados é bloqueado pela rede da sessão; exportar direto pelo Canva.
+
+- 18/12 (08:35Z): Lotes A–F publicados (radar quente/frio, múltiplos funis, tarefa automática por etapa + webhook, Web Push + sino, previsão de vendas, filtros salvos, tarefas da equipe, vendas por origem, rodízio de leads, automações prontas, UTM/campanhas). Itens do curso Bitrix24 publicados (commit 0d00618, migração 0016): cor por etapa, cadastro rápido de negócio com contato+empresa, checklist e cronômetro nas tarefas, painel de eficiência em /equipe, empresas clientes (/contatos/empresas), orçamento a partir do negócio com PDF. Relatório: pesquisas/curso-bitrix24.md; legendas 13/17 em docs/transcricoes (faltam 01, 04, 15, 17). Falta: caixa de entrada única, widget de chat, WhatsApp oficial, IA, e-mail em massa, LGPD (excluir/anonimizar/exportar), aviso de duplicado, modelos de funil por segmento.
+- 18/12 (08:50Z): commit da7aa6b, migração 0017. Widget de chat no site (Configurações > "Chat no seu site", cria lead com origem "Chat do site"); Caixa de entrada única em /caixa (chat + e-mail manual, atribuição/transferência, notificação, vendedor vê só as suas; canal whatsapp previsto no banco). LGPD, duplicados e modelos de funil já estavam nos lotes A/B. Legendas 01/04/15/17 seguem bloqueadas (429). Bento ainda sem conta no Clientiva: torná-lo admin quando se cadastrar. Falta: WhatsApp oficial (conta Meta), IA, e-mail em massa/SMTP, domínio, preço, logo.
+- 18/12 (09:10Z): Marca/domínio pesquisados (`pesquisas/marca-e-dominio.md`). INPI: nenhuma "Clientiva"; atenção a CLIENTIVIDADE (classe 42, em vigor). clientiva.com.br e clientiva.com ocupados; **clientivacrm.com.br e clientivacrm.com livres** (recomendados). Logo oficial: o wordmark "Clientiva" do topo do site (decisão do Victor).
+- 18/12 (09:15Z): commit 8284839, migração 0018 (lista do caderno do Victor; logo = wordmark do topo do site, layout NÃO mexer). Mensagens prontas em /mensagens (abordagem, datas comemorativas, aniversários; variáveis {nome} {empresa} {vendedor}; Copiar/Abrir no WhatsApp; 13 modelos por empresa). Contato PF (CPF) / PJ (CNPJ, razão social). Painel do vendedor com metas. Agente de WhatsApp em /whatsapp (só dono; inativo até conta Meta + IA). Marca: sem "Clientiva" no INPI; domínios livres clientivacrm.com.br e .com (ver pesquisas/marca-e-dominio.md).
+
+- 18/12 (09:17Z): criado o Painel da Clientiva (página para abrir no celular por link): https://claude.ai/artifact/KeGd9HsB5iGunKpGK1bVWy . Fonte em `painel/index.html`. Para compartilhar com outras pessoas, o Victor usa o botão Compartilhar da página no claude.ai.
+- 18/12 (09:25Z): commit 35373c0, migração 0019. Aba Vendedores (/vendedores). Hierarquia: administrador da plataforma (Victor e Bento, /admin) > dono > gestor > vendedor. O gestor convida e remove vendedores e define metas; só o dono cria gestores e muda papéis. Remover um vendedor reatribui os contatos, negócios, tarefas e conversas dele. Corrigido um furo de remoção entre empresas. Painel do projeto para celular: https://claude.ai/artifact/KeGd9HsB5iGunKpGK1bVWy
+- 18/12 (09:35Z): commit 372b538, migração 0020. Cadastro fechado: signup público desligado no Supabase, só entra quem tem convite com token aleatório de uso único, 7 dias, preso ao e-mail. Sem SMTP, o acesso sai por link de convite (copiar e mandar no WhatsApp) ou por senha provisória, com troca obrigatória em /trocar-senha. Usuário de teste do Victor: victor@demo.clientiva.dev (dono da Empresa Demo). SMTP: criar conta Resend, verificar o domínio (clientivacrm.com.br, ainda a registrar), API key guardada com segurança e configurar no Supabase. Antes de clientes reais, apagar as contas @teste.clientiva.dev e a Empresa Demo.
