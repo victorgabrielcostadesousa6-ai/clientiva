@@ -7,8 +7,10 @@ import { sair } from "../login/actions";
 
 export default async function LayoutApp({ children }: { children: React.ReactNode }) {
   const { supabase, usuarioId, empresaNome, ehAdmin, financeiro, logo, papel } = await empresaAtual();
-  // Administradores e donos precisam ter a verificação em duas etapas ativa
-  if (ehAdmin || papel === "dono") {
+  // Cadastro obrigatório da verificação em duas etapas (admin e dono): desligado até existir a opção
+  // interna do app (biometria/PIN do aparelho). Quem já ativou continua sendo cobrado no login pelo proxy.
+  const MFA_CADASTRO_OBRIGATORIO = false;
+  if (MFA_CADASTRO_OBRIGATORIO && (ehAdmin || papel === "dono")) {
     const { data: a } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     if (a?.nextLevel !== "aal2") redirect("/mfa");
   }
