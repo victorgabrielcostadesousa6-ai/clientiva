@@ -38,6 +38,6 @@ export async function desativarMfa() {
   const { data: a } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
   if (a?.currentLevel !== "aal2") return; // só desliga quem confirmou o código nesta sessão
   const { data: lista } = await supabase.auth.mfa.listFactors();
-  for (const f of lista?.totp ?? []) await supabase.auth.mfa.unenroll({ factorId: f.id });
+  for (const f of lista?.all ?? []) await supabase.auth.mfa.unenroll({ factorId: f.id });
   redirect("/configuracoes");
 }

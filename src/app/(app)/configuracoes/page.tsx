@@ -158,7 +158,7 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
 
       <section className="mb-10">
         <h2 className="mb-3 text-base font-semibold">Verificação em duas etapas</h2>
-        <p className="mb-2 max-w-2xl text-sm text-suave">{mfaAtivo ? "Ativada: ao entrar, você digita também o código do aplicativo autenticador." : "Proteja a sua conta com um código do celular, além da senha."}</p>
+        <p className="mb-2 max-w-2xl text-sm text-suave">{mfaAtivo ? "Ativada: ao entrar, você confirma também com a biometria/PIN do aparelho ou com o código do aplicativo autenticador." : "Proteja a sua conta com a biometria/PIN do aparelho ou um código do celular, além da senha."}</p>
         {mfaAtivo ? (papel === "dono" ? <p className="text-xs text-suave">Obrigatória para o dono da empresa.</p> : <form action={desativarMfa}><button className={link}>Desativar</button></form>) : <Link href="/mfa" className={botao + " inline-block"}>Ativar verificação</Link>}
       </section>
 
