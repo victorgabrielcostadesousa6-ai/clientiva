@@ -7,6 +7,8 @@ import { cookies, headers } from "next/headers";
 import * as a from "./actions";
 import { definirTema } from "../tema-actions";
 import { mesAtual } from "@/lib/datas";
+import { desativarMfa } from "../../mfa/actions";
+import Link from "next/link";
 import { Logo, LOGOS } from "@/components/logo";
 
 const caixa = "rounded-lg border border-linha bg-white px-3 py-2 text-sm outline-none focus:border-champanhe";
@@ -21,6 +23,8 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
   const dono = papel === "dono";
   const gerencia = dono || papel === "gestor";
 
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  const mfaAtivo = aal?.nextLevel === "aal2";
   const { data: emp } = empresaId ? await supabase.from("empresas").select("regras_lead, rodizio, automacoes").eq("id", empresaId).maybeSingle() : { data: null };
   const rl = (emp?.regras_lead ?? { quente: 50, morno: 20, meia_vida_dias: 14, pontos: { ligacao: 15, reuniao: 25, mensagem: 10, nota: 3 } }) as { quente: number; morno: number; meia_vida_dias: number; pontos: Record<string, number> };
   const escuro = (await cookies()).get("tema")?.value === "escuro";
@@ -151,6 +155,12 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
           </form>
         </section>
       )}
+
+      <section className="mb-10">
+        <h2 className="mb-3 text-base font-semibold">Verificação em duas etapas</h2>
+        <p className="mb-2 max-w-2xl text-sm text-suave">{mfaAtivo ? "Ativada: ao entrar, você digita também o código do aplicativo autenticador." : "Proteja a sua conta com um código do celular, além da senha."}</p>
+        {mfaAtivo ? (papel === "dono" ? <p className="text-xs text-suave">Obrigatória para o dono da empresa.</p> : <form action={desativarMfa}><button className={link}>Desativar</button></form>) : <Link href="/mfa" className={botao + " inline-block"}>Ativar verificação</Link>}
+      </section>
 
       <section className="mb-10">
         <h2 className="mb-3 text-base font-semibold">Aplicativo no celular</h2>

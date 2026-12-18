@@ -7,7 +7,8 @@ export default function Login() {
   const [estado, acao, pendente] = useActionState(entrar, undefined);
   // Lembra o código da empresa neste aparelho
   const [codigo, setCodigo] = useState("");
-  useEffect(() => { setCodigo(localStorage.getItem("clientiva-empresa") ?? ""); }, []);
+  const [expirou, setExpirou] = useState(false);
+  useEffect(() => { setCodigo(localStorage.getItem("clientiva-empresa") ?? ""); setExpirou(new URLSearchParams(location.search).has("expirou")); }, []);
   return (
     <main className="flex min-h-screen items-center justify-center p-6">
       <form action={(f) => { localStorage.setItem("clientiva-empresa", String(f.get("empresa") ?? "").trim().toUpperCase()); acao(f); }} className="w-full max-w-sm rounded-2xl border border-champanhe/40 bg-white shadow-[0_1px_2px_rgba(45,44,51,0.05)] p-8 shadow-sm">
@@ -19,6 +20,7 @@ export default function Login() {
         <input name="email" type="email" required className="mb-4 w-full rounded-lg border border-linha bg-marfim px-3 py-2 outline-none focus:border-champanhe" />
         <label className="mb-1 block text-sm">Senha</label>
         <input name="senha" type="password" required className="mb-4 w-full rounded-lg border border-linha bg-marfim px-3 py-2 outline-none focus:border-champanhe" />
+        {expirou && !estado?.erro && <p className="mb-3 text-sm text-bronze">Você ficou 30 minutos sem usar o sistema e foi desconectado por segurança. Entre de novo.</p>}
         {estado?.erro && <p className="mb-3 text-sm text-red-800/80">{estado.erro}</p>}
         <button disabled={pendente} className="w-full rounded-lg bg-champanhe py-2.5 font-medium text-grafite hover:opacity-90 disabled:opacity-60">
           {pendente ? "Entrando..." : "Entrar"}
