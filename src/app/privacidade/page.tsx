@@ -15,7 +15,7 @@ export default function Privacidade() {
       <h2 className="mt-6 text-base font-semibold">Base legal e consentimento</h2>
       <p>Nos formulários e no chat públicos pedimos o aceite expresso da pessoa. Guardamos a data, o texto aceito e a versão desta política. Empresas que importam contatos devem ter uma base legal para isso (consentimento, execução de contrato, legítimo interesse ou obrigação legal) e podem registrá-la no cadastro do contato.</p>
       <h2 className="mt-6 text-base font-semibold">Onde ficam</h2>
-      <p>Os dados ficam armazenados em provedores de infraestrutura (Supabase e Vercel), com acesso restrito por empresa e conexão criptografada.</p>
+      <p>Os dados ficam armazenados em provedores de infraestrutura (Supabase e Vercel), em servidores no Brasil (São Paulo), com acesso restrito por empresa e conexão criptografada.</p>
       <h2 className="mt-6 text-base font-semibold">Seus direitos (LGPD)</h2>
       <p>Você pode pedir acesso, correção, portabilidade ou exclusão dos seus dados. No caso de contatos cadastrados por uma empresa, o pedido deve ser feito à própria empresa, que é a controladora desses dados.</p>
       <h2 className="mt-6 text-base font-semibold">Segurança</h2>
