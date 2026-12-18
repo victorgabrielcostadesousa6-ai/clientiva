@@ -7,8 +7,11 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 // cache(): layout e página chamam várias vezes na mesma requisição; só a primeira vai ao banco
 export const empresaAtual = cache(async function empresaAtual() {
   const supabase = await criarClienteServidor();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) redirect("/login");
+  // O proxy já validou o login nesta requisição; getClaims confere a assinatura localmente (sem nova ida ao servidor de login quando possível)
+  const { data: cl } = await supabase.auth.getClaims();
+  const uid = cl?.claims?.sub;
+  if (!uid) redirect("/login");
+  const auth = { user: { id: uid as string } };
 
   const buscar = () =>
     supabase.from("membros").select("papel, empresa_id, empresas(nome, financeiro_ativo, logo)").eq("usuario_id", auth.user!.id).limit(1).maybeSingle();
