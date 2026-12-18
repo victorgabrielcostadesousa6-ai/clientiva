@@ -17,9 +17,9 @@ export default async function Hoje() {
 
   // Tela "Hoje" é pessoal: só tarefas em que o usuário é o responsável.
   const [{ data: abertas }, { data: feitas }, { data: contatos }] = await Promise.all([
-    supabase.from("tarefas").select("id, titulo, data_hora, concluida, contatos(nome)")
+    supabase.from("tarefas").select("id, titulo, data_hora, concluida, checklist, tempo_segundos, timer_inicio, contatos(nome)")
       .eq("responsavel_id", usuarioId).eq("concluida", false).order("data_hora").limit(300),
-    supabase.from("tarefas").select("id, titulo, data_hora, concluida, contatos(nome)")
+    supabase.from("tarefas").select("id, titulo, data_hora, concluida, checklist, tempo_segundos, timer_inicio, contatos(nome)")
       .eq("responsavel_id", usuarioId).eq("concluida", true).order("data_hora", { ascending: false }).limit(15),
     supabase.from("contatos").select("id, nome").order("nome"),
   ]);

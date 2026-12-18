@@ -2,12 +2,12 @@
 import { startTransition, useActionState } from "react";
 import { salvarContato } from "@/app/(app)/contatos/actions";
 
-type Contato = { id: string; nome: string; telefone: string | null; email: string | null; origem_id: string | null; tags: string[]; observacoes: string | null; status?: string; aniversario?: string | null; campanha?: string | null; fonte_utm?: string | null; campos?: Record<string, string> };
+type Contato = { id: string; nome: string; telefone: string | null; email: string | null; origem_id: string | null; tags: string[]; observacoes: string | null; status?: string; aniversario?: string | null; organizacao_nome?: string | null; campanha?: string | null; fonte_utm?: string | null; campos?: Record<string, string> };
 export type CampoDef = { id: string; nome: string; tipo: string };
 
 const campo = "mb-4 w-full rounded-lg border border-linha bg-white px-3 py-2 outline-none focus:border-champanhe";
 
-export function ContatoForm({ contato, origens, camposDef = [] }: { contato?: Contato; origens: { id: string; nome: string }[]; camposDef?: CampoDef[] }) {
+export function ContatoForm({ contato, origens, camposDef = [], organizacoes = [] }: { contato?: Contato; origens: { id: string; nome: string }[]; camposDef?: CampoDef[]; organizacoes?: string[] }) {
   const [estado, acao, pendente] = useActionState(salvarContato.bind(null, contato?.id ?? null), undefined);
   return (
     <form onSubmit={(e) => { e.preventDefault(); const dados = new FormData(e.currentTarget); startTransition(() => acao(dados)); }} className="max-w-xl">
@@ -33,6 +33,9 @@ export function ContatoForm({ contato, origens, camposDef = [] }: { contato?: Co
       <select name="status" defaultValue={contato?.status ?? "lead"} className={campo}>
         <option value="lead">Lead</option><option value="cliente">Cliente</option><option value="descartado">Descartado</option>
       </select>
+      <label className="mb-1 block text-sm">Empresa do cliente</label>
+      <input name="organizacao" list="lista-organizacoes" maxLength={120} defaultValue={contato?.organizacao_nome ?? ""} placeholder="Ex.: Padaria Pão Quente" className={campo} />
+      <datalist id="lista-organizacoes">{organizacoes.map((o) => <option key={o} value={o} />)}</datalist>
       <label className="mb-1 block text-sm">Aniversário</label>
       <input name="aniversario" type="date" defaultValue={contato?.aniversario ?? ""} className={campo} />
       {contato?.campanha && <p className="mb-4 text-sm text-suave">Chegou pela campanha <b>{contato.campanha}</b>{contato.fonte_utm ? ` (${contato.fonte_utm})` : ""}.</p>}

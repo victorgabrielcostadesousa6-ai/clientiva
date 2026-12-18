@@ -16,6 +16,7 @@ export default async function DetalheContato({ params }: { params: Promise<{ id:
   // O RLS devolve vazio se o contato for de outra empresa.
   const { data: contato } = await supabase.from("contatos").select("*").eq("id", id).maybeSingle();
   if (!contato) notFound();
+  const { data: orgs } = await supabase.from("organizacoes").select("id, nome").order("nome");
   const { data: origens } = await supabase.from("origens").select("id, nome").order("nome");
   const { data: camposDef } = await supabase.from("campos_personalizados").select("id, nome, tipo").order("ordem");
   const { data: negocios } = await supabase.from("negocios").select("id, titulo, valor, status, criado_em, etapas_funil(nome)").eq("contato_id", id).order("criado_em", { ascending: false });
@@ -40,7 +41,7 @@ export default async function DetalheContato({ params }: { params: Promise<{ id:
         <span className="text-sm text-grafite/60">Último contato: {haQuanto(radar?.ultimo_contato_em)} · {radar?.pontos ?? 0} pontos</span>
         {wa && <a href={wa} target="_blank" rel="noreferrer" className="rounded-lg bg-salvia px-3 py-1.5 text-sm text-grafite hover:opacity-90">Chamar no WhatsApp</a>}
       </div>
-      <ContatoForm contato={contato} origens={origens ?? []} camposDef={camposDef ?? []} />
+      <ContatoForm contato={{ ...contato, organizacao_nome: orgs?.find((o) => o.id === contato.organizacao_id)?.nome ?? null }} organizacoes={(orgs ?? []).map((o) => o.nome)} origens={origens ?? []} camposDef={camposDef ?? []} />
       <h2 className="mb-2 mt-10 text-base font-semibold">Tarefas</h2>
       <form action={criarTarefa} className="mb-3 flex max-w-xl flex-wrap gap-2">
         <input type="hidden" name="contato_id" value={id} />

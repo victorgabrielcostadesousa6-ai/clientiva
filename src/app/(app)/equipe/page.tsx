@@ -12,12 +12,23 @@ export default async function TarefasDaEquipe({ searchParams }: { searchParams: 
   let q = supabase.from("tarefas").select("id, titulo, data_hora, responsavel_id, contato_id, contatos(nome)").eq("concluida", false).order("data_hora").limit(500);
   if (resp) q = q.eq("responsavel_id", resp);
   const [{ data: tarefas }, { data: membros }] = await Promise.all([q, supabase.from("membros").select("usuario_id, nome, papel").order("nome")]);
+  const desde = new Date(Date.now() - 30 * 86400000).toISOString();
+  const { data: feitas } = await supabase.from("tarefas").select("responsavel_id, data_hora, concluida_em, tempo_segundos").eq("concluida", true).gte("concluida_em", desde).limit(5000);
   const nomes = new Map((membros ?? []).map((m) => [m.usuario_id, m.nome ?? m.papel]));
   const hoje = inicioDeHoje().getTime();
   const lista = tarefas ?? [];
   const atrasadas = lista.filter((t) => new Date(t.data_hora).getTime() < hoje);
   const porPessoa = new Map<string, { atrasadas: number; abertas: number }>();
   lista.forEach((t) => { const k = t.responsavel_id ?? "-"; const x = porPessoa.get(k) ?? { atrasadas: 0, abertas: 0 }; x.abertas++; if (new Date(t.data_hora).getTime() < hoje) x.atrasadas++; porPessoa.set(k, x); });
+  const efic = new Map<string, { feitas: number; noPrazo: number; segundos: number }>();
+  (feitas ?? []).forEach((t) => {
+    const k = t.responsavel_id ?? "-"; const x = efic.get(k) ?? { feitas: 0, noPrazo: 0, segundos: 0 };
+    x.feitas++; x.segundos += t.tempo_segundos ?? 0;
+    if (t.concluida_em && new Date(t.concluida_em).getTime() <= new Date(t.data_hora).getTime() + 86400000) x.noPrazo++;
+    efic.set(k, x);
+  });
+  const pessoas = [...new Set([...efic.keys(), ...porPessoa.keys()])];
+  const horas = (sg: number) => (sg >= 3600 ? `${(sg / 3600).toFixed(1).replace(".", ",")} h` : `${Math.round(sg / 60)} min`);
   return (
     <>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
@@ -56,6 +67,31 @@ export default async function TarefasDaEquipe({ searchParams }: { searchParams: 
         </table>
         {!lista.length && <p className="p-6 text-sm text-suave">Nenhuma tarefa em aberto. Equipe em dia.</p>}
       </div>
+      {!resp && pessoas.length > 0 && (
+        <>
+          <h2 className="mb-3 mt-10 text-base font-semibold">Eficiência da equipe (últimos 30 dias)</h2>
+          <div className="max-w-3xl overflow-x-auto rounded-[13px] border border-linha bg-card">
+            <table className="w-full whitespace-nowrap text-left text-sm">
+              <thead className="bg-areia/60 text-xs text-suave"><tr>{["Pessoa", "Concluídas", "No prazo", "Em aberto", "Atrasadas", "Tempo cronometrado"].map((h) => <th key={h} className="px-4 py-2.5 font-medium">{h}</th>)}</tr></thead>
+              <tbody>
+                {pessoas.map((id) => {
+                  const e = efic.get(id) ?? { feitas: 0, noPrazo: 0, segundos: 0 }; const a = porPessoa.get(id) ?? { abertas: 0, atrasadas: 0 };
+                  return (
+                    <tr key={id} className="border-t border-linha">
+                      <td className="px-4 py-2.5 font-medium">{nomes.get(id) ?? "Sem responsável"}</td>
+                      <td className="px-4 py-2.5 tabular-nums">{e.feitas}</td>
+                      <td className="px-4 py-2.5 tabular-nums">{e.feitas ? `${Math.round((e.noPrazo / e.feitas) * 100)}%` : "-"}</td>
+                      <td className="px-4 py-2.5 tabular-nums">{a.abertas}</td>
+                      <td className="px-4 py-2.5 tabular-nums">{a.atrasadas}</td>
+                      <td className="px-4 py-2.5 tabular-nums">{e.segundos ? horas(e.segundos) : "-"}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
     </>
   );
 }

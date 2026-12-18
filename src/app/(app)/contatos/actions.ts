@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { empresaAtual } from "@/lib/empresa";
+import { organizacaoPorNome } from "@/lib/organizacao";
 
 function lerCampos(f: FormData) {
   const tags = String(f.get("tags") ?? "").split(",").map((t) => t.trim()).filter(Boolean);
@@ -34,7 +35,8 @@ export async function salvarContato(id: string | null, _: { erro?: string; dupli
       if (iguais?.length) return { duplicado: true, erro: `Já existe contato com o mesmo e-mail ou telefone: ${iguais.map((c) => c.nome).join(", ")}. Se for outra pessoa, clique em Salvar de novo para criar mesmo assim.` };
     }
   }
-  const campos = { ...base, campos: extras };
+  const organizacao_id = await organizacaoPorNome(supabase, empresaId, String(f.get("organizacao") ?? ""));
+  const campos = { ...base, campos: extras, organizacao_id };
   const { error } = id
     ? await supabase.from("contatos").update(campos).eq("id", id)
     : await supabase.from("contatos").insert({ ...campos, empresa_id: empresaId, responsavel_id: usuarioId });

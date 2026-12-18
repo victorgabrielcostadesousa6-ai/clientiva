@@ -59,3 +59,43 @@ export async function apagarInteracao(id: string, contatoId: string) {
   await supabase.from("interacoes").delete().eq("id", id);
   revalidatePath(`/contatos/${contatoId}`);
 }
+
+type Item = { t: string; ok: boolean };
+async function lerChecklist(id: string) {
+  const { supabase } = await empresaAtual();
+  const { data } = await supabase.from("tarefas").select("checklist").eq("id", id).maybeSingle();
+  return { supabase, lista: ((data?.checklist as Item[] | null) ?? []) };
+}
+export async function adicionarItem(id: string, f: FormData) {
+  const texto = String(f.get("item") ?? "").trim().slice(0, 120);
+  if (!texto) return;
+  const { supabase, lista } = await lerChecklist(id);
+  if (lista.length >= 30) return;
+  await supabase.from("tarefas").update({ checklist: [...lista, { t: texto, ok: false }] }).eq("id", id);
+  revalidatePath("/", "layout");
+}
+export async function alternarItem(id: string, i: number) {
+  const { supabase, lista } = await lerChecklist(id);
+  if (!lista[i]) return;
+  lista[i] = { ...lista[i], ok: !lista[i].ok };
+  await supabase.from("tarefas").update({ checklist: lista }).eq("id", id);
+  revalidatePath("/", "layout");
+}
+export async function removerItem(id: string, i: number) {
+  const { supabase, lista } = await lerChecklist(id);
+  await supabase.from("tarefas").update({ checklist: lista.filter((_, k) => k !== i) }).eq("id", id);
+  revalidatePath("/", "layout");
+}
+export async function iniciarTimer(id: string) {
+  const { supabase } = await empresaAtual();
+  await supabase.from("tarefas").update({ timer_inicio: new Date().toISOString() }).eq("id", id).is("timer_inicio", null);
+  revalidatePath("/", "layout");
+}
+export async function pararTimer(id: string) {
+  const { supabase } = await empresaAtual();
+  const { data: t } = await supabase.from("tarefas").select("tempo_segundos, timer_inicio").eq("id", id).maybeSingle();
+  if (!t?.timer_inicio) return;
+  const dec = Math.max(0, Math.floor((Date.now() - new Date(t.timer_inicio).getTime()) / 1000));
+  await supabase.from("tarefas").update({ tempo_segundos: t.tempo_segundos + dec, timer_inicio: null }).eq("id", id);
+  revalidatePath("/", "layout");
+}

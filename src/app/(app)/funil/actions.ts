@@ -1,6 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { organizacaoPorNome } from "@/lib/organizacao";
 import { empresaAtual } from "@/lib/empresa";
 
 export async function moverNegocio(id: string, etapaId: string) {
@@ -16,9 +17,19 @@ export async function salvarNegocio(id: string | null, _: { erro?: string } | un
   const { supabase, empresaId, usuarioId } = await empresaAtual();
   if (!empresaId) return { erro: "Usuário sem empresa." };
   const titulo = String(f.get("titulo") ?? "").trim();
-  const contato_id = String(f.get("contato_id") ?? "");
+  let contato_id = String(f.get("contato_id") ?? "");
+  const novoNome = String(f.get("novo_nome") ?? "").trim();
   const etapa_id = String(f.get("etapa_id") ?? "");
-  if (!titulo || !contato_id || !etapa_id) return { erro: "Preencha título, contato e etapa." };
+  if (!titulo || (!contato_id && !novoNome) || !etapa_id) return { erro: "Preencha título, contato e etapa." };
+  if (!id && !contato_id && novoNome) {
+    const organizacao_id = await organizacaoPorNome(supabase, empresaId, String(f.get("novo_organizacao") ?? ""));
+    const { data: c, error: ec } = await supabase.from("contatos").insert({
+      empresa_id: empresaId, nome: novoNome.slice(0, 120), telefone: String(f.get("novo_telefone") ?? "").trim().slice(0, 30) || null,
+      status: "lead", responsavel_id: usuarioId, organizacao_id,
+    }).select("id").single();
+    if (ec || !c) return { erro: "Não foi possível criar o contato: " + (ec?.message ?? "") };
+    contato_id = c.id as string;
+  }
   const campos = {
     titulo, contato_id, etapa_id,
     produto_id: String(f.get("produto_id") ?? "") || null,

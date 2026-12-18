@@ -13,7 +13,7 @@ export default async function Funil({ searchParams }: { searchParams: Promise<Bu
   const { visao = "quadro", situacao = "abertos", q = "", produto = "", ate = "", funil: funilParam = "" } = await searchParams;
   const { supabase } = await empresaAtual();
   const [{ data: etapasTodas }, { data: negociosTodos }, { data: produtos }, { data: radarLista }, { data: funis }] = await Promise.all([
-    supabase.from("etapas_funil").select("id, nome, tipo, funil_id, probabilidade").order("ordem"),
+    supabase.from("etapas_funil").select("id, nome, tipo, funil_id, probabilidade, cor").order("ordem"),
     supabase.from("negocios").select("id, titulo, valor, status, etapa_id, produto_id, data_prevista, criado_em, fechado_em, contato_id, contatos(nome), produtos(nome)").order("criado_em", { ascending: false }).limit(5000),
     supabase.from("produtos").select("id, nome").order("nome"),
     supabase.from("contatos_radar").select("contato_id, temperatura").in("temperatura", ["quente", "morno"]).limit(10000),
@@ -24,7 +24,7 @@ export default async function Funil({ searchParams }: { searchParams: Promise<Bu
   const negocios = (negociosTodos ?? []).filter((n) => idsEtapasDoFunil.has(n.etapa_id));
   const temperaturas = new Map((radarLista ?? []).map((r) => [r.contato_id, r.temperatura as string]));
   let abertasIdx = 0;
-  const etapas = (etapasTodas ?? []).filter((e) => e.funil_id === funilAtual?.id).map((e) => ({ ...e, cor: e.tipo === "ganho" ? "#2ba267" : e.tipo === "perdido" ? "#de6868" : CORES_ABERTAS[abertasIdx++ % CORES_ABERTAS.length] }));
+  const etapas = (etapasTodas ?? []).filter((e) => e.funil_id === funilAtual?.id).map((e) => { const padrao = e.tipo === "ganho" ? "#2ba267" : e.tipo === "perdido" ? "#de6868" : CORES_ABERTAS[abertasIdx++ % CORES_ABERTAS.length]; return { ...e, cor: e.cor ?? padrao }; });
   const todos = negocios;
   const probEtapa = new Map(etapas.map((e) => [e.id, Number((e as { probabilidade?: number }).probabilidade ?? 0) / 100]));
   const fimMes = mesAtual().fim.toISOString().slice(0, 10);

@@ -34,6 +34,7 @@ export default async function Contatos({ searchParams }: { searchParams: Promise
         </div>
       </div>
 
+      <p className="mb-3 text-[13px]"><Link href="/contatos/empresas" className="text-bronze underline">Ver empresas clientes</Link></p>
       <FiltrosSalvos tela="contatos" consulta={new URLSearchParams(Object.entries({ q, origem, tag, status, temp }).filter(([, v]) => v)).toString()} />
       <form className="mb-6 flex flex-wrap gap-2">
         <input name="q" defaultValue={q} placeholder="Buscar por nome, telefone ou e-mail" className="min-w-64 flex-1 rounded-lg border border-linha bg-white px-3 py-2 text-sm outline-none focus:border-champanhe" />

@@ -219,3 +219,12 @@ export async function salvarAutomacoes(f: FormData) {
   const { error } = await supabase.from("empresas").update({ automacoes, rodizio: f.get("rodizio") === "on" }).eq("id", empresaId);
   return volta(error ? "Sem permissão para alterar." : undefined);
 }
+
+export async function salvarCorEtapa(id: string, f: FormData) {
+  const { supabase } = await empresaAtual();
+  const cor = String(f.get("cor") ?? "");
+  const limpar = f.get("padrao") !== null;
+  if (!limpar && !/^#[0-9a-fA-F]{6}$/.test(cor)) return volta();
+  await supabase.from("etapas_funil").update({ cor: limpar ? null : cor }).eq("id", id);
+  return volta();
+}

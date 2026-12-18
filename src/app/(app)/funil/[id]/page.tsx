@@ -24,7 +24,8 @@ export default async function EditarNegocio({ params }: { params: Promise<{ id: 
       <Link href="/funil" className="text-sm text-bronze underline">← Funil</Link>
       <h1 className="mb-6 mt-2 text-[29px] font-bold">Editar negócio</h1>
       <NegocioForm negocio={{ ...n, valor: Number(n.valor) }} contatos={c.data ?? []} produtos={p.data ?? []} etapas={etapas} />
-      <div className="mt-8 max-w-xl rounded-[13px] border border-linha bg-card p-5">
+      <p className="mt-6"><Link href={`/funil/${id}/orcamento`} className="text-sm font-semibold text-bronze underline">Orçamento deste negócio</Link></p>
+      <div className="mt-4 max-w-xl rounded-[13px] border border-linha bg-card p-5">
         <h2 className="mb-1 text-base font-semibold">Fechar negócio</h2>
         {n.status === "perdido" && n.motivo_perda && <p className="mb-3 text-sm text-suave">Motivo da perda: {n.motivo_perda}</p>}
         <div className="flex flex-wrap items-end gap-3">
