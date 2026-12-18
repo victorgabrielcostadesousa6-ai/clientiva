@@ -9,10 +9,11 @@ import { definirTema } from "@/app/(app)/tema-actions";
 type Item = { href: string; nome: string; icone: string };
 
 // Grupo de links com a pílula vinho que desliza até o item ativo
-function GrupoNav({ itens, atual, pendentes, fechar }: { itens: Item[]; atual: string; pendentes: number; fechar: () => void }) {
+function GrupoNav({ itens, atual, pendentes, fechar, todos }: { itens: Item[]; todos: string[]; atual: string; pendentes: number; fechar: () => void }) {
   const caixa = useRef<HTMLElement>(null);
   const [pos, setPos] = useState<{ y: number; h: number } | null>(null);
-  const ativoHref = itens.filter((i) => (i.href === "/" ? atual === "/" : atual === i.href || atual.startsWith(i.href + "/"))).sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  const melhor = todos.filter((h) => (h === "/" ? atual === "/" : atual === h || atual.startsWith(h + "/"))).sort((a, b) => b.length - a.length)[0];
+  const ativoHref = itens.some((i) => i.href === melhor) ? melhor : undefined;
   useLayoutEffect(() => {
     const el = caixa.current?.querySelector<HTMLElement>("[data-ativo='true']");
     setPos(el ? { y: el.offsetTop, h: el.offsetHeight } : null);
@@ -37,8 +38,9 @@ function GrupoNav({ itens, atual, pendentes, fechar }: { itens: Item[]; atual: s
 type Secao = { id: string; titulo: string; itens: Item[] };
 
 // Seção recolhível; lembra no navegador quais ficaram fechadas
-function SecaoMenu({ secao, atual, pendentes, fechar }: { secao: Secao; atual: string; pendentes: number; fechar: () => void }) {
-  const temAtivo = secao.itens.some((i) => (i.href === "/" ? atual === "/" : atual === i.href || atual.startsWith(i.href + "/")));
+function SecaoMenu({ secao, atual, pendentes, fechar, todos }: { secao: Secao; todos: string[]; atual: string; pendentes: number; fechar: () => void }) {
+  const melhor = todos.filter((h) => (h === "/" ? atual === "/" : atual === h || atual.startsWith(h + "/"))).sort((a, b) => b.length - a.length)[0];
+  const temAtivo = secao.itens.some((i) => i.href === melhor);
   const [recolhida, setRecolhida] = useState(false);
   useLayoutEffect(() => { setRecolhida(localStorage.getItem(`menu-${secao.id}`) === "1"); }, [secao.id]);
   const aberta = !recolhida || temAtivo;
@@ -48,7 +50,7 @@ function SecaoMenu({ secao, atual, pendentes, fechar }: { secao: Secao; atual: s
         className="mx-[13px] mb-1.5 flex w-[calc(100%-26px)] items-center justify-between text-xs font-medium text-[#bfaaa7] hover:text-[#fff4e9]">
         {secao.titulo}<Icone nome={aberta ? "baixo" : "direita"} className="h-3.5 w-3.5" />
       </button>
-      {aberta && <GrupoNav itens={secao.itens} atual={atual} pendentes={pendentes} fechar={fechar} />}
+      {aberta && <GrupoNav itens={secao.itens} todos={todos} atual={atual} pendentes={pendentes} fechar={fechar} />}
     </div>
   );
 }
@@ -76,7 +78,10 @@ export function MenuLateral({ empresa, sair, ehAdmin, financeiro, gestao, dono, 
     ] },
     ...(gestao ? [{ id: "equipe", titulo: "Equipe", itens: [
       { href: "/vendedores", nome: "Vendedores", icone: "trofeu" },
+      { href: "/equipe/desempenho", nome: "Desempenho", icone: "painel" },
+      { href: "/metas/cadastro", nome: "Cadastro de metas", icone: "alvo" },
       { href: "/equipe", nome: "Tarefas da equipe", icone: "calendario" },
+      { href: "/relatorios", nome: "Relatórios", icone: "lista" },
     ] }] : []),
   ];
   const rodape: Item[] = [
@@ -84,6 +89,7 @@ export function MenuLateral({ empresa, sair, ehAdmin, financeiro, gestao, dono, 
     ...(dono ? [{ href: "/whatsapp", nome: "Agente de WhatsApp", icone: "config" }] : []),
     ...(ehAdmin ? [{ href: "/admin", nome: "Administração", icone: "admin" }] : []),
   ];
+  const todos = [...secoes.flatMap((x) => x.itens), ...rodape].map((i) => i.href);
   return (
     <>
       {aberto && <div onClick={fechar} className="fixed inset-0 z-20 bg-[rgba(33,26,27,.42)] backdrop-blur-[3px] min-[1151px]:hidden" />}
@@ -93,9 +99,9 @@ export function MenuLateral({ empresa, sair, ehAdmin, financeiro, gestao, dono, 
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[9px] bg-lavanda text-champanhe"><Icone nome="empresa" /></span>
           <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{empresa}<small className="block text-xs font-normal text-[#bfaaa7]">Espaço de trabalho</small></span>
         </div>
-        {secoes.map((sc) => <SecaoMenu key={sc.id} secao={sc} atual={atual} pendentes={sc.id === "inicio" ? pendentes : 0} fechar={fechar} />)}
+        {secoes.map((sc) => <SecaoMenu key={sc.id} secao={sc} todos={todos} atual={atual} pendentes={sc.id === "inicio" ? pendentes : 0} fechar={fechar} />)}
         <div className="mt-auto pb-4 pt-6">
-          <GrupoNav itens={rodape} atual={atual} pendentes={0} fechar={fechar} />
+          <GrupoNav itens={rodape} todos={todos} atual={atual} pendentes={0} fechar={fechar} />
           <div className="mt-4 flex items-center justify-between border-t border-[#49383b] px-3 pt-4">
             <form action={sair}><button className="text-sm text-[#d8c6c2] hover:text-[#fff4e9]">Sair</button></form>
             <form action={definirTema.bind(null, escuro ? "claro" : "escuro")}>

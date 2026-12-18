@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { empresaAtual } from "@/lib/empresa";
 import { mesAtual } from "@/lib/datas";
@@ -65,7 +66,7 @@ export default async function Metas() {
             ))}
             {!vendedores.length && <li className="text-sm text-suave">Nenhum vendedor cadastrado ainda.</li>}
           </ul>
-          <p className="mt-4 text-xs text-suave">Para mudar uma meta, use a aba Vendedores.</p>
+          <p className="mt-4 text-sm"><Link href="/metas/cadastro" className="text-bronze underline">Cadastrar ou mudar as metas do mês</Link></p>
         </>
       ) : (
         <>
