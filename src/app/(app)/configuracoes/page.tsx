@@ -28,9 +28,10 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
     gerencia ? supabase.from("metas").select("usuario_id, valor").eq("mes", mesISO) : Promise.resolve({ data: [] }),
     supabase.from("campos_personalizados").select("id, nome, tipo").order("ordem"),
   ]);
+  const { data: segredos } = dono && empresaId ? await supabase.from("empresa_segredos").select("webhook_url, webhook_segredo").eq("empresa_id", empresaId).maybeSingle() : { data: null };
   const [{ data: produtos }, { data: etapas }, { data: funis }, { data: origens }, { data: membros }, { data: convites }] = await Promise.all([
     supabase.from("produtos").select("id, nome, valor_padrao").order("nome"),
-    supabase.from("etapas_funil").select("id, nome, tipo, funil_id").order("ordem"),
+    supabase.from("etapas_funil").select("id, nome, tipo, funil_id, tarefa_titulo, tarefa_dias").order("ordem"),
     supabase.from("funis").select("id, nome").order("ordem"),
     supabase.from("origens").select("id, nome").order("nome"),
     supabase.from("membros").select("usuario_id, nome, papel").order("criado_em"),
@@ -49,6 +50,18 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
           <span className="text-sm text-bronze">Tema atual: {escuro ? "escuro" : "claro"} (salvo na sua conta)</span>
         </form>
       </section>
+
+      {dono && empresaId && segredos && (
+        <section className="mb-10">
+          <h2 className="mb-1 text-base font-semibold">Webhook de saída</h2>
+          <p className="mb-3 max-w-2xl text-sm text-suave">Envie novos leads e negócios ganhos ou perdidos para outra ferramenta (Zapier, Make, n8n, planilha). Cole o link https:// que ela fornecer. Cada envio leva o cabeçalho X-Clientiva-Segredo para você conferir a origem.</p>
+          <form action={a.salvarWebhook} className="flex max-w-2xl flex-wrap gap-2">
+            <input name="url" type="url" defaultValue={segredos.webhook_url ?? ""} placeholder="https://hooks.exemplo.com/..." className={`${caixa} min-w-64 flex-1`} />
+            <button className={botao}>Salvar</button>
+          </form>
+          <p className="mt-2 text-xs text-suave">Segredo: <code className="rounded bg-areia px-1.5 py-0.5">{segredos.webhook_segredo}</code> · Eventos: lead_novo, negocio_ganho, negocio_perdido</p>
+        </section>
+      )}
 
       {dono && empresaId && (
         <section className="mb-10">
@@ -215,6 +228,12 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
                       <input name="nome" defaultValue={e.nome} className={caixa} />
                       <button className="text-xs text-bronze underline">renomear</button>
                       {e.tipo !== "aberta" && <span className="self-center text-xs text-grafite/60">({e.tipo})</span>}
+                    </form>
+                    <form action={a.salvarTarefaAuto.bind(null, e.id)} className="flex w-full flex-wrap items-center gap-2 text-xs text-suave">
+                      Ao entrar nesta etapa, criar tarefa:
+                      <input name="titulo" defaultValue={e.tarefa_titulo ?? ""} placeholder="(nenhuma) ex.: Ligar para o cliente" className={`${caixa} min-w-48 flex-1 !py-1`} />
+                      em <input name="dias" type="number" min="0" max="365" defaultValue={e.tarefa_dias ?? 1} className={`${caixa} w-16 !py-1`} /> dia(s)
+                      <button className="text-bronze underline">salvar</button>
                     </form>
                     <span className="flex gap-3">
                       <form action={a.moverEtapa.bind(null, e.id, -1)}><button className="text-xs underline">subir</button></form>

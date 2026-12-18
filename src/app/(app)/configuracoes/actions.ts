@@ -188,3 +188,19 @@ export async function salvarRegrasLead(f: FormData) {
   const { error } = await supabase.from("empresas").update({ regras_lead: regras }).eq("id", empresaId);
   return volta(error ? "Sem permissão para alterar as regras." : undefined);
 }
+
+// ---- Tarefa automática por etapa e webhook de saída (dono)
+export async function salvarTarefaAuto(id: string, f: FormData) {
+  const { supabase } = await empresaAtual();
+  const titulo = String(f.get("titulo") ?? "").trim().slice(0, 120) || null;
+  const dias = Math.min(365, Math.max(0, Math.round(Number(f.get("dias") ?? 1)) || 0));
+  await supabase.from("etapas_funil").update({ tarefa_titulo: titulo, tarefa_dias: titulo ? dias : null }).eq("id", id);
+  return volta();
+}
+export async function salvarWebhook(f: FormData) {
+  const { supabase, empresaId } = await empresaAtual();
+  if (!empresaId) return volta();
+  const url = String(f.get("url") ?? "").trim() || null;
+  const { error } = await supabase.from("empresa_segredos").update({ webhook_url: url }).eq("empresa_id", empresaId);
+  return volta(error ? "Endereço inválido. Use um link https:// público." : undefined);
+}
