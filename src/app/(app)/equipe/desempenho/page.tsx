@@ -15,7 +15,7 @@ export default async function Desempenho() {
   return (
     <>
       <h1 className="text-[29px] font-bold leading-tight">Desempenho da equipe</h1>
-      <p className="mb-5 mt-1 capitalize text-suave">{mes}</p>
+      <p className="mb-5 mt-1 first-letter:uppercase text-suave">{mes}</p>
       <ul className="space-y-3">
         {r.map((x) => {
           const alertas = [x.atrasadas > 0 && `${x.atrasadas} tarefa(s) atrasada(s)`, x.semContato > 0 && `${x.semContato} lead(s) sem nenhum contato`].filter(Boolean) as string[];

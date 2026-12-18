@@ -25,7 +25,10 @@ export async function criarNegocioDaConversa(id: string) {
   if (!c?.contato_id) return;
   const { data: ja } = await supabase.from("negocios").select("id").eq("contato_id", c.contato_id).eq("status", "aberto").limit(1).maybeSingle();
   if (!ja) {
-    const { data: etapa } = await supabase.from("etapas_funil").select("id").order("ordem").limit(1).maybeSingle();
+    const { data: funil } = await supabase.from("funis").select("id").order("ordem").limit(1).maybeSingle();
+    let qe = supabase.from("etapas_funil").select("id").eq("tipo", "aberta");
+    if (funil) qe = qe.eq("funil_id", funil.id);
+    const { data: etapa } = await qe.order("ordem").limit(1).maybeSingle();
     if (etapa) await supabase.from("negocios").insert({ empresa_id: empresaId, contato_id: c.contato_id, titulo: "WhatsApp: " + ((c.contatos as unknown as { nome: string } | null)?.nome ?? "cliente"), etapa_id: etapa.id, responsavel_id: usuarioId });
   }
   revalidatePath(`/caixa/${id}`);

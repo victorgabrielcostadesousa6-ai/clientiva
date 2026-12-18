@@ -34,7 +34,7 @@ export default async function CadastroMetas({ searchParams }: { searchParams: Pr
 
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <Link href={`/metas/cadastro?mes=${vizinho(mes, -1)}`} className={btn + " grid place-items-center"}>‹ Mês anterior</Link>
-        <b className="min-w-36 text-center capitalize">{nomeMes}</b>
+        <b className="min-w-36 text-center first-letter:uppercase">{nomeMes}</b>
         <Link href={`/metas/cadastro?mes=${vizinho(mes, 1)}`} className={btn + " grid place-items-center"}>Próximo mês ›</Link>
         {mes !== padrao && <Link href="/metas/cadastro" className="text-sm text-bronze underline">Voltar ao mês atual</Link>}
         <Link href="/relatorios?tipo=metas" className="ml-auto text-sm text-bronze underline">Ver histórico de metas</Link>

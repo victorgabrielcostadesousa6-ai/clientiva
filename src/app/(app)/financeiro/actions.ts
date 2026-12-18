@@ -1,8 +1,9 @@
 "use server";
+import { lerValor } from "@/lib/numero";
 import { revalidatePath } from "next/cache";
 import { empresaAtual } from "@/lib/empresa";
 
-const num = (v: FormDataEntryValue | null) => Number(String(v ?? "0").replace(/\./g, "").replace(",", ".")) || 0;
+const num = (v: FormDataEntryValue | null) => lerValor(v);
 
 export async function adicionarLancamento(f: FormData) {
   const { supabase, empresaId } = await empresaAtual();

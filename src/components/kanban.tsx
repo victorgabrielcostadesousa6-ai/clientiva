@@ -6,17 +6,12 @@ import { moverNegocio } from "@/app/(app)/funil/actions";
 import { moeda } from "@/components/metricas";
 import { Temperatura } from "@/components/temperatura";
 import { Icone } from "@/components/icones";
+import { formatarPrazo } from "@/lib/prazo";
 
 type Etapa = { id: string; nome: string; tipo: string; cor: string };
 export type NegocioCartao = { id: string; titulo: string; valor: number; etapa_id: string; contato: string | null; tag: string | null; prazo: string | null; temp?: string | null };
 
 const iniciais = (nome: string | null) => (nome ?? "?").split(" ").filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
-export const formatarPrazo = (d: string | null) => {
-  if (!d) return "Sem data";
-  const [a, m, di] = d.split("-");
-  const hoje = new Date(Date.now() - 4 * 3600e3).toISOString().slice(0, 10);
-  return d === hoje ? "Hoje" : `${di}/${m}/${a.slice(2)}`;
-};
 
 export function Kanban({ etapas, negocios: inicial }: { etapas: Etapa[]; negocios: NegocioCartao[] }) {
   const [negocios, setNegocios] = useState(inicial);

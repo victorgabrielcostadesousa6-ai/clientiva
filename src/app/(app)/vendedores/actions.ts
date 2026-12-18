@@ -1,4 +1,5 @@
 "use server";
+import { lerValor } from "@/lib/numero";
 import { revalidatePath } from "next/cache";
 import { empresaAtual } from "@/lib/empresa";
 import { mesAtual } from "@/lib/datas";
@@ -35,8 +36,7 @@ export async function salvarMetaV(usuarioId: string, f: FormData) {
   const { supabase, empresaId, papel } = await empresaAtual();
   if (!empresaId || (papel !== "dono" && papel !== "gestor")) return;
   const mes = mesAtual().inicio.toISOString().slice(0, 7) + "-01";
-  const bruto = String(f.get("valor") ?? "").replace(/\./g, "").replace(",", ".");
-  const valor = Math.max(0, Number(bruto) || 0);
+  const valor = Math.max(0, lerValor(f.get("valor")));
   await supabase.from("metas").upsert({ empresa_id: empresaId, usuario_id: usuarioId, mes, valor }, { onConflict: "empresa_id,usuario_id,mes" });
   revalidatePath("/vendedores");
 }

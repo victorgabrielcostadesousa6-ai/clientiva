@@ -7,6 +7,7 @@ export default function Login() {
   const [estado, acao, pendente] = useActionState(entrar, undefined);
   // Lembra o código da empresa neste aparelho
   const [codigo, setCodigo] = useState("");
+  const [email, setEmail] = useState("");
   const [expirou, setExpirou] = useState(false);
   useEffect(() => { setCodigo(localStorage.getItem("clientiva-empresa") ?? ""); setExpirou(new URLSearchParams(location.search).has("expirou")); }, []);
   return (
@@ -17,7 +18,7 @@ export default function Login() {
         <label className="mb-1 block text-sm">Empresa (código)</label>
         <input name="empresa" value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase())} maxLength={12} autoCapitalize="characters" autoComplete="off" placeholder="Ex.: AB12CD" className="mb-4 w-full rounded-lg border border-linha bg-marfim px-3 py-2 uppercase tracking-wider outline-none focus:border-champanhe" />
         <label className="mb-1 block text-sm">E-mail</label>
-        <input name="email" type="email" required className="mb-4 w-full rounded-lg border border-linha bg-marfim px-3 py-2 outline-none focus:border-champanhe" />
+        <input name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mb-4 w-full rounded-lg border border-linha bg-marfim px-3 py-2 outline-none focus:border-champanhe" />
         <label className="mb-1 block text-sm">Senha</label>
         <input name="senha" type="password" required className="mb-4 w-full rounded-lg border border-linha bg-marfim px-3 py-2 outline-none focus:border-champanhe" />
         {expirou && !estado?.erro && <p className="mb-3 text-sm text-bronze">Você ficou 30 minutos sem usar o sistema e foi desconectado por segurança. Entre de novo.</p>}

@@ -16,7 +16,8 @@ export const empresaAtual = cache(async function empresaAtual() {
   const buscar = () =>
     supabase.from("membros").select("papel, empresa_id, empresas(nome, financeiro_ativo, logo)").eq("usuario_id", auth.user!.id).limit(1).maybeSingle();
   const admP = supabase.from("administradores").select("usuario_id").eq("usuario_id", auth.user.id).maybeSingle();
-  let [{ data: m }, { data: adm }] = await Promise.all([buscar(), admP]);
+  const [{ data: m0 }, { data: adm }] = await Promise.all([buscar(), admP]);
+  let m = m0;
   if (!m) {
     // Primeiro acesso de quem foi convidado: entra na empresa do convite.
     await supabase.rpc("aceitar_convite");

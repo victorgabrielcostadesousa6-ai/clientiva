@@ -1,9 +1,10 @@
 "use server";
+import { lerValor } from "@/lib/numero";
 import { revalidatePath } from "next/cache";
 import { empresaAtual } from "@/lib/empresa";
 
 const rxMes = /^\d{4}-\d{2}$/;
-const num = (v: FormDataEntryValue | null) => Math.max(0, Number(String(v ?? "").replace(/\./g, "").replace(",", ".")) || 0);
+const num = (v: FormDataEntryValue | null) => Math.max(0, lerValor(v));
 async function contexto(f: FormData) {
   const c = await empresaAtual();
   const mesRaw = String(f.get("mes") ?? "");
@@ -19,7 +20,7 @@ export async function salvarMetas(f: FormData) {
   const { data: membros } = await c.supabase.from("membros").select("usuario_id").eq("empresa_id", c.empresaId).eq("papel", "vendedor");
   for (const m of membros ?? []) {
     const id = m.usuario_id as string;
-    if (f.has(`meta_${id}`)) {
+    if (f.has(`meta_${id}`) && String(f.get(`meta_${id}`) ?? "").trim() !== "") {
       const valor = num(f.get(`meta_${id}`));
       await c.supabase.from("metas").upsert({ empresa_id: c.empresaId, usuario_id: id, mes: c.mes, valor }, { onConflict: "empresa_id,usuario_id,mes" });
     }

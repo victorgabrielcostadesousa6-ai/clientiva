@@ -13,7 +13,7 @@ type Envio = { modo: "simulado" | "meta"; phone_number_id: string | null; token:
 export async function enviarWhatsapp(supabase: SupabaseClient, empresaId: string, conversaId: string, texto: string, usuarioId: string): Promise<string | null> {
   const { data: conv } = await supabase.from("conversas").select("id, chave").eq("id", conversaId).eq("canal", "whatsapp").maybeSingle();
   if (!conv) return "Conversa não encontrada.";
-  const { data: cfg } = await supabase.rpc("whatsapp_envio", { p_empresa: empresaId });
+  const { data: cfg } = await supabase.rpc("whatsapp_envio", { p_empresa: empresaId, p_segredo: process.env.WHATSAPP_RPC_SEGREDO ?? null });
   const envio = cfg as Envio;
   const base = { empresa_id: empresaId, conversa_id: conversaId, direcao: "saida", texto, autor_id: usuarioId };
 

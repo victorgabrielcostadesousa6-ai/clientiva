@@ -4,7 +4,8 @@ import { empresaAtual } from "@/lib/empresa";
 // LGPD: todos os dados de um contato em JSON (o RLS limita ao que o usuário pode ver).
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { supabase, empresaId } = await empresaAtual();
+  const { supabase, empresaId, papel } = await empresaAtual();
+  if (papel === "vendedor") return new Response("Sem permissão", { status: 403 });
   const { data: contato } = await supabase.from("contatos").select("*").eq("id", id).maybeSingle();
   if (!contato) return new Response("Não encontrado", { status: 404 });
   await registrarEvento(supabase, empresaId, "exportar", "contato", id, { motivo: "dados do titular" });

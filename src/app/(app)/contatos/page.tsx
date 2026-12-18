@@ -5,7 +5,7 @@ import { Temperatura, haQuanto, type Radar } from "@/components/temperatura";
 
 export default async function Contatos({ searchParams }: { searchParams: Promise<{ q?: string; origem?: string; tag?: string; status?: string; temp?: string }> }) {
   const { q = "", origem = "", tag = "", status = "", temp = "" } = await searchParams;
-  const { supabase } = await empresaAtual();
+  const { supabase, papel } = await empresaAtual();
 
   const { data: origens } = await supabase.from("origens").select("id, nome").order("nome");
   let busca = supabase
@@ -28,7 +28,7 @@ export default async function Contatos({ searchParams }: { searchParams: Promise
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div><h1 className="text-3xl font-semibold">Contatos</h1><p className="text-sm text-grafite/60">{contatos?.length ?? 0} na lista</p></div>
         <div className="flex gap-2">
-          <a href="/exportar/contatos" className="rounded-lg border border-linha bg-white px-4 py-2 text-sm text-grafite/80 hover:border-champanhe">Exportar CSV</a>
+          {papel !== "vendedor" && <a href="/exportar/contatos" className="rounded-lg border border-linha bg-white px-4 py-2 text-sm text-grafite/80 hover:border-champanhe">Exportar CSV</a>}
           <Link href="/contatos/importar" className="rounded-lg border border-linha bg-white px-4 py-2 text-sm text-grafite/80 hover:border-champanhe">Importar CSV</Link>
           <Link href="/contatos/novo" className="rounded-lg bg-champanhe px-4 py-2 text-sm font-medium text-grafite hover:opacity-90">Novo contato</Link>
         </div>

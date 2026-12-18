@@ -1,4 +1,5 @@
 "use server";
+import { lerValor } from "@/lib/numero";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { organizacaoPorNome } from "@/lib/organizacao";
@@ -33,7 +34,7 @@ export async function salvarNegocio(id: string | null, _: { erro?: string } | un
   const campos = {
     titulo, contato_id, etapa_id,
     produto_id: String(f.get("produto_id") ?? "") || null,
-    valor: Number(String(f.get("valor") ?? "0").replace(/\./g, "").replace(",", ".")) || 0,
+    valor: Math.max(0, lerValor(f.get("valor"))),
     data_prevista: String(f.get("data_prevista") ?? "") || null,
   };
   const { error } = id

@@ -68,7 +68,7 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-semibold">Painel</h1>
-          <p className="text-sm capitalize text-bronze">{nome}</p>
+          <p className="text-sm first-letter:uppercase text-bronze">{nome}</p>
         </div>
         {veTudo && (
           <form className="flex gap-2">

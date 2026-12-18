@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { empresaAtual } from "@/lib/empresa";
-import { Kanban, formatarPrazo, type NegocioCartao } from "@/components/kanban";
+import { Kanban, type NegocioCartao } from "@/components/kanban";
+import { formatarPrazo } from "@/lib/prazo";
 import { CartoesMetricas, metricasDoFunil, moeda } from "@/components/metricas";
 import { FiltrosSalvos } from "@/components/filtros-salvos";
 import { mesAtual } from "@/lib/datas";

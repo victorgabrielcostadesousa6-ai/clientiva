@@ -1,11 +1,12 @@
 "use server";
+import { lerValor } from "@/lib/numero";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { empresaAtual } from "@/lib/empresa";
 import { mesAtual } from "@/lib/datas";
 
 const volta = (erro?: string) => { revalidatePath("/configuracoes"); redirect("/configuracoes" + (erro ? `?erro=${encodeURIComponent(erro)}` : "")); };
-const num = (v: FormDataEntryValue | null) => Number(String(v ?? "0").replace(/\./g, "").replace(",", ".")) || 0;
+const num = (v: FormDataEntryValue | null) => lerValor(v);
 
 // ---- Produtos (dono e gestor)
 export async function adicionarProduto(f: FormData) {

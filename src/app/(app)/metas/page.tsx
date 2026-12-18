@@ -40,7 +40,7 @@ export default async function Metas() {
   return (
     <>
       <h1 className="text-[29px] font-bold leading-tight">Metas</h1>
-      <p className="mb-5 mt-1 capitalize text-suave">{nome}</p>
+      <p className="mb-5 mt-1 first-letter:uppercase text-suave">{nome}</p>
 
       {gerencia ? (
         <>

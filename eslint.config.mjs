@@ -12,7 +12,13 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "docs/**",
+    "supabase/**",
   ]),
+  {
+    // Regras novas do React Compiler: os efeitos do projeto leem localStorage/medem a tela de propósito (sem mudar o visual)
+    rules: { "react-hooks/set-state-in-effect": "off", "react-hooks/purity": "off" },
+  },
 ]);
 
 export default eslintConfig;

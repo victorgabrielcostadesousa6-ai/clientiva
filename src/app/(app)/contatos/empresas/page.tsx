@@ -22,7 +22,7 @@ export default async function EmpresasClientes() {
     <>
       <Link href="/contatos" className="text-sm text-bronze underline">← Contatos</Link>
       <h1 className="mb-1 mt-2 text-[29px] font-bold">Empresas clientes</h1>
-      <p className="mb-6 text-suave">Empresas que reúnem vários contatos. Para vincular, preencha "Empresa do cliente" no cadastro do contato.</p>
+      <p className="mb-6 text-suave">Empresas que reúnem vários contatos. Para vincular, preencha &quot;Empresa do cliente&quot; no cadastro do contato.</p>
       <div className="overflow-x-auto rounded-[13px] border border-linha bg-card">
         <table className="w-full text-left text-sm">
           <thead className="bg-areia/60 text-xs text-suave"><tr>{["Empresa", "Contatos", "Em negociação", "Já vendido"].map((h) => <th key={h} className="px-[18px] py-3 font-medium">{h}</th>)}</tr></thead>

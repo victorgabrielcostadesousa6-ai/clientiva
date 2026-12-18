@@ -1,9 +1,10 @@
 "use server";
+import { lerValor } from "@/lib/numero";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { empresaAtual } from "@/lib/empresa";
 
-const num = (v: FormDataEntryValue | null, pad = 0) => { const n = Number(String(v ?? "").replace(/\./g, "").replace(",", ".")); return Number.isFinite(n) && n >= 0 ? n : pad; };
+const num = (v: FormDataEntryValue | null, pad = 0) => { const n = String(v ?? "").trim() === "" ? NaN : lerValor(v); return Number.isFinite(n) && n >= 0 ? n : pad; };
 
 export async function gerarOrcamento(negocioId: string) {
   const { supabase, empresaId } = await empresaAtual();

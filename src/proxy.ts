@@ -38,7 +38,7 @@ export async function proxy(request: NextRequest) {
     volta.cookies.delete("clientiva-atividade");
     return volta;
   }
-  if (data.user) resposta.cookies.set("clientiva-atividade", String(agora), { path: "/", httpOnly: true, sameSite: "lax", secure: true, maxAge: 60 * 60 * 24 });
+  if (data.user) resposta.cookies.set("clientiva-atividade", String(agora), { path: "/", httpOnly: true, sameSite: "lax", secure: true, maxAge: 60 * 60 * 24 * 30 });
 
   if (!data.user && !publica) {
     return NextResponse.redirect(new URL("/login", request.url));
