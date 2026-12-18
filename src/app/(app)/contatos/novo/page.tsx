@@ -1,0 +1,13 @@
+import { empresaAtual } from "@/lib/empresa";
+import { ContatoForm } from "@/components/contato-form";
+
+export default async function NovoContato() {
+  const { supabase } = await empresaAtual();
+  const { data: origens } = await supabase.from("origens").select("id, nome").order("nome");
+  return (
+    <>
+      <h1 className="mb-6 text-4xl font-semibold">Novo contato</h1>
+      <ContatoForm origens={origens ?? []} />
+    </>
+  );
+}
