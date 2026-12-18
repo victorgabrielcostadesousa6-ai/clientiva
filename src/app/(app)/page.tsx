@@ -1,13 +1,55 @@
-import { criarClienteServidor } from "@/lib/supabase/server";
+import { empresaAtual } from "@/lib/empresa";
+import { fimDeHoje, inicioDeHoje } from "@/lib/datas";
+import { criarTarefa } from "./tarefas-actions";
+import { TarefaItem } from "@/components/tarefa-item";
 
 export default async function Hoje() {
-  const supabase = await criarClienteServidor();
-  const { data: empresas } = await supabase.from("empresas").select("nome");
+  const { supabase, usuarioId, empresaNome } = await empresaAtual();
+  const fim = fimDeHoje().toISOString();
+  const inicio = inicioDeHoje().getTime();
+
+  // Tela "Hoje" é pessoal: só tarefas em que o usuário é o responsável.
+  const { data: abertas } = await supabase
+    .from("tarefas").select("id, titulo, data_hora, concluida, contatos(nome)")
+    .eq("responsavel_id", usuarioId).eq("concluida", false).lt("data_hora", fim).order("data_hora");
+  const { data: contatos } = await supabase.from("contatos").select("id, nome").order("nome");
+
+  const lista = (abertas ?? []).map((t) => ({ ...t, contato: (t.contatos as unknown as { nome: string } | null)?.nome ?? null }));
+  const atrasadas = lista.filter((t) => new Date(t.data_hora).getTime() < inicio);
+  const hoje = lista.filter((t) => new Date(t.data_hora).getTime() >= inicio);
+  const caixa = "rounded-lg border border-areia bg-white/70 px-3 py-2 text-sm outline-none focus:border-champanhe";
+
   return (
     <>
       <h1 className="text-4xl font-semibold">Hoje</h1>
-      <p className="mt-2 text-bronze">Bem-vindo à {empresas?.map((e) => e.nome).join(", ") || "sua empresa"}.</p>
-      <p className="mt-6 text-sm text-grafite/70">As tarefas do dia aparecerão aqui (Fase 4).</p>
+      <p className="mb-6 mt-1 text-sm text-bronze">{empresaNome}</p>
+
+      <form action={criarTarefa} className="mb-8 flex flex-wrap gap-2">
+        <input name="titulo" required placeholder="Nova tarefa (ex.: ligar para o cliente)" className={`${caixa} min-w-64 flex-1`} />
+        <input name="data_hora" type="datetime-local" required className={caixa} />
+        <select name="contato_id" className={caixa}>
+          <option value="">Sem contato</option>
+          {contatos?.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+        </select>
+        <button className="rounded-lg bg-champanhe px-4 py-2 text-sm font-medium text-grafite">Adicionar</button>
+      </form>
+
+      {atrasadas.length > 0 && (
+        <>
+          <h2 className="mb-2 text-2xl font-semibold">Atrasadas</h2>
+          <ul className="mb-8 divide-y divide-areia rounded-xl border border-areia bg-white/60">
+            {atrasadas.map((t) => <TarefaItem key={t.id} t={t} atrasada />)}
+          </ul>
+        </>
+      )}
+      <h2 className="mb-2 text-2xl font-semibold">Para hoje</h2>
+      {hoje.length === 0 ? (
+        <p className="text-sm text-grafite/70">Nada pendente para hoje. 🎉</p>
+      ) : (
+        <ul className="divide-y divide-areia rounded-xl border border-areia bg-white/60">
+          {hoje.map((t) => <TarefaItem key={t.id} t={t} />)}
+        </ul>
+      )}
     </>
   );
 }

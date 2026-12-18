@@ -1,0 +1,51 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { empresaAtual } from "@/lib/empresa";
+import { localParaIso } from "@/lib/datas";
+
+export async function criarTarefa(f: FormData) {
+  const { supabase, empresaId, usuarioId } = await empresaAtual();
+  const titulo = String(f.get("titulo") ?? "").trim();
+  const quando = String(f.get("data_hora") ?? "");
+  if (!empresaId || !titulo || !quando) return;
+  await supabase.from("tarefas").insert({
+    empresa_id: empresaId,
+    titulo,
+    data_hora: localParaIso(quando),
+    contato_id: String(f.get("contato_id") ?? "") || null,
+    responsavel_id: usuarioId,
+  });
+  revalidatePath("/", "layout");
+}
+
+export async function concluirTarefa(id: string, concluida: boolean) {
+  const { supabase } = await empresaAtual();
+  await supabase.from("tarefas").update({ concluida }).eq("id", id);
+  revalidatePath("/", "layout");
+}
+
+export async function apagarTarefa(id: string) {
+  const { supabase } = await empresaAtual();
+  await supabase.from("tarefas").delete().eq("id", id);
+  revalidatePath("/", "layout");
+}
+
+export async function registrarInteracao(contatoId: string, f: FormData) {
+  const { supabase, empresaId, usuarioId } = await empresaAtual();
+  const descricao = String(f.get("descricao") ?? "").trim();
+  if (!empresaId || !descricao) return;
+  await supabase.from("interacoes").insert({
+    empresa_id: empresaId,
+    contato_id: contatoId,
+    tipo: String(f.get("tipo") ?? "nota"),
+    descricao,
+    autor_id: usuarioId,
+  });
+  revalidatePath(`/contatos/${contatoId}`);
+}
+
+export async function apagarInteracao(id: string, contatoId: string) {
+  const { supabase } = await empresaAtual();
+  await supabase.from("interacoes").delete().eq("id", id);
+  revalidatePath(`/contatos/${contatoId}`);
+}
