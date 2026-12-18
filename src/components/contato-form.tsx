@@ -2,11 +2,12 @@
 import { useActionState } from "react";
 import { salvarContato } from "@/app/(app)/contatos/actions";
 
-type Contato = { id: string; nome: string; telefone: string | null; email: string | null; origem_id: string | null; tags: string[]; observacoes: string | null; status?: string };
+type Contato = { id: string; nome: string; telefone: string | null; email: string | null; origem_id: string | null; tags: string[]; observacoes: string | null; status?: string; campos?: Record<string, string> };
+export type CampoDef = { id: string; nome: string; tipo: string };
 
 const campo = "mb-4 w-full rounded-lg border border-linha bg-white px-3 py-2 outline-none focus:border-champanhe";
 
-export function ContatoForm({ contato, origens }: { contato?: Contato; origens: { id: string; nome: string }[] }) {
+export function ContatoForm({ contato, origens, camposDef = [] }: { contato?: Contato; origens: { id: string; nome: string }[]; camposDef?: CampoDef[] }) {
   const [estado, acao, pendente] = useActionState(salvarContato.bind(null, contato?.id ?? null), undefined);
   return (
     <form action={acao} className="max-w-xl">
@@ -33,6 +34,13 @@ export function ContatoForm({ contato, origens }: { contato?: Contato; origens: 
       </select>
       <label className="mb-1 block text-sm">Tags (separadas por vírgula)</label>
       <input name="tags" defaultValue={contato?.tags.join(", ") ?? ""} placeholder="quente, instagram" className={campo} />
+      {camposDef.map((c) => (
+        <div key={c.id}>
+          <label className="mb-1 block text-sm">{c.nome}</label>
+          <input name={`campo_${c.id}`} type={c.tipo === "numero" ? "number" : c.tipo === "data" ? "date" : "text"} step="any" maxLength={200}
+            defaultValue={contato?.campos?.[c.id] ?? ""} className={campo} />
+        </div>
+      ))}
       <label className="mb-1 block text-sm">Observações</label>
       <textarea name="observacoes" rows={4} defaultValue={contato?.observacoes ?? ""} className={campo} />
       {estado?.erro && <p className="mb-3 text-sm text-red-800/80">{estado.erro}</p>}

@@ -39,3 +39,14 @@ export async function apagarNegocio(id: string) {
   revalidatePath("/funil");
   redirect("/funil");
 }
+
+// Atalho: marcar o negócio como ganho ou perdido (com motivo)
+export async function fecharNegocio(id: string, tipo: "ganho" | "perdido", f: FormData) {
+  const { supabase } = await empresaAtual();
+  const { data: etapa } = await supabase.from("etapas_funil").select("id").eq("tipo", tipo).order("ordem").limit(1).maybeSingle();
+  if (!etapa) redirect(`/funil/${id}`);
+  const motivo = tipo === "perdido" ? String(f.get("motivo") ?? "").trim().slice(0, 80) || null : null;
+  await supabase.from("negocios").update({ etapa_id: etapa.id, motivo_perda: motivo }).eq("id", id);
+  revalidatePath("/funil");
+  redirect("/funil");
+}

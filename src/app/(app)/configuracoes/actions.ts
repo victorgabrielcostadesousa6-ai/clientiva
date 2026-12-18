@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { empresaAtual } from "@/lib/empresa";
+import { mesAtual } from "@/lib/datas";
 
 const volta = (erro?: string) => { revalidatePath("/configuracoes"); redirect("/configuracoes" + (erro ? `?erro=${encodeURIComponent(erro)}` : "")); };
 const num = (v: FormDataEntryValue | null) => Number(String(v ?? "0").replace(/\./g, "").replace(",", ".")) || 0;
@@ -104,5 +105,39 @@ export async function mudarPapel(usuarioId: string, f: FormData) {
 export async function removerMembro(usuarioId: string) {
   const { supabase, empresaId } = await empresaAtual();
   if (empresaId) await supabase.from("membros").delete().eq("empresa_id", empresaId).eq("usuario_id", usuarioId);
+  return volta();
+}
+
+// ---- Formulário público de captação (dono)
+export async function renovarTokenFormulario() {
+  const { supabase, empresaId } = await empresaAtual();
+  if (!empresaId) return volta();
+  const { error } = await supabase.rpc("renovar_token_formulario", { p_empresa: empresaId });
+  return volta(error ? "Só o dono pode renovar o link." : undefined);
+}
+
+// ---- Metas mensais (dono e gestor)
+export async function salvarMeta(usuarioId: string, f: FormData) {
+  const { supabase, empresaId } = await empresaAtual();
+  if (!empresaId) return volta();
+  const mes = mesAtual().inicio.toISOString().slice(0, 7) + "-01";
+  const valor = num(f.get("valor"));
+  const { error } = await supabase.from("metas").upsert({ empresa_id: empresaId, usuario_id: usuarioId, mes, valor }, { onConflict: "empresa_id,usuario_id,mes" });
+  return volta(error ? "Não foi possível salvar a meta." : undefined);
+}
+
+// ---- Campos personalizados dos contatos (dono)
+export async function adicionarCampo(f: FormData) {
+  const { supabase, empresaId } = await empresaAtual();
+  const nome = String(f.get("nome") ?? "").trim().slice(0, 40);
+  const tipo = ["texto", "numero", "data"].includes(String(f.get("tipo"))) ? String(f.get("tipo")) : "texto";
+  if (!empresaId || !nome) return volta();
+  const { data: ult } = await supabase.from("campos_personalizados").select("ordem").order("ordem", { ascending: false }).limit(1).maybeSingle();
+  await supabase.from("campos_personalizados").insert({ empresa_id: empresaId, nome, tipo, ordem: (ult?.ordem ?? 0) + 1 });
+  return volta();
+}
+export async function apagarCampo(id: string) {
+  const { supabase } = await empresaAtual();
+  await supabase.from("campos_personalizados").delete().eq("id", id);
   return volta();
 }

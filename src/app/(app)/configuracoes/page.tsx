@@ -1,5 +1,8 @@
 import { empresaAtual } from "@/lib/empresa";
+import { cookies, headers } from "next/headers";
 import * as a from "./actions";
+import { definirTema } from "../tema-actions";
+import { mesAtual } from "@/lib/datas";
 
 const caixa = "rounded-lg border border-linha bg-white px-3 py-2 text-sm outline-none focus:border-champanhe";
 const botao = "rounded-lg bg-champanhe px-4 py-2 text-sm font-medium text-grafite hover:opacity-90";
@@ -13,6 +16,15 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
   const dono = papel === "dono";
   const gerencia = dono || papel === "gestor";
 
+  const escuro = (await cookies()).get("tema")?.value === "escuro";
+  const cab = await headers();
+  const origemSite = `${cab.get("x-forwarded-proto") ?? "https"}://${cab.get("host")}`;
+  const mesISO = mesAtual().inicio.toISOString().slice(0, 7) + "-01";
+  const [{ data: empForm }, { data: metas }, { data: campos }] = await Promise.all([
+    dono && empresaId ? supabase.from("empresas").select("token_formulario").eq("id", empresaId).maybeSingle() : Promise.resolve({ data: null }),
+    gerencia ? supabase.from("metas").select("usuario_id, valor").eq("mes", mesISO) : Promise.resolve({ data: [] }),
+    supabase.from("campos_personalizados").select("id, nome, tipo").order("ordem"),
+  ]);
   const [{ data: produtos }, { data: etapas }, { data: origens }, { data: membros }, { data: convites }] = await Promise.all([
     supabase.from("produtos").select("id, nome, valor_padrao").order("nome"),
     supabase.from("etapas_funil").select("id, nome, tipo").order("ordem"),
@@ -25,6 +37,14 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
     <>
       <h1 className="mb-6 text-3xl font-semibold">Configurações</h1>
       {erro && <p className="mb-4 max-w-2xl rounded-lg bg-areia px-4 py-2 text-sm text-red-800/90">{erro}</p>}
+
+      <section className="mb-10">
+        <h2 className="mb-3 text-base font-semibold">Aparência</h2>
+        <form action={definirTema.bind(null, escuro ? "claro" : "escuro")} className="flex max-w-2xl items-center gap-3">
+          <button className={botao}>{escuro ? "Voltar ao modo claro" : "Ativar modo escuro"}</button>
+          <span className="text-sm text-bronze">Tema atual: {escuro ? "escuro" : "claro"} (salvo na sua conta)</span>
+        </form>
+      </section>
 
       {dono && empresaId && (
         <section className="mb-10">
@@ -47,6 +67,56 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
           </form>
         </section>
       )}
+
+      {dono && empForm?.token_formulario && (
+        <section className="mb-10">
+          <h2 className="mb-3 text-base font-semibold">Formulário de captação de leads</h2>
+          <p className="mb-2 max-w-2xl text-sm text-suave">Coloque este link na bio do Instagram, no site ou no WhatsApp. Quem preencher vira um lead na sua lista de contatos, com a origem “Formulário”.</p>
+          <input readOnly value={`${origemSite}/f/${empForm.token_formulario}`} className={`${caixa} mb-2 w-full max-w-2xl`} />
+          <form action={a.renovarTokenFormulario}><button className="text-xs text-red-800/80 underline">Gerar novo link (o antigo para de funcionar)</button></form>
+        </section>
+      )}
+
+      {gerencia && (
+        <section className="mb-10">
+          <h2 className="mb-3 text-base font-semibold">Metas do mês</h2>
+          <ul className={lista}>
+            {membros?.map((m) => {
+              const meta = metas?.find((x) => x.usuario_id === m.usuario_id);
+              return (
+                <li key={m.usuario_id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm">
+                  <span>{m.nome ?? "Sem nome"}</span>
+                  <form action={a.salvarMeta.bind(null, m.usuario_id)} className="flex gap-2">
+                    <input name="valor" inputMode="decimal" defaultValue={meta ? String(Number(meta.valor)).replace(".", ",") : ""} placeholder="Meta em R$" className={`${caixa} w-36`} />
+                    <button className="text-xs text-bronze underline">salvar</button>
+                  </form>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="max-w-2xl text-xs text-suave">A meta aparece no Painel como barra de progresso do valor vendido no mês.</p>
+        </section>
+      )}
+
+      <section className="mb-10">
+        <h2 className="mb-3 text-base font-semibold">Campos personalizados dos contatos</h2>
+        <ul className={lista}>
+          {!campos?.length && <li className="px-4 py-3 text-sm text-suave">Nenhum campo criado. Crie campos como “Aniversário” ou “Cidade”.</li>}
+          {campos?.map((c) => (
+            <li key={c.id} className="flex items-center justify-between px-4 py-2 text-sm">
+              <span>{c.nome} <span className="text-suave">({c.tipo})</span></span>
+              {dono && <form action={a.apagarCampo.bind(null, c.id)}><button className={link}>apagar</button></form>}
+            </li>
+          ))}
+        </ul>
+        {dono && (
+          <form action={a.adicionarCampo} className="flex max-w-2xl flex-wrap gap-2">
+            <input name="nome" required placeholder="Nome do campo" className={`${caixa} min-w-48 flex-1`} />
+            <select name="tipo" className={caixa}><option value="texto">texto</option><option value="numero">número</option><option value="data">data</option></select>
+            <button className={botao}>Adicionar</button>
+          </form>
+        )}
+      </section>
 
       {dono && (
         <section className="mb-10">

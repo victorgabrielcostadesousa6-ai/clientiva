@@ -16,9 +16,18 @@ export default async function DetalheContato({ params }: { params: Promise<{ id:
   const { data: contato } = await supabase.from("contatos").select("*").eq("id", id).maybeSingle();
   if (!contato) notFound();
   const { data: origens } = await supabase.from("origens").select("id, nome").order("nome");
+  const { data: camposDef } = await supabase.from("campos_personalizados").select("id, nome, tipo").order("ordem");
+  const { data: negocios } = await supabase.from("negocios").select("id, titulo, valor, status, criado_em, etapas_funil(nome)").eq("contato_id", id).order("criado_em", { ascending: false });
+  const { data: feitas } = await supabase.from("tarefas").select("id, titulo, data_hora").eq("contato_id", id).eq("concluida", true).order("data_hora", { ascending: false }).limit(20);
   const wa = linkWhatsapp(contato.telefone);
   const { data: interacoes } = await supabase.from("interacoes").select("id, tipo, descricao, data").eq("contato_id", id).order("data", { ascending: false });
   const { data: tarefas } = await supabase.from("tarefas").select("id, titulo, data_hora, concluida").eq("contato_id", id).eq("concluida", false).order("data_hora");
+  // Linha do tempo: interações, tarefas concluídas e negócios criados, do mais novo ao mais antigo
+  const linha = [
+    ...(interacoes ?? []).map((i) => ({ chave: "i" + i.id, data: i.data, rotulo: TIPOS[i.tipo], texto: i.descricao, apagar: i.id })),
+    ...(feitas ?? []).map((t) => ({ chave: "t" + t.id, data: t.data_hora, rotulo: "Tarefa concluída", texto: t.titulo, apagar: null as string | null })),
+    ...(negocios ?? []).map((n) => ({ chave: "n" + n.id, data: n.criado_em, rotulo: "Negócio criado", texto: n.titulo, apagar: null as string | null })),
+  ].sort((a, b) => b.data.localeCompare(a.data));
   const caixa = "rounded-lg border border-linha bg-white px-3 py-2 text-sm outline-none focus:border-champanhe";
   return (
     <>
@@ -27,7 +36,7 @@ export default async function DetalheContato({ params }: { params: Promise<{ id:
         <h1 className="text-3xl font-semibold">{contato.nome}</h1>
         {wa && <a href={wa} target="_blank" rel="noreferrer" className="rounded-lg bg-salvia px-3 py-1.5 text-sm text-grafite hover:opacity-90">Chamar no WhatsApp</a>}
       </div>
-      <ContatoForm contato={contato} origens={origens ?? []} />
+      <ContatoForm contato={contato} origens={origens ?? []} camposDef={camposDef ?? []} />
       <h2 className="mb-2 mt-10 text-base font-semibold">Tarefas</h2>
       <form action={criarTarefa} className="mb-3 flex max-w-xl flex-wrap gap-2">
         <input type="hidden" name="contato_id" value={id} />
@@ -41,7 +50,15 @@ export default async function DetalheContato({ params }: { params: Promise<{ id:
         </ul>
       )}
 
-      <h2 className="mb-2 mt-10 text-base font-semibold">Histórico</h2>
+      <h2 className="mb-2 mt-10 text-base font-semibold">Negócios</h2>
+      <ul className="mb-8 max-w-xl divide-y divide-linha rounded-xl border border-linha bg-white shadow-[0_1px_2px_rgba(45,44,51,0.05)]">
+        {!negocios?.length && <li className="px-4 py-3 text-sm text-grafite/70">Nenhum negócio ainda.</li>}
+        {negocios?.map((n) => (
+          <li key={n.id}><Link href={`/funil/${n.id}`} className="flex justify-between px-4 py-3 text-sm hover:bg-areia/50"><span>{n.titulo} <span className="text-suave">· {(n.etapas_funil as unknown as { nome: string } | null)?.nome}</span></span><b className="tabular-nums">{Number(n.valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</b></Link></li>
+        ))}
+      </ul>
+
+      <h2 className="mb-2 mt-10 text-base font-semibold">Linha do tempo</h2>
       <form action={registrarInteracao.bind(null, id)} className="mb-3 flex max-w-xl flex-wrap gap-2">
         <select name="tipo" className={caixa}>
           {Object.entries(TIPOS).map(([v, n]) => <option key={v} value={v}>{n}</option>)}
@@ -50,14 +67,14 @@ export default async function DetalheContato({ params }: { params: Promise<{ id:
         <button className="rounded-lg bg-champanhe px-4 py-2 text-sm font-medium text-grafite">Registrar</button>
       </form>
       <ul className="max-w-xl divide-y divide-linha rounded-xl border border-linha bg-white shadow-[0_1px_2px_rgba(45,44,51,0.05)]">
-        {!interacoes?.length && <li className="px-4 py-3 text-sm text-grafite/70">Nenhuma interação registrada.</li>}
-        {interacoes?.map((i) => (
-          <li key={i.id} className="flex items-start justify-between gap-3 px-4 py-3 text-sm">
+        {!linha.length && <li className="px-4 py-3 text-sm text-grafite/70">Nada registrado ainda.</li>}
+        {linha.map((i) => (
+          <li key={i.chave} className="flex items-start justify-between gap-3 px-4 py-3 text-sm">
             <div>
-              <p><span className="font-medium text-bronze">{TIPOS[i.tipo]}</span> · <span className="text-xs text-grafite/70">{formatarDataHora(i.data)}</span></p>
-              <p>{i.descricao}</p>
+              <p><span className="font-medium text-bronze">{i.rotulo}</span> · <span className="text-xs text-grafite/70">{formatarDataHora(i.data)}</span></p>
+              <p>{i.texto}</p>
             </div>
-            <form action={apagarInteracao.bind(null, i.id, id)}><button className="text-xs text-grafite/50 underline">apagar</button></form>
+            {i.apagar && <form action={apagarInteracao.bind(null, i.apagar, id)}><button className="text-xs text-grafite/50 underline">apagar</button></form>}
           </li>
         ))}
       </ul>

@@ -20,6 +20,9 @@ const caminhos: Record<string, string> = {
   pasta: "M3 7h18v13H3zM8 7V4h8v3M3 12q9 4 18 0M12 12v3",
   alvo: "M21 12a9 9 0 11-9-9m5 9a5 5 0 11-5-5m0 5 6-6m-1 1V4l3-3v3h3l-3 3z",
   trofeu: "M8 3h8v7a4 4 0 01-8 0zM8 5H4q0 7 5 7m7-7h4q0 7-5 7M12 14v6m-4 1h8",
+  lua: "M21 13A9 9 0 1111 3a7 7 0 0010 10z",
+  sol: "M12 17a5 5 0 100-10 5 5 0 000 10zM12 1v2m0 18v2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M1 12h2m18 0h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4",
+  ajuda: "M21 12a9 9 0 11-18 0 9 9 0 0118 0M9 9a3 3 0 115 2l-2 2v1m0 3h.1",
   empresa: "M5 21V3h12v18M2 21h20M9 7h.1m4 0h.1M9 11h.1m4 0h.1M9 15h.1m4 0h.1",
 };
 export function Icone({ nome, className = "h-[18px] w-[18px]" }: { nome: string; className?: string }) {

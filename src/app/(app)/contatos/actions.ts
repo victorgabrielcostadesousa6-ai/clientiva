@@ -19,8 +19,13 @@ function lerCampos(f: FormData) {
 export async function salvarContato(id: string | null, _: { erro?: string } | undefined, f: FormData) {
   const { supabase, empresaId, usuarioId } = await empresaAtual();
   if (!empresaId) return { erro: "Usuário sem empresa." };
-  const campos = lerCampos(f);
-  if (!campos.nome) return { erro: "Informe o nome." };
+  const base = lerCampos(f);
+  if (!base.nome) return { erro: "Informe o nome." };
+  // Campos personalizados: só valem os que a empresa criou
+  const { data: defs } = await supabase.from("campos_personalizados").select("id");
+  const extras: Record<string, string> = {};
+  for (const d of defs ?? []) { const v = String(f.get(`campo_${d.id}`) ?? "").trim().slice(0, 200); if (v) extras[d.id] = v; }
+  const campos = { ...base, campos: extras };
   const { error } = id
     ? await supabase.from("contatos").update(campos).eq("id", id)
     : await supabase.from("contatos").insert({ ...campos, empresa_id: empresaId, responsavel_id: usuarioId });

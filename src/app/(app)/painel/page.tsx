@@ -18,11 +18,17 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
     supabase.from("etapas_funil").select("id, nome, tipo").order("ordem"),
   ]);
 
-  let qn = supabase.from("negocios").select("valor, status, etapa_id, fechado_em").limit(5000);
+  let qn = supabase.from("negocios").select("valor, status, etapa_id, fechado_em, motivo_perda").limit(5000);
   let qc = supabase.from("contatos").select("id", { count: "exact", head: true })
     .gte("criado_em", inicio.toISOString()).lt("criado_em", fim.toISOString());
   if (filtro) { qn = qn.eq("responsavel_id", filtro); qc = qc.eq("responsavel_id", filtro); }
   const [{ data: negocios }, { count: leads }] = await Promise.all([qn, qc]);
+
+  const mesISO = inicio.toISOString().slice(0, 7) + "-01";
+  let qm = supabase.from("metas").select("usuario_id, valor").eq("mes", mesISO);
+  if (filtro) qm = qm.eq("usuario_id", filtro);
+  const { data: metas } = await qm;
+  const metaTotal = (metas ?? []).reduce((s, m) => s + Number(m.valor), 0);
 
   const noMes = (d: string | null) => !!d && new Date(d) >= inicio && new Date(d) < fim;
   const ganhos = (negocios ?? []).filter((n) => n.status === "ganho" && noMes(n.fechado_em));
@@ -35,6 +41,9 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
     const itens = (negocios ?? []).filter((n) => n.status === "aberto" && n.etapa_id === e.id);
     return { nome: e.nome, qtd: itens.length, total: itens.reduce((s, n) => s + Number(n.valor), 0) };
   });
+  const contagem: Record<string, number> = {};
+  perdidos.forEach((n) => { const k = n.motivo_perda || "Sem motivo informado"; contagem[k] = (contagem[k] ?? 0) + 1; });
+  const motivos = Object.entries(contagem).sort((a, b) => b[1] - a[1]);
   const maior = Math.max(1, ...abertas.map((a) => a.total));
 
   return (
@@ -65,6 +74,14 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
         ]} />
       </div>
 
+      {metaTotal > 0 && (
+        <section className="mb-10 max-w-2xl rounded-[13px] border border-linha bg-[#fffaf0] p-5">
+          <div className="mb-2 flex justify-between text-sm"><b>Meta do mês</b><span>{moeda(vendido)} de {moeda(metaTotal)} · {Math.min(100, Math.round((vendido / metaTotal) * 100))}%</span></div>
+          <div className="h-2.5 rounded-full bg-areia"><div className="h-2.5 rounded-full bg-champanhe" style={{ width: `${Math.min(100, (vendido / metaTotal) * 100)}%` }} /></div>
+          <p className="mt-2 text-xs text-suave">{vendido >= metaTotal ? "Meta batida. Parabéns!" : `Faltam ${moeda(metaTotal - vendido)}.`}</p>
+        </section>
+      )}
+
       <h2 className="mb-3 text-base font-semibold">Valor por etapa</h2>
       <ul className="max-w-2xl space-y-3">
         {abertas.map((a) => (
@@ -74,6 +91,14 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
           </li>
         ))}
       </ul>
+      {motivos.length > 0 && (
+        <>
+          <h2 className="mb-3 mt-10 text-base font-semibold">Motivos de perda no mês</h2>
+          <ul className="max-w-2xl space-y-2 text-sm">
+            {motivos.map(([m, q]) => <li key={m} className="flex justify-between rounded-lg border border-linha bg-[#fffaf0] px-4 py-2"><span>{m}</span><b>{q}</b></li>)}
+          </ul>
+        </>
+      )}
     </>
   );
 }

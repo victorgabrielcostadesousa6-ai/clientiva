@@ -24,6 +24,16 @@ export async function concluirTarefa(id: string, concluida: boolean) {
   revalidatePath("/", "layout");
 }
 
+// Adia a tarefa: soma dias à data atual dela (ou a partir de agora, se já passou)
+export async function adiarTarefa(id: string, dias: number) {
+  const { supabase } = await empresaAtual();
+  const { data: t } = await supabase.from("tarefas").select("data_hora").eq("id", id).maybeSingle();
+  if (!t) return;
+  const base = Math.max(new Date(t.data_hora).getTime(), Date.now());
+  await supabase.from("tarefas").update({ data_hora: new Date(base + dias * 86400000).toISOString() }).eq("id", id);
+  revalidatePath("/", "layout");
+}
+
 export async function apagarTarefa(id: string) {
   const { supabase } = await empresaAtual();
   await supabase.from("tarefas").delete().eq("id", id);
