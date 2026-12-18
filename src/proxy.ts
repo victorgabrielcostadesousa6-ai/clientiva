@@ -26,7 +26,7 @@ export async function proxy(request: NextRequest) {
   const data = { user: claims ? { id: claims.sub as string, app_metadata: (claims.app_metadata ?? {}) as Record<string, unknown> } : null };
   const caminho = request.nextUrl.pathname;
   const emLogin = caminho.startsWith("/login") || caminho.startsWith("/cadastro");
-  const publica = emLogin || caminho.startsWith("/auth/") || caminho === "/termos" || caminho === "/privacidade" || caminho.startsWith("/f/") || caminho.startsWith("/chat/") || caminho === "/widget.js" || caminho === "/api/push" || caminho === "/sw.js" || caminho === "/manifest.webmanifest" || caminho === "/offline.html";
+  const publica = emLogin || caminho.startsWith("/auth/") || caminho === "/termos" || caminho === "/privacidade" || caminho.startsWith("/f/") || caminho.startsWith("/chat/") || caminho === "/widget.js" || caminho === "/api/push" || caminho === "/api/whatsapp" || caminho === "/sw.js" || caminho === "/manifest.webmanifest" || caminho === "/offline.html";
 
   // Saída automática: 30 minutos sem usar o sistema encerra o login
   const agora = Date.now();

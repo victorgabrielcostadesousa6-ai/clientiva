@@ -2,12 +2,32 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { empresaAtual } from "@/lib/empresa";
+import { enviarWhatsapp } from "@/lib/whatsapp";
 
 export async function responder(id: string, f: FormData) {
   const { supabase, empresaId, usuarioId } = await empresaAtual();
   const texto = String(f.get("texto") ?? "").trim().slice(0, 2000);
   if (!empresaId || !texto) return;
+  const { data: c } = await supabase.from("conversas").select("canal").eq("id", id).maybeSingle();
+  if (c?.canal === "whatsapp") {
+    const erro = await enviarWhatsapp(supabase, empresaId, id, texto, usuarioId);
+    revalidatePath(`/caixa/${id}`);
+    if (erro) redirect(`/caixa/${id}?erro=${encodeURIComponent(erro)}`);
+    return;
+  }
   await supabase.from("mensagens").insert({ empresa_id: empresaId, conversa_id: id, direcao: "saida", texto, autor_id: usuarioId });
+  revalidatePath(`/caixa/${id}`);
+}
+export async function criarNegocioDaConversa(id: string) {
+  const { supabase, empresaId, usuarioId } = await empresaAtual();
+  if (!empresaId) return;
+  const { data: c } = await supabase.from("conversas").select("contato_id, contatos(nome)").eq("id", id).maybeSingle();
+  if (!c?.contato_id) return;
+  const { data: ja } = await supabase.from("negocios").select("id").eq("contato_id", c.contato_id).eq("status", "aberto").limit(1).maybeSingle();
+  if (!ja) {
+    const { data: etapa } = await supabase.from("etapas_funil").select("id").order("ordem").limit(1).maybeSingle();
+    if (etapa) await supabase.from("negocios").insert({ empresa_id: empresaId, contato_id: c.contato_id, titulo: "WhatsApp: " + ((c.contatos as unknown as { nome: string } | null)?.nome ?? "cliente"), etapa_id: etapa.id, responsavel_id: usuarioId });
+  }
   revalidatePath(`/caixa/${id}`);
 }
 export async function registrarEntrada(id: string, f: FormData) {
