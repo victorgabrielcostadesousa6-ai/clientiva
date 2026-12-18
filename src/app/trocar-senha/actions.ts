@@ -10,5 +10,7 @@ export async function trocarSenha(_: { erro?: string } | undefined, f: FormData)
   const { error } = await supabase.auth.updateUser({ password: nova });
   if (error) return { erro: "Não foi possível trocar: " + error.message };
   await supabase.rpc("marcar_senha_trocada");
+  // O login em uso ainda carrega o aviso de senha provisória: renova para valer o estado novo
+  await supabase.auth.refreshSession();
   redirect("/");
 }
