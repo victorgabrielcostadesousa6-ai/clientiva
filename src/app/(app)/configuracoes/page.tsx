@@ -1,33 +1,145 @@
 import { empresaAtual } from "@/lib/empresa";
-import { adicionarProduto, apagarProduto } from "./actions";
+import * as a from "./actions";
 
-export default async function Configuracoes() {
-  const { supabase, papel } = await empresaAtual();
-  const podeEditar = papel === "dono" || papel === "gestor";
-  const { data: produtos } = await supabase.from("produtos").select("id, nome, valor_padrao").order("nome");
+const caixa = "rounded-lg border border-areia bg-white/70 px-3 py-2 text-sm outline-none focus:border-champanhe";
+const botao = "rounded-lg bg-champanhe px-4 py-2 text-sm font-medium text-grafite hover:opacity-90";
+const lista = "mb-3 max-w-2xl divide-y divide-areia rounded-xl border border-areia bg-white/60";
+const link = "text-xs text-red-800/80 underline";
+const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+export default async function Configuracoes({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
+  const { erro } = await searchParams;
+  const { supabase, papel, empresaId, empresaNome } = await empresaAtual();
+  const dono = papel === "dono";
+  const gerencia = dono || papel === "gestor";
+
+  const [{ data: produtos }, { data: etapas }, { data: origens }, { data: membros }, { data: convites }] = await Promise.all([
+    supabase.from("produtos").select("id, nome, valor_padrao").order("nome"),
+    supabase.from("etapas_funil").select("id, nome, tipo").order("ordem"),
+    supabase.from("origens").select("id, nome").order("nome"),
+    supabase.from("membros").select("usuario_id, nome, papel").order("criado_em"),
+    dono ? supabase.from("convites").select("id, email, papel, aceito").order("criado_em", { ascending: false }) : Promise.resolve({ data: [] }),
+  ]);
+
   return (
     <>
       <h1 className="mb-6 text-4xl font-semibold">Configurações</h1>
-      <h2 className="mb-3 text-2xl font-semibold">Produtos e serviços</h2>
-      <ul className="mb-4 max-w-xl divide-y divide-areia rounded-xl border border-areia bg-white/60">
-        {!produtos?.length && <li className="px-4 py-3 text-sm text-grafite/70">Nenhum produto cadastrado.</li>}
-        {produtos?.map((p) => (
-          <li key={p.id} className="flex items-center justify-between px-4 py-3 text-sm">
-            <span>{p.nome} · {Number(p.valor_padrao).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
-            {podeEditar && (
-              <form action={apagarProduto.bind(null, p.id)}><button className="text-red-800/80 underline">Apagar</button></form>
-            )}
-          </li>
-        ))}
-      </ul>
-      {podeEditar && (
-        <form action={adicionarProduto} className="flex max-w-xl flex-wrap gap-2">
-          <input name="nome" required placeholder="Nome do produto" className="min-w-48 flex-1 rounded-lg border border-areia bg-white/70 px-3 py-2 text-sm" />
-          <input name="valor" placeholder="Valor padrão" inputMode="decimal" className="w-36 rounded-lg border border-areia bg-white/70 px-3 py-2 text-sm" />
-          <button className="rounded-lg bg-champanhe px-4 py-2 text-sm font-medium text-grafite">Adicionar</button>
-        </form>
+      {erro && <p className="mb-4 max-w-2xl rounded-lg bg-areia px-4 py-2 text-sm text-red-800/90">{erro}</p>}
+
+      {dono && empresaId && (
+        <section className="mb-10">
+          <h2 className="mb-3 text-2xl font-semibold">Empresa</h2>
+          <form action={a.salvarEmpresa} className="flex max-w-2xl gap-2">
+            <input name="nome" defaultValue={empresaNome} required className={`${caixa} flex-1`} />
+            <button className={botao}>Salvar</button>
+          </form>
+        </section>
       )}
-      <p className="mt-8 text-sm text-grafite/70">Etapas do funil, equipe e dados da empresa serão configuráveis aqui (Fase 6).</p>
+
+      {dono && (
+        <section className="mb-10">
+          <h2 className="mb-3 text-2xl font-semibold">Equipe</h2>
+          <ul className={lista}>
+            {membros?.map((m) => (
+              <li key={m.usuario_id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
+                <span>{m.nome ?? "Sem nome"} · <span className="text-bronze">{m.papel}</span></span>
+                {m.papel !== "dono" && (
+                  <span className="flex items-center gap-3">
+                    <form action={a.mudarPapel.bind(null, m.usuario_id)} className="flex gap-1">
+                      <select name="papel" defaultValue={m.papel} className={caixa}>
+                        <option value="gestor">gestor</option><option value="vendedor">vendedor</option>
+                      </select>
+                      <button className="text-xs text-bronze underline">salvar</button>
+                    </form>
+                    <form action={a.removerMembro.bind(null, m.usuario_id)}><button className={link}>remover</button></form>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+          {!!convites?.length && (
+            <ul className={lista}>
+              {convites.map((c) => (
+                <li key={c.id} className="flex items-center justify-between px-4 py-2 text-sm">
+                  <span>{c.email} · {c.papel} · <span className="text-grafite/60">{c.aceito ? "aceito" : "pendente"}</span></span>
+                  {!c.aceito && <form action={a.cancelarConvite.bind(null, c.id)}><button className={link}>cancelar</button></form>}
+                </li>
+              ))}
+            </ul>
+          )}
+          <form action={a.convidar} className="flex max-w-2xl flex-wrap gap-2">
+            <input name="email" type="email" required placeholder="E-mail da pessoa" className={`${caixa} min-w-56 flex-1`} />
+            <select name="papel" className={caixa}><option value="vendedor">vendedor</option><option value="gestor">gestor</option></select>
+            <button className={botao}>Convidar</button>
+          </form>
+          <p className="mt-2 max-w-2xl text-xs text-grafite/70">A pessoa convidada acessa a tela “Recebi um convite” (/cadastro) com este e-mail e entra direto na empresa.</p>
+        </section>
+      )}
+
+      {dono && (
+        <section className="mb-10">
+          <h2 className="mb-3 text-2xl font-semibold">Etapas do funil</h2>
+          <ul className={lista}>
+            {etapas?.map((e) => (
+              <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm">
+                <form action={a.renomearEtapa.bind(null, e.id)} className="flex gap-2">
+                  <input name="nome" defaultValue={e.nome} className={caixa} />
+                  <button className="text-xs text-bronze underline">renomear</button>
+                  {e.tipo !== "aberta" && <span className="self-center text-xs text-grafite/60">({e.tipo})</span>}
+                </form>
+                <span className="flex gap-3">
+                  <form action={a.moverEtapa.bind(null, e.id, -1)}><button className="text-xs underline">subir</button></form>
+                  <form action={a.moverEtapa.bind(null, e.id, 1)}><button className="text-xs underline">descer</button></form>
+                  <form action={a.apagarEtapa.bind(null, e.id)}><button className={link}>apagar</button></form>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <form action={a.adicionarEtapa} className="flex max-w-2xl flex-wrap gap-2">
+            <input name="nome" required placeholder="Nova etapa" className={`${caixa} min-w-48 flex-1`} />
+            <select name="tipo" className={caixa}><option value="aberta">em andamento</option><option value="ganho">ganho</option><option value="perdido">perdido</option></select>
+            <button className={botao}>Adicionar</button>
+          </form>
+        </section>
+      )}
+
+      {dono && (
+        <section className="mb-10">
+          <h2 className="mb-3 text-2xl font-semibold">Origens dos contatos</h2>
+          <ul className={lista}>
+            {origens?.map((o) => (
+              <li key={o.id} className="flex items-center justify-between px-4 py-2 text-sm">
+                <span>{o.nome}</span>
+                <form action={a.apagarOrigem.bind(null, o.id)}><button className={link}>apagar</button></form>
+              </li>
+            ))}
+          </ul>
+          <form action={a.adicionarOrigem} className="flex max-w-2xl gap-2">
+            <input name="nome" required placeholder="Nova origem" className={`${caixa} flex-1`} />
+            <button className={botao}>Adicionar</button>
+          </form>
+        </section>
+      )}
+
+      <section>
+        <h2 className="mb-3 text-2xl font-semibold">Produtos e serviços</h2>
+        <ul className={lista}>
+          {!produtos?.length && <li className="px-4 py-3 text-sm text-grafite/70">Nenhum produto cadastrado.</li>}
+          {produtos?.map((p) => (
+            <li key={p.id} className="flex items-center justify-between px-4 py-3 text-sm">
+              <span>{p.nome} · {moeda(Number(p.valor_padrao))}</span>
+              {gerencia && <form action={a.apagarProduto.bind(null, p.id)}><button className={link}>apagar</button></form>}
+            </li>
+          ))}
+        </ul>
+        {gerencia && (
+          <form action={a.adicionarProduto} className="flex max-w-2xl flex-wrap gap-2">
+            <input name="nome" required placeholder="Nome do produto" className={`${caixa} min-w-48 flex-1`} />
+            <input name="valor" placeholder="Valor padrão" inputMode="decimal" className={`${caixa} w-36`} />
+            <button className={botao}>Adicionar</button>
+          </form>
+        )}
+      </section>
     </>
   );
 }

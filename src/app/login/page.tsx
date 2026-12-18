@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useActionState } from "react";
 import { entrar } from "./actions";
 
@@ -17,6 +18,7 @@ export default function Login() {
         <button disabled={pendente} className="w-full rounded-lg bg-champanhe py-2.5 font-medium text-grafite hover:opacity-90 disabled:opacity-60">
           {pendente ? "Entrando..." : "Entrar"}
         </button>
+        <p className="mt-4 text-center text-sm"><Link href="/cadastro" className="text-bronze underline">Recebi um convite</Link></p>
       </form>
     </main>
   );

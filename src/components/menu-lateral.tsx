@@ -10,7 +10,7 @@ const itens = [
   { href: "/configuracoes", nome: "Configurações" },
 ];
 
-export function MenuLateral({ empresa, sair }: { empresa: string; sair: () => Promise<void> }) {
+export function MenuLateral({ empresa, sair, ehAdmin }: { empresa: string; sair: () => Promise<void>; ehAdmin?: boolean }) {
   const atual = usePathname();
   return (
     <aside className="flex w-56 shrink-0 flex-col bg-areia p-4 max-md:w-full">
@@ -19,7 +19,7 @@ export function MenuLateral({ empresa, sair }: { empresa: string; sair: () => Pr
         <p className="text-xs text-bronze">{empresa}</p>
       </div>
       <nav className="flex flex-1 gap-1 md:flex-col max-md:overflow-x-auto">
-        {itens.map((i) => {
+        {(ehAdmin ? [...itens, { href: "/admin", nome: "Administração" }] : itens).map((i) => {
           const ativo = i.href === "/" ? atual === "/" : atual.startsWith(i.href);
           return (
             <Link key={i.href} href={i.href}

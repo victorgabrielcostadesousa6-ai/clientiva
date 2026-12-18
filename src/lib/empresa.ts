@@ -7,15 +7,20 @@ export async function empresaAtual() {
   const supabase = await criarClienteServidor();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) redirect("/login");
-  const { data: m } = await supabase
-    .from("membros")
-    .select("papel, empresa_id, empresas(nome)")
-    .eq("usuario_id", auth.user.id)
-    .limit(1)
-    .maybeSingle();
-  if (!m) return { supabase, usuarioId: auth.user.id, empresaId: null, empresaNome: "Sem empresa", papel: null };
+
+  const buscar = () =>
+    supabase.from("membros").select("papel, empresa_id, empresas(nome)").eq("usuario_id", auth.user!.id).limit(1).maybeSingle();
+  let { data: m } = await buscar();
+  if (!m) {
+    // Primeiro acesso de quem foi convidado: entra na empresa do convite.
+    await supabase.rpc("aceitar_convite");
+    ({ data: m } = await buscar());
+  }
+  const { data: adm } = await supabase.from("administradores").select("usuario_id").eq("usuario_id", auth.user.id).maybeSingle();
+  const ehAdmin = !!adm;
+  if (!m) return { supabase, usuarioId: auth.user.id, empresaId: null, empresaNome: ehAdmin ? "Administração" : "Sem empresa", papel: null, ehAdmin };
   const emp = m.empresas as unknown as { nome: string } | null;
-  return { supabase, usuarioId: auth.user.id, empresaId: m.empresa_id as string, empresaNome: emp?.nome ?? "", papel: m.papel as string };
+  return { supabase, usuarioId: auth.user.id, empresaId: m.empresa_id as string, empresaNome: emp?.nome ?? "", papel: m.papel as string, ehAdmin };
 }
 
 // Link do WhatsApp a partir do telefone (assume Brasil se vier sem código do país)

@@ -1,10 +1,15 @@
+import { redirect } from "next/navigation";
 import { empresaAtual } from "@/lib/empresa";
 import { fimDeHoje, inicioDeHoje } from "@/lib/datas";
 import { criarTarefa } from "./tarefas-actions";
 import { TarefaItem } from "@/components/tarefa-item";
 
 export default async function Hoje() {
-  const { supabase, usuarioId, empresaNome } = await empresaAtual();
+  const { supabase, usuarioId, empresaNome, empresaId, ehAdmin } = await empresaAtual();
+  if (!empresaId) {
+    if (ehAdmin) redirect("/admin");
+    return <p className="text-sm">Sua conta ainda não está vinculada a uma empresa. Peça um convite ao responsável.</p>;
+  }
   const fim = fimDeHoje().toISOString();
   const inicio = inicioDeHoje().getTime();
 

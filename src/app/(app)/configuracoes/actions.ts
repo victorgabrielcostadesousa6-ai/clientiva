@@ -1,18 +1,100 @@
 "use server";
+import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { empresaAtual } from "@/lib/empresa";
 
+const volta = (erro?: string) => { revalidatePath("/configuracoes"); redirect("/configuracoes" + (erro ? `?erro=${encodeURIComponent(erro)}` : "")); };
+const num = (v: FormDataEntryValue | null) => Number(String(v ?? "0").replace(/\./g, "").replace(",", ".")) || 0;
+
+// ---- Produtos (dono e gestor)
 export async function adicionarProduto(f: FormData) {
   const { supabase, empresaId } = await empresaAtual();
   const nome = String(f.get("nome") ?? "").trim();
   if (!empresaId || !nome) return;
-  const valor = Number(String(f.get("valor") ?? "0").replace(/\./g, "").replace(",", ".")) || 0;
-  await supabase.from("produtos").insert({ empresa_id: empresaId, nome, valor_padrao: valor });
+  await supabase.from("produtos").insert({ empresa_id: empresaId, nome, valor_padrao: num(f.get("valor")) });
   revalidatePath("/configuracoes");
 }
-
 export async function apagarProduto(id: string) {
   const { supabase } = await empresaAtual();
   await supabase.from("produtos").delete().eq("id", id);
   revalidatePath("/configuracoes");
+}
+
+// ---- Empresa (dono)
+export async function salvarEmpresa(f: FormData) {
+  const { supabase, empresaId } = await empresaAtual();
+  const nome = String(f.get("nome") ?? "").trim();
+  if (!empresaId || !nome) return volta("Informe o nome da empresa.");
+  const { error } = await supabase.from("empresas").update({ nome }).eq("id", empresaId);
+  return volta(error ? "Sem permissão para alterar a empresa." : undefined);
+}
+
+// ---- Etapas do funil (dono)
+export async function adicionarEtapa(f: FormData) {
+  const { supabase, empresaId } = await empresaAtual();
+  const nome = String(f.get("nome") ?? "").trim();
+  if (!empresaId || !nome) return volta();
+  const { data: ult } = await supabase.from("etapas_funil").select("ordem").order("ordem", { ascending: false }).limit(1).maybeSingle();
+  await supabase.from("etapas_funil").insert({ empresa_id: empresaId, nome, ordem: (ult?.ordem ?? 0) + 1, tipo: String(f.get("tipo") ?? "aberta") });
+  return volta();
+}
+export async function renomearEtapa(id: string, f: FormData) {
+  const { supabase } = await empresaAtual();
+  const nome = String(f.get("nome") ?? "").trim();
+  if (nome) await supabase.from("etapas_funil").update({ nome }).eq("id", id);
+  return volta();
+}
+export async function moverEtapa(id: string, direcao: -1 | 1) {
+  const { supabase } = await empresaAtual();
+  const { data: lista } = await supabase.from("etapas_funil").select("id, ordem").order("ordem");
+  if (!lista) return volta();
+  const i = lista.findIndex((e) => e.id === id);
+  const j = i + direcao;
+  if (i < 0 || j < 0 || j >= lista.length) return volta();
+  await supabase.from("etapas_funil").update({ ordem: lista[j].ordem }).eq("id", lista[i].id);
+  await supabase.from("etapas_funil").update({ ordem: lista[i].ordem }).eq("id", lista[j].id);
+  return volta();
+}
+export async function apagarEtapa(id: string) {
+  const { supabase } = await empresaAtual();
+  const { error } = await supabase.from("etapas_funil").delete().eq("id", id);
+  return volta(error ? "Esta etapa tem negócios. Mova-os para outra etapa antes de apagar." : undefined);
+}
+
+// ---- Origens (dono)
+export async function adicionarOrigem(f: FormData) {
+  const { supabase, empresaId } = await empresaAtual();
+  const nome = String(f.get("nome") ?? "").trim();
+  if (empresaId && nome) await supabase.from("origens").insert({ empresa_id: empresaId, nome });
+  return volta();
+}
+export async function apagarOrigem(id: string) {
+  const { supabase } = await empresaAtual();
+  await supabase.from("origens").delete().eq("id", id);
+  return volta();
+}
+
+// ---- Equipe (dono)
+export async function convidar(f: FormData) {
+  const { supabase, empresaId } = await empresaAtual();
+  const email = String(f.get("email") ?? "").trim().toLowerCase();
+  const papel = String(f.get("papel") ?? "vendedor");
+  if (!empresaId || !email) return volta("Informe o e-mail.");
+  const { error } = await supabase.from("convites").insert({ empresa_id: empresaId, email, papel });
+  return volta(error ? "Não foi possível convidar (já existe convite para esse e-mail?)." : undefined);
+}
+export async function cancelarConvite(id: string) {
+  const { supabase } = await empresaAtual();
+  await supabase.from("convites").delete().eq("id", id);
+  return volta();
+}
+export async function mudarPapel(usuarioId: string, f: FormData) {
+  const { supabase, empresaId } = await empresaAtual();
+  if (empresaId) await supabase.from("membros").update({ papel: String(f.get("papel")) }).eq("empresa_id", empresaId).eq("usuario_id", usuarioId);
+  return volta();
+}
+export async function removerMembro(usuarioId: string) {
+  const { supabase, empresaId } = await empresaAtual();
+  if (empresaId) await supabase.from("membros").delete().eq("empresa_id", empresaId).eq("usuario_id", usuarioId);
+  return volta();
 }

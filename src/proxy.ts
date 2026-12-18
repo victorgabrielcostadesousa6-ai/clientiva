@@ -21,9 +21,11 @@ export async function proxy(request: NextRequest) {
   );
 
   const { data } = await supabase.auth.getUser();
-  const emLogin = request.nextUrl.pathname.startsWith("/login");
+  const caminho = request.nextUrl.pathname;
+  const emLogin = caminho.startsWith("/login") || caminho.startsWith("/cadastro");
+  const publica = emLogin || caminho.startsWith("/auth/");
 
-  if (!data.user && !emLogin) {
+  if (!data.user && !publica) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
   if (data.user && emLogin) {
