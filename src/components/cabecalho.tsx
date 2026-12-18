@@ -7,7 +7,7 @@ import { Icone } from "@/components/icones";
 import { Sino } from "@/components/sino";
 import { MenuLateral } from "@/components/menu-lateral";
 
-const nomes: Record<string, string> = { "": "Hoje", contatos: "Contatos", funil: "Funil de vendas", painel: "Painel", financeiro: "Financeiro", caixa: "Caixa de entrada", mensagens: "Mensagens prontas", whatsapp: "Agente de WhatsApp", equipe: "Tarefas da equipe", configuracoes: "Configurações", admin: "Administração", busca: "Busca" };
+const nomes: Record<string, string> = { "": "Hoje", contatos: "Contatos", funil: "Funil de vendas", painel: "Painel", financeiro: "Financeiro", caixa: "Caixa de entrada", vendedores: "Vendedores", mensagens: "Mensagens prontas", whatsapp: "Agente de WhatsApp", equipe: "Tarefas da equipe", configuracoes: "Configurações", admin: "Administração", busca: "Busca" };
 
 export function CasaApp({ empresa, sair, ehAdmin, financeiro, gestao, pendentes, escuro, logo, children }: {
   escuro: boolean; logo?: string | null; empresa: string; sair: () => Promise<void>; ehAdmin?: boolean; financeiro?: boolean; gestao?: boolean; pendentes: number; children: React.ReactNode;

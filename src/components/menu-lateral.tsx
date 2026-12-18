@@ -45,7 +45,7 @@ export function MenuLateral({ empresa, sair, ehAdmin, financeiro, gestao, penden
     { href: "/mensagens", nome: "Mensagens prontas", icone: "contatos" },
     { href: "/funil", nome: "Funil de vendas", icone: "funil" },
     { href: "/painel", nome: "Painel", icone: "painel" },
-    ...(gestao ? [{ href: "/equipe", nome: "Tarefas da equipe", icone: "hoje" }] : []),
+    ...(gestao ? [{ href: "/vendedores", nome: "Vendedores", icone: "contatos" }, { href: "/equipe", nome: "Tarefas da equipe", icone: "hoje" }] : []),
     ...(financeiro ? [{ href: "/financeiro", nome: "Financeiro", icone: "financeiro" }] : []),
   ];
   const rodape: Item[] = [
