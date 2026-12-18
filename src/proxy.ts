@@ -24,6 +24,11 @@ export async function proxy(request: NextRequest) {
   const { data: cl } = await supabase.auth.getClaims();
   const claims = cl?.claims;
   const data = { user: claims ? { id: claims.sub as string, app_metadata: (claims.app_metadata ?? {}) as Record<string, unknown> } : null };
+  // Se o login ainda carrega o aviso de senha provisória, confere se ele já foi resolvido (troca feita): renova o login em vez de prender a pessoa
+  if (data.user && data.user.app_metadata?.trocar_senha === true) {
+    const { data: r } = await supabase.auth.refreshSession();
+    if (r.user) data.user.app_metadata = (r.user.app_metadata ?? {}) as Record<string, unknown>;
+  }
   const caminho = request.nextUrl.pathname;
   const emLogin = caminho.startsWith("/login") || caminho.startsWith("/cadastro");
   const publica = emLogin || caminho.startsWith("/auth/") || caminho === "/termos" || caminho === "/privacidade" || caminho.startsWith("/f/") || caminho.startsWith("/chat/") || caminho === "/widget.js" || caminho === "/api/push" || caminho === "/api/whatsapp" || caminho === "/sw.js" || caminho === "/manifest.webmanifest" || caminho === "/offline.html";
