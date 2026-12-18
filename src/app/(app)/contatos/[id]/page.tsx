@@ -37,6 +37,7 @@ export default async function DetalheContato({ params }: { params: Promise<{ id:
       <Link href="/contatos" className="text-sm text-bronze underline">← Contatos</Link>
       <div className="mb-6 mt-2 flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-semibold">{contato.nome}</h1>
+        <Link href={`/mensagens?c=${id}`} className="rounded-lg border border-linha bg-white px-3 py-1.5 text-sm font-semibold hover:bg-areia">Mensagens prontas</Link>
         <Temperatura valor={radar?.temperatura} />
         <span className="text-sm text-grafite/60">Último contato: {haQuanto(radar?.ultimo_contato_em)} · {radar?.pontos ?? 0} pontos</span>
         {wa && <a href={wa} target="_blank" rel="noreferrer" className="rounded-lg bg-salvia px-3 py-1.5 text-sm text-grafite hover:opacity-90">Chamar no WhatsApp</a>}

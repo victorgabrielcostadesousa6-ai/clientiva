@@ -1,19 +1,28 @@
 "use client";
-import { startTransition, useActionState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { salvarContato } from "@/app/(app)/contatos/actions";
 
-type Contato = { id: string; nome: string; telefone: string | null; email: string | null; origem_id: string | null; tags: string[]; observacoes: string | null; status?: string; aniversario?: string | null; organizacao_nome?: string | null; campanha?: string | null; fonte_utm?: string | null; campos?: Record<string, string> };
+type Contato = { id: string; nome: string; telefone: string | null; email: string | null; origem_id: string | null; tags: string[]; observacoes: string | null; status?: string; aniversario?: string | null; tipo_pessoa?: string; documento?: string | null; razao_social?: string | null; organizacao_nome?: string | null; campanha?: string | null; fonte_utm?: string | null; campos?: Record<string, string> };
 export type CampoDef = { id: string; nome: string; tipo: string };
 
 const campo = "mb-4 w-full rounded-lg border border-linha bg-white px-3 py-2 outline-none focus:border-champanhe";
 
 export function ContatoForm({ contato, origens, camposDef = [], organizacoes = [] }: { contato?: Contato; origens: { id: string; nome: string }[]; camposDef?: CampoDef[]; organizacoes?: string[] }) {
   const [estado, acao, pendente] = useActionState(salvarContato.bind(null, contato?.id ?? null), undefined);
+  const [pj, setPj] = useState(contato?.tipo_pessoa === "pj");
   return (
     <form onSubmit={(e) => { e.preventDefault(); const dados = new FormData(e.currentTarget); startTransition(() => acao(dados)); }} className="max-w-xl">
       {estado?.duplicado && <input type="hidden" name="ignorar_duplicado" value="1" />}
-      <label className="mb-1 block text-sm">Nome *</label>
+      <div className="mb-4 flex gap-4 text-sm">
+        <label className="flex items-center gap-1.5"><input type="radio" name="tipo_pessoa" value="pf" checked={!pj} onChange={() => setPj(false)} /> Pessoa física</label>
+        <label className="flex items-center gap-1.5"><input type="radio" name="tipo_pessoa" value="pj" checked={pj} onChange={() => setPj(true)} /> Pessoa jurídica</label>
+      </div>
+      <label className="mb-1 block text-sm">{pj ? "Nome do contato na empresa *" : "Nome *"}</label>
       <input name="nome" required defaultValue={contato?.nome} className={campo} />
+      <label className="mb-1 block text-sm">{pj ? "CNPJ" : "CPF"}</label>
+      <input name="documento" defaultValue={contato?.documento ?? ""} maxLength={20} placeholder={pj ? "00.000.000/0000-00" : "000.000.000-00"} className={campo} />
+      {pj && (<><label className="mb-1 block text-sm">Razão social</label>
+      <input name="razao_social" defaultValue={contato?.razao_social ?? ""} maxLength={120} className={campo} /></>)}
       <div className="grid gap-x-4 sm:grid-cols-2">
         <div>
           <label className="mb-1 block text-sm">Telefone / WhatsApp</label>
@@ -33,7 +42,7 @@ export function ContatoForm({ contato, origens, camposDef = [], organizacoes = [
       <select name="status" defaultValue={contato?.status ?? "lead"} className={campo}>
         <option value="lead">Lead</option><option value="cliente">Cliente</option><option value="descartado">Descartado</option>
       </select>
-      <label className="mb-1 block text-sm">Empresa do cliente</label>
+      <label className="mb-1 block text-sm">{pj ? "Empresa (nome fantasia)" : "Empresa onde trabalha (opcional)"}</label>
       <input name="organizacao" list="lista-organizacoes" maxLength={120} defaultValue={contato?.organizacao_nome ?? ""} placeholder="Ex.: Padaria Pão Quente" className={campo} />
       <datalist id="lista-organizacoes">{organizacoes.map((o) => <option key={o} value={o} />)}</datalist>
       <label className="mb-1 block text-sm">Aniversário</label>

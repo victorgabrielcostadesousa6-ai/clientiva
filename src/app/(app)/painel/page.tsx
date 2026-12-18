@@ -91,6 +91,7 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
         ]} />
       </div>
 
+      {metaTotal === 0 && !veTudo && <p className="mb-4 rounded-lg bg-areia px-3 py-2 text-sm">Você ainda não tem meta neste mês. Peça ao gestor para definir em Configurações.</p>}
       {metaTotal > 0 && (
         <section className="mb-10 max-w-2xl rounded-[13px] border border-linha bg-card p-5">
           <div className="mb-2 flex justify-between text-sm"><b>Meta do mês</b><span>{moeda(vendido)} de {moeda(metaTotal)} · {Math.min(100, Math.round((vendido / metaTotal) * 100))}%</span></div>

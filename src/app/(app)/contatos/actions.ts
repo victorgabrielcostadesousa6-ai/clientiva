@@ -14,6 +14,9 @@ function lerCampos(f: FormData) {
     observacoes: String(f.get("observacoes") ?? "").trim() || null,
     tags,
     aniversario: /^\d{4}-\d{2}-\d{2}$/.test(String(f.get("aniversario") ?? "")) ? String(f.get("aniversario")) : null,
+    tipo_pessoa: String(f.get("tipo_pessoa")) === "pj" ? "pj" : "pf",
+    documento: String(f.get("documento") ?? "").replace(/[^0-9A-Za-z./-]/g, "").slice(0, 20) || null,
+    razao_social: String(f.get("razao_social") ?? "").trim().slice(0, 120) || null,
     status: ["lead", "cliente", "descartado"].includes(String(f.get("status"))) ? String(f.get("status")) : "lead",
   };
 }
