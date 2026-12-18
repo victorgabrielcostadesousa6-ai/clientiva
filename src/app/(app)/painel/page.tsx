@@ -6,9 +6,9 @@ const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", curr
 
 function Cartao({ titulo, valor, detalhe }: { titulo: string; valor: string; detalhe?: string }) {
   return (
-    <div className="rounded-xl border border-champanhe/40 bg-white/60 p-5">
-      <p className="text-sm text-bronze">{titulo}</p>
-      <p className="mt-1 font-serif text-3xl font-semibold">{valor}</p>
+    <div className="rounded-xl border border-linha border-t-2 border-t-champanhe bg-white p-5 shadow-[0_1px_2px_rgba(45,44,51,0.05)]">
+      <p className="text-sm text-grafite/70">{titulo}</p>
+      <p className="mt-2 text-3xl font-semibold tracking-tight tabular-nums">{valor}</p>
       {detalhe && <p className="mt-1 text-xs text-grafite/70">{detalhe}</p>}
     </div>
   );
@@ -50,12 +50,12 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
     <>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-4xl font-semibold">Painel</h1>
+          <h1 className="text-3xl font-semibold">Painel</h1>
           <p className="text-sm capitalize text-bronze">{nome}</p>
         </div>
         {veTudo && (
           <form className="flex gap-2">
-            <select name="vendedor" defaultValue={vendedor} className="rounded-lg border border-areia bg-white/70 px-3 py-2 text-sm">
+            <select name="vendedor" defaultValue={vendedor} className="rounded-lg border border-linha bg-white px-3 py-2 text-sm">
               <option value="">Toda a equipe</option>
               {membros?.map((m) => <option key={m.usuario_id} value={m.usuario_id}>{m.nome ?? m.papel}</option>)}
             </select>
@@ -72,7 +72,7 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
         <Cartao titulo="Em aberto no funil" valor={moeda(abertas.reduce((s, a) => s + a.total, 0))} detalhe={`${abertas.reduce((s, a) => s + a.qtd, 0)} negócio(s)`} />
       </div>
 
-      <h2 className="mb-3 text-2xl font-semibold">Valor por etapa</h2>
+      <h2 className="mb-3 text-base font-semibold">Valor por etapa</h2>
       <ul className="max-w-2xl space-y-3">
         {abertas.map((a) => (
           <li key={a.nome}>

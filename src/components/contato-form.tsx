@@ -4,7 +4,7 @@ import { salvarContato } from "@/app/(app)/contatos/actions";
 
 type Contato = { id: string; nome: string; telefone: string | null; email: string | null; origem_id: string | null; tags: string[]; observacoes: string | null; status?: string };
 
-const campo = "mb-4 w-full rounded-lg border border-areia bg-white/70 px-3 py-2 outline-none focus:border-champanhe";
+const campo = "mb-4 w-full rounded-lg border border-linha bg-white px-3 py-2 outline-none focus:border-champanhe";
 
 export function ContatoForm({ contato, origens }: { contato?: Contato; origens: { id: string; nome: string }[] }) {
   const [estado, acao, pendente] = useActionState(salvarContato.bind(null, contato?.id ?? null), undefined);

@@ -22,11 +22,11 @@ export default async function Hoje() {
   const lista = (abertas ?? []).map((t) => ({ ...t, contato: (t.contatos as unknown as { nome: string } | null)?.nome ?? null }));
   const atrasadas = lista.filter((t) => new Date(t.data_hora).getTime() < inicio);
   const hoje = lista.filter((t) => new Date(t.data_hora).getTime() >= inicio);
-  const caixa = "rounded-lg border border-areia bg-white/70 px-3 py-2 text-sm outline-none focus:border-champanhe";
+  const caixa = "rounded-lg border border-linha bg-white px-3 py-2 text-sm outline-none focus:border-champanhe";
 
   return (
     <>
-      <h1 className="text-4xl font-semibold">Hoje</h1>
+      <h1 className="text-3xl font-semibold">Hoje</h1>
       <p className="mb-6 mt-1 text-sm text-bronze">{empresaNome}</p>
 
       <form action={criarTarefa} className="mb-8 flex flex-wrap gap-2">
@@ -41,17 +41,17 @@ export default async function Hoje() {
 
       {atrasadas.length > 0 && (
         <>
-          <h2 className="mb-2 text-2xl font-semibold">Atrasadas</h2>
-          <ul className="mb-8 divide-y divide-areia rounded-xl border border-areia bg-white/60">
+          <h2 className="mb-2 text-base font-semibold">Atrasadas</h2>
+          <ul className="mb-8 divide-y divide-linha rounded-xl border border-linha bg-white shadow-[0_1px_2px_rgba(45,44,51,0.05)]">
             {atrasadas.map((t) => <TarefaItem key={t.id} t={t} atrasada />)}
           </ul>
         </>
       )}
-      <h2 className="mb-2 text-2xl font-semibold">Para hoje</h2>
+      <h2 className="mb-2 text-base font-semibold">Para hoje</h2>
       {hoje.length === 0 ? (
-        <p className="text-sm text-grafite/70">Nada pendente para hoje. 🎉</p>
+        <p className="text-sm text-grafite/70">Nada pendente para hoje.</p>
       ) : (
-        <ul className="divide-y divide-areia rounded-xl border border-areia bg-white/60">
+        <ul className="divide-y divide-linha rounded-xl border border-linha bg-white shadow-[0_1px_2px_rgba(45,44,51,0.05)]">
           {hoje.map((t) => <TarefaItem key={t.id} t={t} />)}
         </ul>
       )}

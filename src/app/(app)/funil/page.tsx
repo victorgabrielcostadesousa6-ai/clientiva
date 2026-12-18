@@ -14,9 +14,9 @@ export default async function Funil() {
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-4xl font-semibold">Funil</h1>
-        <a href="/exportar/negocios" className="rounded-lg border border-champanhe px-4 py-2 text-sm text-bronze">Exportar CSV</a>
-        <Link href="/funil/novo" className="rounded-lg bg-champanhe px-4 py-2 text-sm font-medium text-grafite hover:opacity-90">Novo negócio</Link>
+        <div><h1 className="text-3xl font-semibold">Funil</h1><p className="text-sm text-grafite/60">{lista.length} negócios · arraste os cartões entre as etapas</p></div>
+        <div className="flex gap-2"><a href="/exportar/negocios" className="rounded-lg border border-linha bg-white px-4 py-2 text-sm text-grafite/80 hover:border-champanhe">Exportar CSV</a>
+        <Link href="/funil/novo" className="rounded-lg bg-champanhe px-4 py-2 text-sm font-medium text-grafite hover:opacity-90">Novo negócio</Link></div>
       </div>
       {/* key força o quadro a recarregar quando os dados mudam */}
       <Kanban key={lista.map((n) => n.id + n.etapa_id).join()} etapas={etapas ?? []} negocios={lista} />

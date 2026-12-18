@@ -13,7 +13,7 @@ const CAMPOS = [
 ] as const;
 type CampoId = (typeof CAMPOS)[number]["id"];
 
-const caixa = "rounded-lg border border-areia bg-white/70 px-3 py-2 text-sm outline-none focus:border-champanhe";
+const caixa = "rounded-lg border border-linha bg-white px-3 py-2 text-sm outline-none focus:border-champanhe";
 
 export function Importador() {
   const [linhas, setLinhas] = useState<string[][]>([]);
@@ -107,12 +107,12 @@ export function Importador() {
           </div>
 
           <p className="mb-2 text-sm">3. Prévia (primeiras 8 linhas de {total}):</p>
-          <div className="mb-4 overflow-x-auto rounded-xl border border-areia bg-white/60">
+          <div className="mb-4 overflow-x-auto rounded-xl border border-linha bg-white shadow-[0_1px_2px_rgba(45,44,51,0.05)]">
             <table className="w-full text-left text-xs">
               <thead className="bg-areia"><tr><th className="p-2">Situação</th>{CAMPOS.map((c) => <th key={c.id} className="p-2">{c.nome}</th>)}</tr></thead>
               <tbody>
                 {registros.slice(0, 8).map((r, i) => (
-                  <tr key={i} className="border-t border-areia">
+                  <tr key={i} className="border-t border-linha">
                     <td className="p-2">{analise[i] === "ok" ? "✓ novo" : analise[i] === "sem-nome" ? "sem nome" : analise[i] === "repetida" ? "repetida no arquivo" : "já existe"}</td>
                     <td className="p-2">{r.nome}</td><td className="p-2">{r.telefone}</td><td className="p-2">{r.email}</td><td className="p-2">{r.origem}</td><td className="p-2">{r.tags}</td>
                   </tr>

@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { empresaAtual } from "@/lib/empresa";
 import { criarEmpresa, definirAtiva } from "./actions";
 
-const caixa = "rounded-lg border border-areia bg-white/70 px-3 py-2 text-sm outline-none focus:border-champanhe";
+const caixa = "rounded-lg border border-linha bg-white px-3 py-2 text-sm outline-none focus:border-champanhe";
 
 export default async function Admin({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
   const { erro } = await searchParams;
@@ -14,18 +14,18 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
 
   return (
     <>
-      <h1 className="mb-6 text-4xl font-semibold">Administração Clientiva</h1>
+      <h1 className="mb-6 text-3xl font-semibold">Administração Clientiva</h1>
       {erro && <p className="mb-4 max-w-2xl rounded-lg bg-areia px-4 py-2 text-sm text-red-800/90">{erro}</p>}
 
-      <h2 className="mb-3 text-2xl font-semibold">Nova empresa</h2>
+      <h2 className="mb-3 text-base font-semibold">Nova empresa</h2>
       <form action={criarEmpresa} className="mb-10 flex max-w-2xl flex-wrap gap-2">
         <input name="nome" required placeholder="Nome da empresa" className={`${caixa} min-w-48 flex-1`} />
         <input name="email_dono" type="email" placeholder="E-mail do dono (convite)" className={`${caixa} min-w-48 flex-1`} />
         <button className="rounded-lg bg-champanhe px-4 py-2 text-sm font-medium text-grafite">Criar</button>
       </form>
 
-      <h2 className="mb-3 text-2xl font-semibold">Empresas</h2>
-      <ul className="max-w-2xl divide-y divide-areia rounded-xl border border-areia bg-white/60">
+      <h2 className="mb-3 text-base font-semibold">Empresas</h2>
+      <ul className="max-w-2xl divide-y divide-linha rounded-xl border border-linha bg-white shadow-[0_1px_2px_rgba(45,44,51,0.05)]">
         {empresas?.map((e) => {
           const dono = convites?.find((c) => c.empresa_id === e.id);
           return (

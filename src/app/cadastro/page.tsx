@@ -3,14 +3,14 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { cadastrar } from "./actions";
 
-const campo = "mb-4 w-full rounded-lg border border-areia bg-marfim px-3 py-2 outline-none focus:border-champanhe";
+const campo = "mb-4 w-full rounded-lg border border-linha bg-marfim px-3 py-2 outline-none focus:border-champanhe";
 
 export default function Cadastro() {
   const [estado, acao, pendente] = useActionState(cadastrar, undefined);
   return (
     <main className="flex min-h-screen items-center justify-center p-6">
-      <form action={acao} className="w-full max-w-sm rounded-2xl border border-champanhe/40 bg-white/60 p-8 shadow-sm">
-        <h1 className="text-4xl font-semibold">Clientiva</h1>
+      <form action={acao} className="w-full max-w-sm rounded-2xl border border-champanhe/40 bg-white shadow-[0_1px_2px_rgba(45,44,51,0.05)] p-8 shadow-sm">
+        <h1 className="text-3xl font-semibold">Clientiva</h1>
         <p className="mb-6 mt-1 text-sm text-bronze">Crie seu acesso com o e-mail em que recebeu o convite.</p>
         {estado?.ok ? (
           <p className="text-sm">Quase lá! Enviamos um e-mail de confirmação. Abra o link para ativar a conta e depois <Link href="/login" className="text-bronze underline">entre aqui</Link>.</p>

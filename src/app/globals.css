@@ -8,6 +8,7 @@
   --salvia: #a7b59e;
   --bronze: #7d5d35;
   --grafite: #2d2c33;
+  --linha: #e6dfd3;
 }
 
 @theme inline {
@@ -17,6 +18,7 @@
   --color-salvia: var(--salvia);
   --color-bronze: var(--bronze);
   --color-grafite: var(--grafite);
+  --color-linha: var(--linha);
   --font-sans: var(--font-inter);
   --font-serif: var(--font-cormorant);
 }
@@ -27,6 +29,12 @@ body {
   font-family: var(--font-inter), system-ui, sans-serif;
 }
 
-h1, h2, h3 {
-  font-family: var(--font-cormorant), Georgia, serif;
-}
+/* Só o título da página usa a serifada; seções usam Inter, como nos CRMs profissionais */
+h1 { font-family: var(--font-cormorant), Georgia, serif; letter-spacing: -0.01em; }
+h2, h3 { font-family: var(--font-inter), system-ui, sans-serif; }
+
+:focus-visible { outline: 2px solid var(--champanhe); outline-offset: 2px; }
+input, select, textarea { transition: border-color .15s, box-shadow .15s; }
+input:focus, select:focus, textarea:focus { box-shadow: 0 0 0 3px rgba(201, 169, 110, 0.2); }
+button, a { transition: opacity .15s, background-color .15s, border-color .15s; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

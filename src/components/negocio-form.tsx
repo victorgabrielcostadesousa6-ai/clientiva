@@ -2,7 +2,7 @@
 import { useActionState } from "react";
 import { criarNegocio } from "@/app/(app)/funil/actions";
 
-const campo = "mb-4 w-full rounded-lg border border-areia bg-white/70 px-3 py-2 outline-none focus:border-champanhe";
+const campo = "mb-4 w-full rounded-lg border border-linha bg-white px-3 py-2 outline-none focus:border-champanhe";
 type Op = { id: string; nome: string };
 
 export function NegocioForm({ contatos, produtos, etapas }: { contatos: Op[]; produtos: (Op & { valor_padrao: number })[]; etapas: Op[] }) {

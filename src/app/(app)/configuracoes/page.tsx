@@ -1,9 +1,9 @@
 import { empresaAtual } from "@/lib/empresa";
 import * as a from "./actions";
 
-const caixa = "rounded-lg border border-areia bg-white/70 px-3 py-2 text-sm outline-none focus:border-champanhe";
+const caixa = "rounded-lg border border-linha bg-white px-3 py-2 text-sm outline-none focus:border-champanhe";
 const botao = "rounded-lg bg-champanhe px-4 py-2 text-sm font-medium text-grafite hover:opacity-90";
-const lista = "mb-3 max-w-2xl divide-y divide-areia rounded-xl border border-areia bg-white/60";
+const lista = "mb-3 max-w-2xl divide-y divide-linha rounded-xl border border-linha bg-white shadow-[0_1px_2px_rgba(45,44,51,0.05)]";
 const link = "text-xs text-red-800/80 underline";
 const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
@@ -23,12 +23,12 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <h1 className="mb-6 text-4xl font-semibold">Configurações</h1>
+      <h1 className="mb-6 text-3xl font-semibold">Configurações</h1>
       {erro && <p className="mb-4 max-w-2xl rounded-lg bg-areia px-4 py-2 text-sm text-red-800/90">{erro}</p>}
 
       {dono && empresaId && (
         <section className="mb-10">
-          <h2 className="mb-3 text-2xl font-semibold">Empresa</h2>
+          <h2 className="mb-3 text-base font-semibold">Empresa</h2>
           <form action={a.salvarEmpresa} className="flex max-w-2xl gap-2">
             <input name="nome" defaultValue={empresaNome} required className={`${caixa} flex-1`} />
             <button className={botao}>Salvar</button>
@@ -38,7 +38,7 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
 
       {dono && empresaId && (
         <section className="mb-10">
-          <h2 className="mb-3 text-2xl font-semibold">Módulo financeiro</h2>
+          <h2 className="mb-3 text-base font-semibold">Módulo financeiro</h2>
           <p className="mb-2 max-w-2xl text-sm text-grafite/70">Receitas e despesas simples, visíveis só para dono e gestor.</p>
           <form action={a.alternarFinanceiro}>
             <input type="hidden" name="ativo" value={financeiro ? "0" : "1"} />
@@ -50,7 +50,7 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
 
       {dono && (
         <section className="mb-10">
-          <h2 className="mb-3 text-2xl font-semibold">Equipe</h2>
+          <h2 className="mb-3 text-base font-semibold">Equipe</h2>
           <ul className={lista}>
             {membros?.map((m) => (
               <li key={m.usuario_id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
@@ -90,7 +90,7 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
 
       {dono && (
         <section className="mb-10">
-          <h2 className="mb-3 text-2xl font-semibold">Etapas do funil</h2>
+          <h2 className="mb-3 text-base font-semibold">Etapas do funil</h2>
           <ul className={lista}>
             {etapas?.map((e) => (
               <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm">
@@ -117,7 +117,7 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
 
       {dono && (
         <section className="mb-10">
-          <h2 className="mb-3 text-2xl font-semibold">Origens dos contatos</h2>
+          <h2 className="mb-3 text-base font-semibold">Origens dos contatos</h2>
           <ul className={lista}>
             {origens?.map((o) => (
               <li key={o.id} className="flex items-center justify-between px-4 py-2 text-sm">
@@ -134,7 +134,7 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
       )}
 
       <section>
-        <h2 className="mb-3 text-2xl font-semibold">Produtos e serviços</h2>
+        <h2 className="mb-3 text-base font-semibold">Produtos e serviços</h2>
         <ul className={lista}>
           {!produtos?.length && <li className="px-4 py-3 text-sm text-grafite/70">Nenhum produto cadastrado.</li>}
           {produtos?.map((p) => (

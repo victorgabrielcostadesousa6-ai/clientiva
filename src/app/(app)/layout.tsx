@@ -7,7 +7,7 @@ export default async function LayoutApp({ children }: { children: React.ReactNod
   return (
     <div className="flex min-h-screen max-md:flex-col">
       <MenuLateral empresa={empresaNome} sair={sair} ehAdmin={ehAdmin} financeiro={financeiro} />
-      <main className="flex-1 p-6 md:p-10">{children}</main>
+      <main className="min-w-0 flex-1 p-6 md:px-12 md:py-9"><div className="mx-auto max-w-6xl">{children}</div></main>
     </div>
   );
 }

@@ -6,7 +6,7 @@ export default async function NovoContato() {
   const { data: origens } = await supabase.from("origens").select("id, nome").order("nome");
   return (
     <>
-      <h1 className="mb-6 text-4xl font-semibold">Novo contato</h1>
+      <h1 className="mb-6 text-3xl font-semibold">Novo contato</h1>
       <ContatoForm origens={origens ?? []} />
     </>
   );

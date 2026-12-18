@@ -10,7 +10,7 @@ export default async function NovoNegocio() {
   ]);
   return (
     <>
-      <h1 className="mb-6 text-4xl font-semibold">Novo negócio</h1>
+      <h1 className="mb-6 text-3xl font-semibold">Novo negócio</h1>
       <NegocioForm contatos={c.data ?? []} produtos={p.data ?? []} etapas={e.data ?? []} />
     </>
   );

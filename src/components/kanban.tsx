@@ -24,30 +24,40 @@ export function Kanban({ etapas, negocios: inicial }: { etapas: Etapa[]; negocio
     });
   }
 
+  const iniciais = (nome: string | null) => (nome ?? "?").split(" ").filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
   return (
     <div className="flex gap-4 overflow-x-auto pb-4">
       {etapas.map((e) => {
         const itens = negocios.filter((n) => n.etapa_id === e.id);
         const total = itens.reduce((s, n) => s + Number(n.valor), 0);
-        const cor = e.tipo === "ganho" ? "border-salvia" : e.tipo === "perdido" ? "border-grafite/30" : "border-champanhe/50";
+        const ponto = e.tipo === "ganho" ? "bg-salvia" : e.tipo === "perdido" ? "bg-grafite/35" : "bg-champanhe";
         return (
           <section key={e.id}
             onDragOver={(ev) => { ev.preventDefault(); setSobre(e.id); }}
             onDragLeave={() => setSobre(null)}
             onDrop={(ev) => soltar(e.id, ev.dataTransfer.getData("text/plain"))}
-            className={`w-64 shrink-0 rounded-xl border-t-4 bg-areia p-3 ${cor} ${sobre === e.id ? "ring-2 ring-champanhe" : ""}`}>
-            <h2 className="font-serif text-lg font-semibold">{e.nome}</h2>
-            <p className="mb-3 text-xs text-bronze">{itens.length} · {moeda(total)}</p>
+            className={`w-72 shrink-0 rounded-xl bg-areia/70 p-3 transition-shadow ${sobre === e.id ? "ring-2 ring-champanhe" : ""}`}>
+            <div className="mb-3 flex items-center justify-between px-1">
+              <h2 className="flex items-center gap-2 text-sm font-semibold"><span className={`h-2 w-2 rounded-full ${ponto}`} />{e.nome}</h2>
+              <span className="rounded-full bg-white px-2 py-0.5 text-xs text-grafite/70">{itens.length}</span>
+            </div>
+            <p className="mb-3 px-1 text-xs text-grafite/60 tabular-nums">{moeda(total)}</p>
             <div className="flex min-h-16 flex-col gap-2">
               {itens.map((n) => (
                 <article key={n.id} draggable
                   onDragStart={(ev) => ev.dataTransfer.setData("text/plain", n.id)}
-                  className="cursor-grab rounded-lg bg-marfim p-3 shadow-sm active:cursor-grabbing">
-                  <p className="text-sm font-medium">{n.titulo}</p>
-                  <p className="text-xs text-grafite/70">{n.contato}</p>
-                  <p className="mt-1 text-sm text-bronze">{moeda(Number(n.valor))}</p>
+                  className="cursor-grab rounded-lg border border-linha bg-white p-3 shadow-[0_1px_2px_rgba(45,44,51,0.06)] hover:border-champanhe active:cursor-grabbing">
+                  <p className="text-sm font-medium leading-snug">{n.titulo}</p>
+                  <div className="mt-3 flex items-center justify-between">
+                    <span className="flex min-w-0 items-center gap-2 text-xs text-grafite/70">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-areia text-[10px] font-semibold text-bronze">{iniciais(n.contato)}</span>
+                      <span className="truncate">{n.contato}</span>
+                    </span>
+                    <span className="text-sm font-semibold tabular-nums">{moeda(Number(n.valor))}</span>
+                  </div>
                 </article>
               ))}
+              {!itens.length && <p className="rounded-lg border border-dashed border-linha px-3 py-4 text-center text-xs text-grafite/50">Arraste um negócio para cá</p>}
             </div>
           </section>
         );
