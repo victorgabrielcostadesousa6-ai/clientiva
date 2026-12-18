@@ -14,7 +14,7 @@ export async function proxy(request: NextRequest) {
         setAll: (lista) => {
           lista.forEach(({ name, value }) => request.cookies.set(name, value));
           resposta = NextResponse.next({ request });
-          lista.forEach(({ name, value, options }) => resposta.cookies.set(name, value, options));
+          lista.forEach(({ name, value, options }) => resposta.cookies.set(name, value, { ...options, httpOnly: true }));
         },
       },
     }

@@ -13,7 +13,7 @@ export async function criarClienteServidor() {
         getAll: () => cookieStore.getAll(),
         setAll: (lista) => {
           try {
-            lista.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+            lista.forEach(({ name, value, options }) => cookieStore.set(name, value, { ...options, httpOnly: true }));
           } catch {
             // Em páginas (só leitura) isso é ignorado; o proxy renova a sessão.
           }

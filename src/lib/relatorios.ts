@@ -1,3 +1,4 @@
+import { paraCsv } from "@/lib/csv-saida";
 // Dados e tabelas dos relatórios da gestão (o RLS já limita tudo à empresa do gestor)
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { mesAtual } from "@/lib/datas";
@@ -154,6 +155,5 @@ export function montar(tipo: TipoRel, d: Dados): Tabela {
 }
 
 export function csv(t: Tabela) {
-  const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
-  return "\uFEFF" + [t.colunas, ...t.linhas].map((l) => l.map(esc).join(";")).join("\r\n");
+  return paraCsv(t.colunas, t.linhas);
 }
