@@ -13,6 +13,8 @@ export async function enviarLead(token: string, f: FormData) {
     p_telefone: String(f.get("telefone") ?? ""),
     p_email: String(f.get("email") ?? ""),
     p_mensagem: String(f.get("mensagem") ?? ""),
+    p_campanha: String(f.get("campanha") ?? "").slice(0, 120) || null,
+    p_fonte: String(f.get("fonte") ?? "").slice(0, 60) || null,
   });
   redirect(`/f/${token}?${data ? "ok=1" : "erro=1"}`);
 }

@@ -20,7 +20,7 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
   const dono = papel === "dono";
   const gerencia = dono || papel === "gestor";
 
-  const { data: emp } = empresaId ? await supabase.from("empresas").select("regras_lead").eq("id", empresaId).maybeSingle() : { data: null };
+  const { data: emp } = empresaId ? await supabase.from("empresas").select("regras_lead, rodizio, automacoes").eq("id", empresaId).maybeSingle() : { data: null };
   const rl = (emp?.regras_lead ?? { quente: 50, morno: 20, meia_vida_dias: 14, pontos: { ligacao: 15, reuniao: 25, mensagem: 10, nota: 3 } }) as { quente: number; morno: number; meia_vida_dias: number; pontos: Record<string, number> };
   const escuro = (await cookies()).get("tema")?.value === "escuro";
   const cab = await headers();
@@ -79,6 +79,20 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
             <button className={botao}>Salvar</button>
           </form>
           <p className="mt-2 text-xs text-suave">Segredo: <code className="rounded bg-areia px-1.5 py-0.5">{segredos.webhook_segredo}</code> · Eventos: lead_novo, negocio_ganho, negocio_perdido</p>
+        </section>
+      )}
+
+      {dono && empresaId && (
+        <section className="mb-10">
+          <h2 className="mb-1 text-base font-semibold">Automações prontas</h2>
+          <p className="mb-3 max-w-2xl text-sm text-suave">Ligue o que quiser. O Clientiva cria as tarefas e avisos sozinho, sem você precisar lembrar.</p>
+          <form action={a.salvarAutomacoes} className="max-w-2xl space-y-2 text-sm">
+            <label className="flex items-start gap-2"><input type="checkbox" name="rodizio" defaultChecked={!!emp?.rodizio} className="mt-1" /><span><b>Rodízio de leads.</b> Contatos que chegam sem responsável (formulário do site) vão para os vendedores, um de cada vez.</span></label>
+            <label className="flex items-start gap-2"><input type="checkbox" name="followup" defaultChecked={!!(emp?.automacoes as Record<string, boolean> | null)?.followup} className="mt-1" /><span><b>Follow-up.</b> Lead parado há 3 dias sem tarefa ganha uma tarefa para retomar a conversa.</span></label>
+            <label className="flex items-start gap-2"><input type="checkbox" name="reativacao" defaultChecked={!!(emp?.automacoes as Record<string, boolean> | null)?.reativacao} className="mt-1" /><span><b>Reativação de clientes.</b> Cliente sem contato há 30, 60 ou 90 dias ganha uma tarefa para reativar.</span></label>
+            <label className="flex items-start gap-2"><input type="checkbox" name="aniversario" defaultChecked={!!(emp?.automacoes as Record<string, boolean> | null)?.aniversario} className="mt-1" /><span><b>Aniversário.</b> Aviso no dia do aniversário do contato (preencha a data no cadastro).</span></label>
+            <button className={botao}>Salvar automações</button>
+          </form>
         </section>
       )}
 

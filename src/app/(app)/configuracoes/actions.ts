@@ -211,3 +211,11 @@ export async function salvarProbabilidade(id: string, f: FormData) {
   await supabase.from("etapas_funil").update({ probabilidade: v }).eq("id", id);
   return volta();
 }
+
+export async function salvarAutomacoes(f: FormData) {
+  const { supabase, empresaId } = await empresaAtual();
+  if (!empresaId) return volta();
+  const automacoes = { followup: f.get("followup") === "on", aniversario: f.get("aniversario") === "on", reativacao: f.get("reativacao") === "on" };
+  const { error } = await supabase.from("empresas").update({ automacoes, rodizio: f.get("rodizio") === "on" }).eq("id", empresaId);
+  return volta(error ? "Sem permissão para alterar." : undefined);
+}

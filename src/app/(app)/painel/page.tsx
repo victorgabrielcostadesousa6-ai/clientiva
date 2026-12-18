@@ -21,8 +21,8 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
   const varios = (funis?.length ?? 0) > 1;
   const etapas = (funis ?? []).flatMap((fu) => (etapasBrutas ?? []).filter((e) => e.funil_id === fu.id).map((e) => ({ ...e, nome: varios ? `${fu.nome} · ${e.nome}` : e.nome })));
 
-  let qn = supabase.from("negocios").select("valor, status, etapa_id, fechado_em, motivo_perda, contatos(origens(nome))").limit(5000);
-  let qc = supabase.from("contatos").select("id, origens(nome)", { count: "exact" })
+  let qn = supabase.from("negocios").select("valor, status, etapa_id, fechado_em, motivo_perda, contatos(campanha, origens(nome))").limit(5000);
+  let qc = supabase.from("contatos").select("id, campanha, origens(nome)", { count: "exact" })
     .gte("criado_em", inicio.toISOString()).lt("criado_em", fim.toISOString()).limit(5000);
   if (filtro) { qn = qn.eq("responsavel_id", filtro); qc = qc.eq("responsavel_id", filtro); }
   const [{ data: negocios }, { data: leadsMes, count: leads }] = await Promise.all([qn, qc]);
@@ -53,6 +53,13 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
   (leadsMes ?? []).forEach((c) => { linha((c.origens as unknown as { nome?: string } | null)?.nome || "Sem origem").leads++; });
   ganhos.forEach((n) => { const l = linha(nomeOrigem(n)); l.ganhos++; l.vendido += Number(n.valor); });
   perdidos.forEach((n) => { linha(nomeOrigem(n)).perdidos++; });
+  const porCampanha = new Map<string, { leads: number; ganhos: number; perdidos: number; vendido: number }>();
+  const lc = (k: string) => { if (!porCampanha.has(k)) porCampanha.set(k, { leads: 0, ganhos: 0, perdidos: 0, vendido: 0 }); return porCampanha.get(k)!; };
+  const camp = (x: unknown) => ((x as { contatos?: { campanha?: string | null } | null } | null)?.contatos?.campanha) || "";
+  (leadsMes ?? []).forEach((c) => { if (c.campanha) lc(c.campanha).leads++; });
+  ganhos.forEach((n) => { const k = camp(n); if (k) { const l = lc(k); l.ganhos++; l.vendido += Number(n.valor); } });
+  perdidos.forEach((n) => { const k = camp(n); if (k) lc(k).perdidos++; });
+  const campanhas = [...porCampanha.entries()].sort((a, b) => b[1].vendido - a[1].vendido || b[1].leads - a[1].leads);
   const origens = [...porOrigem.entries()].sort((a, b) => b[1].vendido - a[1].vendido || b[1].leads - a[1].leads);
   const maior = Math.max(1, ...abertas.map((a) => a.total));
 
@@ -109,6 +116,30 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
               <thead className="bg-areia/60 text-xs text-suave"><tr>{["Origem", "Leads", "Ganhos", "Vendido", "Conversão"].map((h) => <th key={h} className="px-4 py-2.5 font-medium">{h}</th>)}</tr></thead>
               <tbody>
                 {origens.map(([nome, o]) => {
+                  const f = o.ganhos + o.perdidos;
+                  return (
+                    <tr key={nome} className="border-t border-linha">
+                      <td className="px-4 py-2.5 font-medium">{nome}</td>
+                      <td className="px-4 py-2.5 tabular-nums">{o.leads}</td>
+                      <td className="px-4 py-2.5 tabular-nums">{o.ganhos}</td>
+                      <td className="px-4 py-2.5 tabular-nums">{moeda(o.vendido)}</td>
+                      <td className="px-4 py-2.5 tabular-nums">{f ? `${Math.round((o.ganhos / f) * 100)}%` : "-"}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+      {campanhas.length > 0 && (
+        <>
+          <h2 className="mb-3 mt-10 text-base font-semibold">Campanhas e anúncios (mês)</h2>
+          <div className="max-w-3xl overflow-x-auto rounded-[13px] border border-linha bg-card">
+            <table className="w-full whitespace-nowrap text-left text-sm">
+              <thead className="bg-areia/60 text-xs text-suave"><tr>{["Campanha", "Leads", "Ganhos", "Vendido", "Conversão"].map((h) => <th key={h} className="px-4 py-2.5 font-medium">{h}</th>)}</tr></thead>
+              <tbody>
+                {campanhas.map(([nome, o]) => {
                   const f = o.ganhos + o.perdidos;
                   return (
                     <tr key={nome} className="border-t border-linha">

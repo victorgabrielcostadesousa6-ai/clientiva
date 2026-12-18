@@ -12,6 +12,7 @@ function lerCampos(f: FormData) {
     origem_id: String(f.get("origem_id") ?? "") || null,
     observacoes: String(f.get("observacoes") ?? "").trim() || null,
     tags,
+    aniversario: /^\d{4}-\d{2}-\d{2}$/.test(String(f.get("aniversario") ?? "")) ? String(f.get("aniversario")) : null,
     status: ["lead", "cliente", "descartado"].includes(String(f.get("status"))) ? String(f.get("status")) : "lead",
   };
 }

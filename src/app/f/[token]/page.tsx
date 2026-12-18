@@ -5,9 +5,9 @@ import { enviarLead } from "./actions";
 export const metadata = { title: "Fale com a gente", robots: { index: false } };
 const campo = "mb-4 h-11 w-full rounded-[9px] border border-linha bg-white px-3 text-sm outline-none focus:border-champanhe";
 
-export default async function FormularioPublico({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ ok?: string; erro?: string }> }) {
+export default async function FormularioPublico({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ ok?: string; erro?: string; utm_campaign?: string; utm_source?: string }> }) {
   const { token } = await params;
-  const { ok, erro } = await searchParams;
+  const { ok, erro, utm_campaign = "", utm_source = "" } = await searchParams;
   const supabase = await criarClienteServidor();
   const { data: nome } = await supabase.rpc("nome_empresa_formulario", { p_token: token });
   if (!nome) notFound();
@@ -26,6 +26,8 @@ export default async function FormularioPublico({ params, searchParams }: { para
               <input name="telefone" maxLength={30} placeholder="WhatsApp / telefone" className={campo} />
               <input name="email" type="email" maxLength={160} placeholder="E-mail (opcional)" className={campo} />
               <textarea name="mensagem" maxLength={1000} rows={3} placeholder="Como podemos ajudar?" className="mb-4 w-full rounded-[9px] border border-linha bg-white px-3 py-2 text-sm outline-none focus:border-champanhe" />
+              <input type="hidden" name="campanha" value={utm_campaign.slice(0, 120)} />
+              <input type="hidden" name="fonte" value={utm_source.slice(0, 60)} />
               <input name="site" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" />
               <button className="h-11 w-full rounded-[9px] bg-champanhe font-semibold hover:opacity-90">Enviar</button>
             </form>

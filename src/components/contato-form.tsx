@@ -2,7 +2,7 @@
 import { startTransition, useActionState } from "react";
 import { salvarContato } from "@/app/(app)/contatos/actions";
 
-type Contato = { id: string; nome: string; telefone: string | null; email: string | null; origem_id: string | null; tags: string[]; observacoes: string | null; status?: string; campos?: Record<string, string> };
+type Contato = { id: string; nome: string; telefone: string | null; email: string | null; origem_id: string | null; tags: string[]; observacoes: string | null; status?: string; aniversario?: string | null; campanha?: string | null; fonte_utm?: string | null; campos?: Record<string, string> };
 export type CampoDef = { id: string; nome: string; tipo: string };
 
 const campo = "mb-4 w-full rounded-lg border border-linha bg-white px-3 py-2 outline-none focus:border-champanhe";
@@ -33,6 +33,9 @@ export function ContatoForm({ contato, origens, camposDef = [] }: { contato?: Co
       <select name="status" defaultValue={contato?.status ?? "lead"} className={campo}>
         <option value="lead">Lead</option><option value="cliente">Cliente</option><option value="descartado">Descartado</option>
       </select>
+      <label className="mb-1 block text-sm">Aniversário</label>
+      <input name="aniversario" type="date" defaultValue={contato?.aniversario ?? ""} className={campo} />
+      {contato?.campanha && <p className="mb-4 text-sm text-suave">Chegou pela campanha <b>{contato.campanha}</b>{contato.fonte_utm ? ` (${contato.fonte_utm})` : ""}.</p>}
       <label className="mb-1 block text-sm">Tags (separadas por vírgula)</label>
       <input name="tags" defaultValue={contato?.tags.join(", ") ?? ""} placeholder="quente, instagram" className={campo} />
       {camposDef.map((c) => (
