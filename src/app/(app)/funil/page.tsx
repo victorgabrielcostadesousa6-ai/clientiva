@@ -15,6 +15,7 @@ export default async function Funil() {
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-4xl font-semibold">Funil</h1>
+        <a href="/exportar/negocios" className="rounded-lg border border-champanhe px-4 py-2 text-sm text-bronze">Exportar CSV</a>
         <Link href="/funil/novo" className="rounded-lg bg-champanhe px-4 py-2 text-sm font-medium text-grafite hover:opacity-90">Novo negócio</Link>
       </div>
       {/* key força o quadro a recarregar quando os dados mudam */}

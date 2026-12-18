@@ -135,7 +135,8 @@ Os links acima abrem na conta onde foram criados. Em outra conta, use este arqui
   3. Antes do 1º cliente real: apagar contas `@teste.clientiva.dev` e dados de teste (Empresa A/B); criar a empresa piloto pelo /admin (sugestão: negócio do próprio Victor como cliente nº 1).
   4. Planos: Supabase Free não tem backup e pausa por inatividade (Pro ~US$ 25/mês); Vercel Hobby é só uso não comercial (Pro ~US$ 20/mês). Contratar ambos ao ter o 1º cliente pagante.
   5. Revisão jurídica dos Termos e da Privacidade antes de cobrar clientes.
-- **Próximo passo: concluir as pendências acima (Fase 8).**
+- 18/12/2026: **Rodada de melhorias (migração 0008, já rodada no Supabase):** status do contato (lead/cliente/descartado; negócio ganho vira cliente automaticamente) com filtro e etiqueta na lista; exportar contatos e negócios em CSV para Excel (`/exportar/contatos`, `/exportar/negocios`, separador `;`, proteção contra fórmulas); busca global (`/busca`, caixa no menu); módulo financeiro opcional (`empresas.financeiro_ativo`, ligado pelo dono em Configurações; tabela `lancamentos`, só dono/gestor; página `/financeiro` com receitas, despesas, a receber/pagar do mês). Isolamento testado por REST: B não lê/insere/ativa na A, vendedor não lê, desativado não lê. Conta do Victor (contato.clientiva@gmail.com) é admin e dono da "Empresa Demonstração" (dados de exemplo).
+- **Próximo passo: pendências da Fase 8 acima; depois ideias: SMTP próprio para e-mails de cadastro, domínio, página de vendas e proposta comercial.**
 
 ## 10. Como continuar em outra conta
 

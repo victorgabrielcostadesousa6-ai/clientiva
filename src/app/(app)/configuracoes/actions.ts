@@ -29,6 +29,14 @@ export async function salvarEmpresa(f: FormData) {
   return volta(error ? "Sem permissão para alterar a empresa." : undefined);
 }
 
+// ---- Módulo financeiro (dono liga/desliga)
+export async function alternarFinanceiro(f: FormData) {
+  const { supabase, empresaId } = await empresaAtual();
+  if (!empresaId) return volta();
+  const { error } = await supabase.from("empresas").update({ financeiro_ativo: f.get("ativo") === "1" }).eq("id", empresaId);
+  return volta(error ? "Sem permissão para alterar." : undefined);
+}
+
 // ---- Etapas do funil (dono)
 export async function adicionarEtapa(f: FormData) {
   const { supabase, empresaId } = await empresaAtual();

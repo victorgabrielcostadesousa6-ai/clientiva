@@ -9,7 +9,7 @@ const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", curr
 
 export default async function Configuracoes({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
   const { erro } = await searchParams;
-  const { supabase, papel, empresaId, empresaNome } = await empresaAtual();
+  const { supabase, papel, empresaId, empresaNome, financeiro } = await empresaAtual();
   const dono = papel === "dono";
   const gerencia = dono || papel === "gestor";
 
@@ -32,6 +32,18 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
           <form action={a.salvarEmpresa} className="flex max-w-2xl gap-2">
             <input name="nome" defaultValue={empresaNome} required className={`${caixa} flex-1`} />
             <button className={botao}>Salvar</button>
+          </form>
+        </section>
+      )}
+
+      {dono && empresaId && (
+        <section className="mb-10">
+          <h2 className="mb-3 text-2xl font-semibold">Módulo financeiro</h2>
+          <p className="mb-2 max-w-2xl text-sm text-grafite/70">Receitas e despesas simples, visíveis só para dono e gestor.</p>
+          <form action={a.alternarFinanceiro}>
+            <input type="hidden" name="ativo" value={financeiro ? "0" : "1"} />
+            <button className={botao}>{financeiro ? "Desativar financeiro" : "Ativar financeiro"}</button>
+            <span className="ml-3 text-sm text-bronze">{financeiro ? "Ativo" : "Desativado"}</span>
           </form>
         </section>
       )}

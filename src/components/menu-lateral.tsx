@@ -10,7 +10,7 @@ const itens = [
   { href: "/configuracoes", nome: "Configurações" },
 ];
 
-export function MenuLateral({ empresa, sair, ehAdmin }: { empresa: string; sair: () => Promise<void>; ehAdmin?: boolean }) {
+export function MenuLateral({ empresa, sair, ehAdmin, financeiro }: { empresa: string; sair: () => Promise<void>; ehAdmin?: boolean; financeiro?: boolean }) {
   const atual = usePathname();
   return (
     <aside className="flex w-56 shrink-0 flex-col bg-areia p-4 max-md:w-full">
@@ -18,8 +18,11 @@ export function MenuLateral({ empresa, sair, ehAdmin }: { empresa: string; sair:
         <p className="font-serif text-2xl font-semibold">Clientiva</p>
         <p className="text-xs text-bronze">{empresa}</p>
       </div>
+      <form action="/busca" className="mb-4 max-md:hidden">
+        <input name="q" placeholder="Buscar em tudo..." className="w-full rounded-lg border border-marfim bg-marfim/60 px-3 py-2 text-sm outline-none focus:border-champanhe" />
+      </form>
       <nav className="flex flex-1 gap-1 md:flex-col max-md:overflow-x-auto">
-        {(ehAdmin ? [...itens, { href: "/admin", nome: "Administração" }] : itens).map((i) => {
+        {[...itens.slice(0, 4), ...(financeiro ? [{ href: "/financeiro", nome: "Financeiro" }] : []), ...itens.slice(4), ...(ehAdmin ? [{ href: "/admin", nome: "Administração" }] : [])].map((i) => {
           const ativo = i.href === "/" ? atual === "/" : atual.startsWith(i.href);
           return (
             <Link key={i.href} href={i.href}

@@ -2,7 +2,7 @@
 import { useActionState } from "react";
 import { salvarContato } from "@/app/(app)/contatos/actions";
 
-type Contato = { id: string; nome: string; telefone: string | null; email: string | null; origem_id: string | null; tags: string[]; observacoes: string | null };
+type Contato = { id: string; nome: string; telefone: string | null; email: string | null; origem_id: string | null; tags: string[]; observacoes: string | null; status?: string };
 
 const campo = "mb-4 w-full rounded-lg border border-areia bg-white/70 px-3 py-2 outline-none focus:border-champanhe";
 
@@ -26,6 +26,10 @@ export function ContatoForm({ contato, origens }: { contato?: Contato; origens: 
       <select name="origem_id" defaultValue={contato?.origem_id ?? ""} className={campo}>
         <option value="">—</option>
         {origens.map((o) => <option key={o.id} value={o.id}>{o.nome}</option>)}
+      </select>
+      <label className="mb-1 block text-sm">Status</label>
+      <select name="status" defaultValue={contato?.status ?? "lead"} className={campo}>
+        <option value="lead">Lead</option><option value="cliente">Cliente</option><option value="descartado">Descartado</option>
       </select>
       <label className="mb-1 block text-sm">Tags (separadas por vírgula)</label>
       <input name="tags" defaultValue={contato?.tags.join(", ") ?? ""} placeholder="quente, instagram" className={campo} />
