@@ -1,5 +1,5 @@
 "use client";
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 import { salvarContato } from "@/app/(app)/contatos/actions";
 
 type Contato = { id: string; nome: string; telefone: string | null; email: string | null; origem_id: string | null; tags: string[]; observacoes: string | null; status?: string; campos?: Record<string, string> };
@@ -10,7 +10,8 @@ const campo = "mb-4 w-full rounded-lg border border-linha bg-white px-3 py-2 out
 export function ContatoForm({ contato, origens, camposDef = [] }: { contato?: Contato; origens: { id: string; nome: string }[]; camposDef?: CampoDef[] }) {
   const [estado, acao, pendente] = useActionState(salvarContato.bind(null, contato?.id ?? null), undefined);
   return (
-    <form action={acao} className="max-w-xl">
+    <form onSubmit={(e) => { e.preventDefault(); const dados = new FormData(e.currentTarget); startTransition(() => acao(dados)); }} className="max-w-xl">
+      {estado?.duplicado && <input type="hidden" name="ignorar_duplicado" value="1" />}
       <label className="mb-1 block text-sm">Nome *</label>
       <input name="nome" required defaultValue={contato?.nome} className={campo} />
       <div className="grid gap-x-4 sm:grid-cols-2">

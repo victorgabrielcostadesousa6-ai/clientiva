@@ -150,3 +150,17 @@ export async function salvarLogo(f: FormData) {
   const { error } = await supabase.from("empresas").update({ logo: logo === "original" ? null : logo }).eq("id", empresaId);
   return volta(error ? "Sem permissão para alterar a logo." : undefined);
 }
+
+// ---- Radar de leads quentes e frios (dono): regras por empresa
+export async function salvarRegrasLead(f: FormData) {
+  const { supabase, empresaId } = await empresaAtual();
+  if (!empresaId) return volta();
+  const n = (k: string, min: number, max: number, pad: number) => { const v = Number(String(f.get(k) ?? "").replace(",", ".")); return Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : pad; };
+  const regras = {
+    quente: n("quente", 1, 1000, 50), morno: n("morno", 1, 1000, 20), meia_vida_dias: n("meia_vida_dias", 1, 365, 14),
+    pontos: { ligacao: n("p_ligacao", 0, 100, 15), reuniao: n("p_reuniao", 0, 100, 25), mensagem: n("p_mensagem", 0, 100, 10), nota: n("p_nota", 0, 100, 3) },
+  };
+  if (regras.morno >= regras.quente) return volta("O limite de morno precisa ser menor que o de quente.");
+  const { error } = await supabase.from("empresas").update({ regras_lead: regras }).eq("id", empresaId);
+  return volta(error ? "Sem permissão para alterar as regras." : undefined);
+}

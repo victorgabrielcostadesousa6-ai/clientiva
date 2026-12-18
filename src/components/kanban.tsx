@@ -4,10 +4,11 @@ import { useLayoutEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { moverNegocio } from "@/app/(app)/funil/actions";
 import { moeda } from "@/components/metricas";
+import { Temperatura } from "@/components/temperatura";
 import { Icone } from "@/components/icones";
 
 type Etapa = { id: string; nome: string; tipo: string; cor: string };
-export type NegocioCartao = { id: string; titulo: string; valor: number; etapa_id: string; contato: string | null; tag: string | null; prazo: string | null };
+export type NegocioCartao = { id: string; titulo: string; valor: number; etapa_id: string; contato: string | null; tag: string | null; prazo: string | null; temp?: string | null };
 
 const iniciais = (nome: string | null) => (nome ?? "?").split(" ").filter(Boolean).slice(0, 2).map((p) => p[0]).join("").toUpperCase();
 export const formatarPrazo = (d: string | null) => {
@@ -90,7 +91,7 @@ export function Kanban({ etapas, negocios: inicial }: { etapas: Etapa[]; negocio
                 onDragStart={(ev) => { ev.dataTransfer.setData("text/plain", n.id); setArrastando(n.id); }} onDragEnd={() => setArrastando(null)}
                 className={`${ganho === n.id ? "cartao-ganho " : ""}${arrastando === n.id ? "scale-[.97] border-dashed opacity-35 " : ""}mb-2.5 cursor-grab rounded-[13px] border border-linha bg-card p-[14px_15px_15px] shadow-[0_2px_4px_rgba(25,47,73,0.03)] hover:-translate-y-0.5 hover:shadow-[0_5px_14px_rgba(23,46,68,0.08)] active:cursor-grabbing`}>
                 <Link href={`/funil/${n.id}`} draggable={false} className="block">
-                  {n.tag && <span className="rounded-md bg-lavanda px-2 py-1 text-[11px] font-semibold text-champanhe">{n.tag}</span>}
+                  <span className="flex flex-wrap items-center gap-1.5">{n.tag && <span className="rounded-md bg-lavanda px-2 py-1 text-[11px] font-semibold text-champanhe">{n.tag}</span>}<Temperatura valor={n.temp} /></span>
                   <b className="mb-2 mt-3 block text-[15px] font-semibold leading-snug">{n.titulo}</b>
                   <span className="flex items-center gap-2 text-[13px] text-suave">
                     <span className="grid h-[25px] w-[25px] shrink-0 place-items-center rounded-full bg-lavanda text-[10px] font-semibold text-champanhe">{iniciais(n.contato)}</span>

@@ -10,11 +10,13 @@ const CORES_ABERTAS = ["#a26a73", "#a5896d", "#463638", "#781f3e", "#c07a4f", "#
 export default async function Funil({ searchParams }: { searchParams: Promise<Busca> }) {
   const { visao = "quadro", situacao = "abertos", q = "", produto = "", ate = "" } = await searchParams;
   const { supabase } = await empresaAtual();
-  const [{ data: etapasTodas }, { data: negocios }, { data: produtos }] = await Promise.all([
+  const [{ data: etapasTodas }, { data: negocios }, { data: produtos }, { data: radarLista }] = await Promise.all([
     supabase.from("etapas_funil").select("id, nome, tipo").order("ordem"),
-    supabase.from("negocios").select("id, titulo, valor, status, etapa_id, produto_id, data_prevista, criado_em, fechado_em, contatos(nome), produtos(nome)").order("criado_em", { ascending: false }).limit(5000),
+    supabase.from("negocios").select("id, titulo, valor, status, etapa_id, produto_id, data_prevista, criado_em, fechado_em, contato_id, contatos(nome), produtos(nome)").order("criado_em", { ascending: false }).limit(5000),
     supabase.from("produtos").select("id, nome").order("nome"),
+    supabase.from("contatos_radar").select("contato_id, temperatura").in("temperatura", ["quente", "morno"]).limit(10000),
   ]);
+  const temperaturas = new Map((radarLista ?? []).map((r) => [r.contato_id, r.temperatura as string]));
   let abertasIdx = 0;
   const etapas = (etapasTodas ?? []).map((e) => ({ ...e, cor: e.tipo === "ganho" ? "#2ba267" : e.tipo === "perdido" ? "#de6868" : CORES_ABERTAS[abertasIdx++ % CORES_ABERTAS.length] }));
   const todos = negocios ?? [];
@@ -30,6 +32,7 @@ export default async function Funil({ searchParams }: { searchParams: Promise<Bu
     id: n.id, titulo: n.titulo, valor: Number(n.valor), etapa_id: n.etapa_id,
     contato: (n.contatos as unknown as { nome: string } | null)?.nome ?? null,
     tag: (n.produtos as unknown as { nome: string } | null)?.nome ?? null, prazo: n.data_prevista,
+    temp: n.status === "aberto" ? temperaturas.get(n.contato_id) ?? "frio" : null,
   }));
   const etapasVisiveis = etapas.filter((e) => situacao === "todos" || (situacao === "fechados" ? e.tipo !== "aberta" : e.tipo === "aberta"));
   const nomeEtapa = (id: string) => etapas.find((e) => e.id === id)?.nome ?? "";

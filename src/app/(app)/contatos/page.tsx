@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { empresaAtual, linkWhatsapp } from "@/lib/empresa";
+import { Temperatura, haQuanto, type Radar } from "@/components/temperatura";
 
-export default async function Contatos({ searchParams }: { searchParams: Promise<{ q?: string; origem?: string; tag?: string; status?: string }> }) {
-  const { q = "", origem = "", tag = "", status = "" } = await searchParams;
+export default async function Contatos({ searchParams }: { searchParams: Promise<{ q?: string; origem?: string; tag?: string; status?: string; temp?: string }> }) {
+  const { q = "", origem = "", tag = "", status = "", temp = "" } = await searchParams;
   const { supabase } = await empresaAtual();
 
   const { data: origens } = await supabase.from("origens").select("id, nome").order("nome");
@@ -16,7 +17,10 @@ export default async function Contatos({ searchParams }: { searchParams: Promise
   if (origem) busca = busca.eq("origem_id", origem);
   if (status) busca = busca.eq("status", status);
   if (tag) busca = busca.contains("tags", [tag]);
-  const { data: contatos } = await busca;
+  const { data: lista } = await busca;
+  const { data: radarLista } = await supabase.from("contatos_radar").select("contato_id, ultimo_contato_em, pontos, temperatura").in("contato_id", (lista ?? []).map((c) => c.id));
+  const radar = new Map((radarLista as Radar[] | null ?? []).map((r) => [r.contato_id, r]));
+  const contatos = temp ? (lista ?? []).filter((c) => radar.get(c.id)?.temperatura === temp) : lista;
 
   return (
     <>
@@ -39,9 +43,13 @@ export default async function Contatos({ searchParams }: { searchParams: Promise
           <option value="">Todos os status</option>
           <option value="lead">Leads</option><option value="cliente">Clientes</option><option value="descartado">Descartados</option>
         </select>
+        <select name="temp" defaultValue={temp} className="rounded-lg border border-linha bg-white px-3 py-2 text-sm">
+          <option value="">Qualquer temperatura</option>
+          <option value="quente">Quentes</option><option value="morno">Mornos</option><option value="frio">Frios</option>
+        </select>
         <input name="tag" defaultValue={tag} placeholder="Tag" className="w-32 rounded-lg border border-linha bg-white px-3 py-2 text-sm" />
         <button className="rounded-lg border border-linha bg-white px-4 py-2 text-sm text-grafite/80 hover:border-champanhe">Filtrar</button>
-        {(q || origem || tag || status) && <Link href="/contatos" className="self-center text-sm text-bronze underline">Limpar</Link>}
+        {(q || origem || tag || status || temp) && <Link href="/contatos" className="self-center text-sm text-bronze underline">Limpar</Link>}
       </form>
 
       {!contatos?.length ? (
@@ -53,7 +61,7 @@ export default async function Contatos({ searchParams }: { searchParams: Promise
         <div className="overflow-x-auto rounded-xl border border-linha bg-white shadow-[0_1px_2px_rgba(45,44,51,0.05)]">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-linha bg-areia/50 text-xs text-grafite/60">
-              <tr><th className="px-4 py-2.5 font-medium">Nome</th><th className="px-4 py-2.5 font-medium">Contato</th><th className="px-4 py-2.5 font-medium max-md:hidden">Origem</th><th className="px-4 py-2.5 font-medium">Status</th><th className="px-4 py-2.5" /></tr>
+              <tr><th className="px-4 py-2.5 font-medium">Nome</th><th className="px-4 py-2.5 font-medium">Contato</th><th className="px-4 py-2.5 font-medium max-md:hidden">Origem</th><th className="px-4 py-2.5 font-medium">Status</th><th className="px-4 py-2.5 font-medium">Radar</th><th className="px-4 py-2.5" /></tr>
             </thead>
             <tbody className="divide-y divide-linha">
               {contatos.map((c) => {
@@ -73,6 +81,7 @@ export default async function Contatos({ searchParams }: { searchParams: Promise
                     <td className="px-4 py-3 text-grafite/70"><span className="block">{c.telefone}</span><span className="block text-xs">{c.email}</span></td>
                     <td className="px-4 py-3 text-grafite/70 max-md:hidden">{orig ?? "—"}</td>
                     <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-0.5 text-xs ${c.status === "cliente" ? "bg-salvia/40 text-grafite" : c.status === "descartado" ? "bg-grafite/10 text-grafite/60" : "bg-champanhe/25 text-bronze"}`}>{c.status === "cliente" ? "Cliente" : c.status === "descartado" ? "Descartado" : "Lead"}</span></td>
+                    <td className="px-4 py-3"><Temperatura valor={radar.get(c.id)?.temperatura} /><span className="mt-0.5 block text-[11px] text-grafite/60">{haQuanto(radar.get(c.id)?.ultimo_contato_em)}</span></td>
                     <td className="px-4 py-3 text-right">{wa && <a href={wa} target="_blank" rel="noreferrer" className="rounded-lg border border-linha px-3 py-1.5 text-xs text-grafite/80 hover:border-salvia hover:bg-salvia/20">WhatsApp</a>}</td>
                   </tr>
                 );

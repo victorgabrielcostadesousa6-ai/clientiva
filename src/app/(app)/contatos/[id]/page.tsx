@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { empresaAtual, linkWhatsapp } from "@/lib/empresa";
 import { ContatoForm } from "@/components/contato-form";
-import { apagarContato } from "../actions";
+import { apagarContato, anonimizarContato } from "../actions";
+import { Temperatura, haQuanto } from "@/components/temperatura";
 import { registrarInteracao, apagarInteracao, criarTarefa } from "../../tarefas-actions";
 import { TarefaItem } from "@/components/tarefa-item";
 import { formatarDataHora } from "@/lib/datas";
@@ -20,6 +21,7 @@ export default async function DetalheContato({ params }: { params: Promise<{ id:
   const { data: negocios } = await supabase.from("negocios").select("id, titulo, valor, status, criado_em, etapas_funil(nome)").eq("contato_id", id).order("criado_em", { ascending: false });
   const { data: feitas } = await supabase.from("tarefas").select("id, titulo, data_hora").eq("contato_id", id).eq("concluida", true).order("data_hora", { ascending: false }).limit(20);
   const wa = linkWhatsapp(contato.telefone);
+  const { data: radar } = await supabase.from("contatos_radar").select("ultimo_contato_em, pontos, temperatura").eq("contato_id", id).maybeSingle();
   const { data: interacoes } = await supabase.from("interacoes").select("id, tipo, descricao, data").eq("contato_id", id).order("data", { ascending: false });
   const { data: tarefas } = await supabase.from("tarefas").select("id, titulo, data_hora, concluida").eq("contato_id", id).eq("concluida", false).order("data_hora");
   // Linha do tempo: interações, tarefas concluídas e negócios criados, do mais novo ao mais antigo
@@ -34,6 +36,8 @@ export default async function DetalheContato({ params }: { params: Promise<{ id:
       <Link href="/contatos" className="text-sm text-bronze underline">← Contatos</Link>
       <div className="mb-6 mt-2 flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-semibold">{contato.nome}</h1>
+        <Temperatura valor={radar?.temperatura} />
+        <span className="text-sm text-grafite/60">Último contato: {haQuanto(radar?.ultimo_contato_em)} · {radar?.pontos ?? 0} pontos</span>
         {wa && <a href={wa} target="_blank" rel="noreferrer" className="rounded-lg bg-salvia px-3 py-1.5 text-sm text-grafite hover:opacity-90">Chamar no WhatsApp</a>}
       </div>
       <ContatoForm contato={contato} origens={origens ?? []} camposDef={camposDef ?? []} />
@@ -80,9 +84,15 @@ export default async function DetalheContato({ params }: { params: Promise<{ id:
       </ul>
 
       {(papel === "dono" || papel === "gestor") && (
-        <form action={apagarContato.bind(null, id)} className="mt-8">
-          <button className="text-sm text-red-800/80 underline">Apagar contato</button>
-        </form>
+        <section className="mt-10 max-w-xl rounded-xl border border-linha bg-card p-4">
+          <h2 className="mb-1 text-base font-semibold">Privacidade (LGPD)</h2>
+          <p className="mb-3 text-sm text-suave">Atenda o pedido do titular: baixe todos os dados deste contato ou anonimize (apaga nome, telefone, e-mail, observações e histórico, e mantém só os números de vendas).</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <a href={`/exportar/contato/${id}`} className="rounded-lg border border-linha bg-white px-3 py-1.5 text-sm hover:border-champanhe">Baixar dados do contato</a>
+            <form action={anonimizarContato.bind(null, id)}><button className="text-sm text-red-800/80 underline">Anonimizar contato</button></form>
+            <form action={apagarContato.bind(null, id)}><button className="text-sm text-red-800/80 underline">Apagar contato</button></form>
+          </div>
+        </section>
       )}
     </>
   );

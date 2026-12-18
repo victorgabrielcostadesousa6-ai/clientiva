@@ -16,7 +16,7 @@ function lerCampos(f: FormData) {
   };
 }
 
-export async function salvarContato(id: string | null, _: { erro?: string } | undefined, f: FormData) {
+export async function salvarContato(id: string | null, _: { erro?: string; duplicado?: boolean } | undefined, f: FormData) {
   const { supabase, empresaId, usuarioId } = await empresaAtual();
   if (!empresaId) return { erro: "Usuário sem empresa." };
   const base = lerCampos(f);
@@ -25,6 +25,14 @@ export async function salvarContato(id: string | null, _: { erro?: string } | un
   const { data: defs } = await supabase.from("campos_personalizados").select("id");
   const extras: Record<string, string> = {};
   for (const d of defs ?? []) { const v = String(f.get(`campo_${d.id}`) ?? "").trim().slice(0, 200); if (v) extras[d.id] = v; }
+  // Aviso de duplicado (só ao criar): mesmo e-mail ou telefone já cadastrado
+  if (!id && !f.get("ignorar_duplicado")) {
+    const filtros = [base.email && `email.ilike.${base.email.replace(/[%,()]/g, "")}`, base.telefone && `telefone.eq.${base.telefone.replace(/[,()]/g, "")}`].filter(Boolean);
+    if (filtros.length) {
+      const { data: iguais } = await supabase.from("contatos").select("nome").or(filtros.join(",")).limit(3);
+      if (iguais?.length) return { duplicado: true, erro: `Já existe contato com o mesmo e-mail ou telefone: ${iguais.map((c) => c.nome).join(", ")}. Se for outra pessoa, clique em Salvar de novo para criar mesmo assim.` };
+    }
+  }
   const campos = { ...base, campos: extras };
   const { error } = id
     ? await supabase.from("contatos").update(campos).eq("id", id)
@@ -37,6 +45,16 @@ export async function salvarContato(id: string | null, _: { erro?: string } | un
 export async function apagarContato(id: string) {
   const { supabase } = await empresaAtual();
   await supabase.from("contatos").delete().eq("id", id);
+  revalidatePath("/contatos");
+  redirect("/contatos");
+}
+
+// LGPD: remove os dados pessoais e o histórico, mantendo o registro para os números de vendas
+export async function anonimizarContato(id: string) {
+  const { supabase, papel } = await empresaAtual();
+  if (papel !== "dono" && papel !== "gestor") return;
+  await supabase.from("interacoes").delete().eq("contato_id", id);
+  await supabase.from("contatos").update({ nome: "Contato anonimizado", telefone: null, email: null, observacoes: null, tags: [], campos: {}, status: "descartado" }).eq("id", id);
   revalidatePath("/contatos");
   redirect("/contatos");
 }

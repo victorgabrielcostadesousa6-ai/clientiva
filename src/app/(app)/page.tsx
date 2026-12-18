@@ -3,6 +3,8 @@ import { empresaAtual } from "@/lib/empresa";
 import { fimDeHoje, inicioDeHoje } from "@/lib/datas";
 import { criarTarefa } from "./tarefas-actions";
 import { TarefaItem } from "@/components/tarefa-item";
+import Link from "next/link";
+import { Temperatura, haQuanto } from "@/components/temperatura";
 
 export default async function Hoje() {
   const { supabase, usuarioId, empresaNome, empresaId, ehAdmin } = await empresaAtual();
@@ -38,6 +40,11 @@ export default async function Hoje() {
       </section>
     );
 
+  // Radar: leads quentes (mais pontos primeiro) e contatos que estavam quentes/mornos e esfriaram
+  const { data: quentes } = await supabase.from("contatos_radar").select("contato_id, pontos, ultimo_contato_em, temperatura").eq("temperatura", "quente").order("pontos", { ascending: false }).limit(5);
+  const { data: nomesQuentes } = quentes?.length ? await supabase.from("contatos").select("id, nome").in("id", quentes.map((q) => q.contato_id)) : { data: [] };
+  const nomeDe = new Map((nomesQuentes ?? []).map((c) => [c.id, c.nome]));
+
   return (
     <>
       <div className="mb-6">
@@ -54,6 +61,17 @@ export default async function Hoje() {
         </select>
         <button className="h-10 rounded-[9px] bg-champanhe px-5 text-sm font-semibold hover:opacity-90">Adicionar</button>
       </form>
+
+      {!!quentes?.length && (
+        <section className="mb-6 rounded-[14px] border border-linha bg-card p-4">
+          <h2 className="mb-2 text-base font-semibold">Leads quentes: chame agora</h2>
+          <ul className="divide-y divide-linha">
+            {quentes.map((q) => (
+              <li key={q.contato_id}><Link href={`/contatos/${q.contato_id}`} className="flex items-center justify-between gap-3 py-2 text-sm hover:text-champanhe"><span className="font-medium">{nomeDe.get(q.contato_id) ?? "Contato"}</span><span className="flex items-center gap-2"><span className="text-xs text-suave">último contato {haQuanto(q.ultimo_contato_em)}</span><Temperatura valor={q.temperatura} /></span></Link></li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {grupo("Atrasadas", atrasadas, { atrasada: true })}
       {grupo("Para hoje", hoje, { vazio: "Nenhuma tarefa para hoje." })}

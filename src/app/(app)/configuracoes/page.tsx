@@ -17,6 +17,8 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
   const dono = papel === "dono";
   const gerencia = dono || papel === "gestor";
 
+  const { data: emp } = empresaId ? await supabase.from("empresas").select("regras_lead").eq("id", empresaId).maybeSingle() : { data: null };
+  const rl = (emp?.regras_lead ?? { quente: 50, morno: 20, meia_vida_dias: 14, pontos: { ligacao: 15, reuniao: 25, mensagem: 10, nota: 3 } }) as { quente: number; morno: number; meia_vida_dias: number; pontos: Record<string, number> };
   const escuro = (await cookies()).get("tema")?.value === "escuro";
   const cab = await headers();
   const origemSite = `${cab.get("x-forwarded-proto") ?? "https"}://${cab.get("host")}`;
@@ -46,6 +48,19 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
           <span className="text-sm text-bronze">Tema atual: {escuro ? "escuro" : "claro"} (salvo na sua conta)</span>
         </form>
       </section>
+
+      {dono && empresaId && (
+        <section className="mb-10">
+          <h2 className="mb-1 text-base font-semibold">Radar de leads quentes e frios</h2>
+          <p className="mb-3 max-w-2xl text-sm text-suave">Cada ligação, reunião, mensagem ou nota soma pontos ao contato. Os pontos perdem metade a cada período de esfriamento. Ajuste ao ritmo de venda da sua empresa.</p>
+          <form action={a.salvarRegrasLead} className="grid max-w-2xl gap-3 sm:grid-cols-4">
+            {[["quente", "Quente a partir de", rl.quente], ["morno", "Morno a partir de", rl.morno], ["meia_vida_dias", "Esfria pela metade em (dias)", rl.meia_vida_dias], ["p_ligacao", "Pontos por ligação", rl.pontos.ligacao], ["p_reuniao", "Pontos por reunião", rl.pontos.reuniao], ["p_mensagem", "Pontos por mensagem", rl.pontos.mensagem], ["p_nota", "Pontos por nota", rl.pontos.nota]].map(([nome, rotulo, v]) => (
+              <label key={nome as string} className="text-xs text-suave">{rotulo}<input name={nome as string} type="number" min="0" step="1" defaultValue={v as number} className={`${caixa} mt-1 w-full`} /></label>
+            ))}
+            <div className="flex items-end"><button className={botao}>Salvar regras</button></div>
+          </form>
+        </section>
+      )}
 
       {dono && empresaId && (
         <section className="mb-10">
