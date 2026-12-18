@@ -43,7 +43,12 @@ export async function apagarNegocio(id: string) {
 // Atalho: marcar o negócio como ganho ou perdido (com motivo)
 export async function fecharNegocio(id: string, tipo: "ganho" | "perdido", f: FormData) {
   const { supabase } = await empresaAtual();
-  const { data: etapa } = await supabase.from("etapas_funil").select("id").eq("tipo", tipo).order("ordem").limit(1).maybeSingle();
+  // A etapa de ganho/perdido é a do mesmo funil do negócio
+  const { data: atual } = await supabase.from("negocios").select("etapas_funil(funil_id)").eq("id", id).maybeSingle();
+  const funilId = (atual?.etapas_funil as unknown as { funil_id: string } | null)?.funil_id;
+  let qe = supabase.from("etapas_funil").select("id").eq("tipo", tipo).order("ordem").limit(1);
+  if (funilId) qe = qe.eq("funil_id", funilId);
+  const { data: etapa } = await qe.maybeSingle();
   if (!etapa) redirect(`/funil/${id}`);
   const motivo = tipo === "perdido" ? String(f.get("motivo") ?? "").trim().slice(0, 80) || null : null;
   await supabase.from("negocios").update({ etapa_id: etapa.id, motivo_perda: motivo }).eq("id", id);

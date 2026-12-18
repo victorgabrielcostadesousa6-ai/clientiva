@@ -28,9 +28,10 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
     gerencia ? supabase.from("metas").select("usuario_id, valor").eq("mes", mesISO) : Promise.resolve({ data: [] }),
     supabase.from("campos_personalizados").select("id, nome, tipo").order("ordem"),
   ]);
-  const [{ data: produtos }, { data: etapas }, { data: origens }, { data: membros }, { data: convites }] = await Promise.all([
+  const [{ data: produtos }, { data: etapas }, { data: funis }, { data: origens }, { data: membros }, { data: convites }] = await Promise.all([
     supabase.from("produtos").select("id, nome, valor_padrao").order("nome"),
-    supabase.from("etapas_funil").select("id, nome, tipo").order("ordem"),
+    supabase.from("etapas_funil").select("id, nome, tipo, funil_id").order("ordem"),
+    supabase.from("funis").select("id, nome").order("ordem"),
     supabase.from("origens").select("id, nome").order("nome"),
     supabase.from("membros").select("usuario_id, nome, papel").order("criado_em"),
     dono ? supabase.from("convites").select("id, email, papel, aceito").order("criado_em", { ascending: false }) : Promise.resolve({ data: [] }),
@@ -196,27 +197,48 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
 
       {dono && (
         <section className="mb-10">
-          <h2 className="mb-3 text-base font-semibold">Etapas do funil</h2>
-          <ul className={lista}>
-            {etapas?.map((e) => (
-              <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm">
-                <form action={a.renomearEtapa.bind(null, e.id)} className="flex gap-2">
-                  <input name="nome" defaultValue={e.nome} className={caixa} />
+          <h2 className="mb-1 text-base font-semibold">Funis de venda</h2>
+          <p className="mb-3 max-w-2xl text-sm text-suave">Crie um funil para cada tipo de venda (ex.: vendas, pós-venda, parcerias) ou comece de um modelo pronto para o seu segmento.</p>
+          {funis?.map((fu) => (
+            <div key={fu.id} className="mb-5">
+              <div className="mb-2 flex flex-wrap items-center gap-3">
+                <form action={a.renomearFunil.bind(null, fu.id)} className="flex gap-2">
+                  <input name="nome" defaultValue={fu.nome} className={`${caixa} font-semibold`} />
                   <button className="text-xs text-bronze underline">renomear</button>
-                  {e.tipo !== "aberta" && <span className="self-center text-xs text-grafite/60">({e.tipo})</span>}
                 </form>
-                <span className="flex gap-3">
-                  <form action={a.moverEtapa.bind(null, e.id, -1)}><button className="text-xs underline">subir</button></form>
-                  <form action={a.moverEtapa.bind(null, e.id, 1)}><button className="text-xs underline">descer</button></form>
-                  <form action={a.apagarEtapa.bind(null, e.id)}><button className={link}>apagar</button></form>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <form action={a.adicionarEtapa} className="flex max-w-2xl flex-wrap gap-2">
-            <input name="nome" required placeholder="Nova etapa" className={`${caixa} min-w-48 flex-1`} />
-            <select name="tipo" className={caixa}><option value="aberta">em andamento</option><option value="ganho">ganho</option><option value="perdido">perdido</option></select>
-            <button className={botao}>Adicionar</button>
+                {(funis?.length ?? 0) > 1 && <form action={a.apagarFunil.bind(null, fu.id)}><button className={link}>apagar funil</button></form>}
+              </div>
+              <ul className={lista}>
+                {etapas?.filter((e) => e.funil_id === fu.id).map((e) => (
+                  <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm">
+                    <form action={a.renomearEtapa.bind(null, e.id)} className="flex gap-2">
+                      <input name="nome" defaultValue={e.nome} className={caixa} />
+                      <button className="text-xs text-bronze underline">renomear</button>
+                      {e.tipo !== "aberta" && <span className="self-center text-xs text-grafite/60">({e.tipo})</span>}
+                    </form>
+                    <span className="flex gap-3">
+                      <form action={a.moverEtapa.bind(null, e.id, -1)}><button className="text-xs underline">subir</button></form>
+                      <form action={a.moverEtapa.bind(null, e.id, 1)}><button className="text-xs underline">descer</button></form>
+                      <form action={a.apagarEtapa.bind(null, e.id)}><button className={link}>apagar</button></form>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <form action={a.adicionarEtapa} className="flex max-w-2xl flex-wrap gap-2">
+                <input type="hidden" name="funil_id" value={fu.id} />
+                <input name="nome" required placeholder="Nova etapa" className={`${caixa} min-w-48 flex-1`} />
+                <select name="tipo" className={caixa}><option value="aberta">em andamento</option><option value="ganho">ganho</option><option value="perdido">perdido</option></select>
+                <button className={botao}>Adicionar</button>
+              </form>
+            </div>
+          ))}
+          <form action={a.criarFunil} className="mt-6 flex max-w-2xl flex-wrap items-end gap-2 rounded-xl border border-dashed border-linha p-4">
+            <label className="text-xs text-suave">Novo funil<input name="nome" required placeholder="Ex.: Pós-venda" className={`${caixa} mt-1 block w-48`} /></label>
+            <label className="text-xs text-suave">Modelo<select name="modelo" className={`${caixa} mt-1 block`}>
+              <option value="vazio">Em branco (Novo, Ganho, Perdido)</option><option value="servicos">Serviços e consultoria</option><option value="imobiliaria">Imobiliária</option>
+              <option value="clinica">Clínica e saúde</option><option value="loja_online">Loja online</option><option value="infoproduto">Infoproduto e cursos</option>
+            </select></label>
+            <button className={botao}>Criar funil</button>
           </form>
         </section>
       )}

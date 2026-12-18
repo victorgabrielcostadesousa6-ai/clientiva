@@ -13,10 +13,13 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
   const filtro = veTudo ? vendedor : usuarioId;
   const { inicio, fim, nome } = mesAtual();
 
-  const [{ data: membros }, { data: etapas }] = await Promise.all([
+  const [{ data: membros }, { data: etapasBrutas }, { data: funis }] = await Promise.all([
     supabase.from("membros").select("usuario_id, nome, papel").order("nome"),
-    supabase.from("etapas_funil").select("id, nome, tipo").order("ordem"),
+    supabase.from("etapas_funil").select("id, nome, tipo, funil_id").order("ordem"),
+    supabase.from("funis").select("id, nome").order("ordem"),
   ]);
+  const varios = (funis?.length ?? 0) > 1;
+  const etapas = (funis ?? []).flatMap((fu) => (etapasBrutas ?? []).filter((e) => e.funil_id === fu.id).map((e) => ({ ...e, nome: varios ? `${fu.nome} · ${e.nome}` : e.nome })));
 
   let qn = supabase.from("negocios").select("valor, status, etapa_id, fechado_em, motivo_perda").limit(5000);
   let qc = supabase.from("contatos").select("id", { count: "exact", head: true })

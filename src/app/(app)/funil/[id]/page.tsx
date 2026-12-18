@@ -11,16 +11,19 @@ export default async function EditarNegocio({ params }: { params: Promise<{ id: 
   // O RLS devolve vazio se o negócio for de outra empresa.
   const { data: n } = await supabase.from("negocios").select("id, titulo, contato_id, produto_id, valor, etapa_id, data_prevista, status, motivo_perda").eq("id", id).maybeSingle();
   if (!n) notFound();
-  const [c, p, e] = await Promise.all([
+  const [c, p, e, f] = await Promise.all([
     supabase.from("contatos").select("id, nome").order("nome"),
     supabase.from("produtos").select("id, nome, valor_padrao").order("nome"),
-    supabase.from("etapas_funil").select("id, nome").order("ordem"),
+    supabase.from("etapas_funil").select("id, nome, funil_id").order("ordem"),
+    supabase.from("funis").select("id, nome").order("ordem"),
   ]);
+  const funis = f.data ?? [];
+  const etapas = funis.flatMap((fu) => (e.data ?? []).filter((x) => x.funil_id === fu.id).map((x) => ({ id: x.id, nome: funis.length > 1 ? `${fu.nome} · ${x.nome}` : x.nome })));
   return (
     <>
       <Link href="/funil" className="text-sm text-bronze underline">← Funil</Link>
       <h1 className="mb-6 mt-2 text-[29px] font-bold">Editar negócio</h1>
-      <NegocioForm negocio={{ ...n, valor: Number(n.valor) }} contatos={c.data ?? []} produtos={p.data ?? []} etapas={e.data ?? []} />
+      <NegocioForm negocio={{ ...n, valor: Number(n.valor) }} contatos={c.data ?? []} produtos={p.data ?? []} etapas={etapas} />
       <div className="mt-8 max-w-xl rounded-[13px] border border-linha bg-card p-5">
         <h2 className="mb-1 text-base font-semibold">Fechar negócio</h2>
         {n.status === "perdido" && n.motivo_perda && <p className="mb-3 text-sm text-suave">Motivo da perda: {n.motivo_perda}</p>}

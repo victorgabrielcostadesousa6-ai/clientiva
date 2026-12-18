@@ -4,22 +4,26 @@ import { Kanban, formatarPrazo, type NegocioCartao } from "@/components/kanban";
 import { CartoesMetricas, metricasDoFunil, moeda } from "@/components/metricas";
 import { Icone } from "@/components/icones";
 
-type Busca = { visao?: string; situacao?: string; q?: string; produto?: string; ate?: string };
+type Busca = { visao?: string; situacao?: string; q?: string; produto?: string; ate?: string; funil?: string };
 const CORES_ABERTAS = ["#a26a73", "#a5896d", "#463638", "#781f3e", "#c07a4f", "#6b5b7a"];
 
 export default async function Funil({ searchParams }: { searchParams: Promise<Busca> }) {
-  const { visao = "quadro", situacao = "abertos", q = "", produto = "", ate = "" } = await searchParams;
+  const { visao = "quadro", situacao = "abertos", q = "", produto = "", ate = "", funil: funilParam = "" } = await searchParams;
   const { supabase } = await empresaAtual();
-  const [{ data: etapasTodas }, { data: negocios }, { data: produtos }, { data: radarLista }] = await Promise.all([
-    supabase.from("etapas_funil").select("id, nome, tipo").order("ordem"),
+  const [{ data: etapasTodas }, { data: negociosTodos }, { data: produtos }, { data: radarLista }, { data: funis }] = await Promise.all([
+    supabase.from("etapas_funil").select("id, nome, tipo, funil_id").order("ordem"),
     supabase.from("negocios").select("id, titulo, valor, status, etapa_id, produto_id, data_prevista, criado_em, fechado_em, contato_id, contatos(nome), produtos(nome)").order("criado_em", { ascending: false }).limit(5000),
     supabase.from("produtos").select("id, nome").order("nome"),
     supabase.from("contatos_radar").select("contato_id, temperatura").in("temperatura", ["quente", "morno"]).limit(10000),
+    supabase.from("funis").select("id, nome").order("ordem"),
   ]);
+  const funilAtual = funis?.find((f) => f.id === funilParam) ?? funis?.[0];
+  const idsEtapasDoFunil = new Set((etapasTodas ?? []).filter((e) => e.funil_id === funilAtual?.id).map((e) => e.id));
+  const negocios = (negociosTodos ?? []).filter((n) => idsEtapasDoFunil.has(n.etapa_id));
   const temperaturas = new Map((radarLista ?? []).map((r) => [r.contato_id, r.temperatura as string]));
   let abertasIdx = 0;
-  const etapas = (etapasTodas ?? []).map((e) => ({ ...e, cor: e.tipo === "ganho" ? "#2ba267" : e.tipo === "perdido" ? "#de6868" : CORES_ABERTAS[abertasIdx++ % CORES_ABERTAS.length] }));
-  const todos = negocios ?? [];
+  const etapas = (etapasTodas ?? []).filter((e) => e.funil_id === funilAtual?.id).map((e) => ({ ...e, cor: e.tipo === "ganho" ? "#2ba267" : e.tipo === "perdido" ? "#de6868" : CORES_ABERTAS[abertasIdx++ % CORES_ABERTAS.length] }));
+  const todos = negocios;
   const termo = q.toLowerCase();
   const filtrados = todos.filter((n) => {
     const contato = (n.contatos as unknown as { nome: string } | null)?.nome ?? "";
@@ -38,7 +42,7 @@ export default async function Funil({ searchParams }: { searchParams: Promise<Bu
   const nomeEtapa = (id: string) => etapas.find((e) => e.id === id)?.nome ?? "";
 
   const alvo = (o: Partial<Busca>) => {
-    const p = new URLSearchParams({ visao, situacao, ...(q && { q }), ...(produto && { produto }), ...(ate && { ate }), ...o } as Record<string, string>);
+    const p = new URLSearchParams({ visao, situacao, ...(q && { q }), ...(produto && { produto }), ...(ate && { ate }), ...(funilAtual && { funil: funilAtual.id }), ...o } as Record<string, string>);
     return `/funil?${p.toString()}`;
   };
   const sel = "h-10 rounded-[9px] border border-linha bg-white px-3 text-[13px] font-medium";
@@ -49,9 +53,17 @@ export default async function Funil({ searchParams }: { searchParams: Promise<Bu
         <div><h1 className="text-[29px] font-bold leading-tight">Funil de vendas</h1><p className="mt-1 text-suave">Acompanhe seus negócios em cada etapa da venda.</p></div>
         <div className="flex flex-wrap gap-2">
           <a href="/exportar/negocios" className="flex h-10 items-center gap-2 rounded-[9px] border border-linha bg-white px-4 text-[13px] font-semibold hover:bg-areia"><Icone nome="baixar" />Exportar CSV</a>
-          <Link href="/funil/novo" className="flex h-10 items-center gap-2 rounded-[9px] bg-champanhe px-4 text-[13px] font-semibold hover:opacity-90"><Icone nome="mais" />Novo negócio</Link>
+          <Link href={`/funil/novo${funilAtual ? `?funil=${funilAtual.id}` : ""}`} className="flex h-10 items-center gap-2 rounded-[9px] bg-champanhe px-4 text-[13px] font-semibold hover:opacity-90"><Icone nome="mais" />Novo negócio</Link>
         </div>
       </div>
+
+      {(funis?.length ?? 0) > 1 && (
+        <div className="mb-4 flex flex-wrap gap-2">
+          {funis?.map((fu) => (
+            <Link key={fu.id} href={alvo({ funil: fu.id })} className={`rounded-full border px-4 py-1.5 text-[13px] font-semibold ${fu.id === funilAtual?.id ? "border-champanhe bg-champanhe text-white" : "border-linha bg-white hover:bg-areia"}`}>{fu.nome}</Link>
+          ))}
+        </div>
+      )}
 
       <CartoesMetricas itens={metricasDoFunil(todos)} />
 
@@ -63,6 +75,7 @@ export default async function Funil({ searchParams }: { searchParams: Promise<Bu
         </div>
         <form className="flex flex-wrap items-center gap-2">
           <input type="hidden" name="visao" value={visao} />
+          {funilAtual && <input type="hidden" name="funil" value={funilAtual.id} />}
           <input name="q" defaultValue={q} placeholder="Negócio ou contato" className="h-10 w-44 rounded-[9px] border border-linha bg-white px-3 text-[13px]" />
           <select name="produto" defaultValue={produto} className={sel}><option value="">Todos os produtos</option>{produtos?.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select>
           <input name="ate" type="date" defaultValue={ate} title="Prazo até" className={sel} />

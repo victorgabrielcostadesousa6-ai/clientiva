@@ -38,13 +38,35 @@ export async function alternarFinanceiro(f: FormData) {
   return volta(error ? "Sem permissão para alterar." : undefined);
 }
 
-// ---- Etapas do funil (dono)
+// ---- Funis e etapas (dono)
+export async function criarFunil(f: FormData) {
+  const { supabase, empresaId } = await empresaAtual();
+  const nome = String(f.get("nome") ?? "").trim();
+  const modelo = String(f.get("modelo") ?? "vazio");
+  if (!empresaId || !nome) return volta("Informe o nome do funil.");
+  const { error } = await supabase.rpc("criar_funil_modelo", { p_empresa: empresaId, p_nome: nome, p_modelo: modelo });
+  return volta(error ? "Não foi possível criar o funil." : undefined);
+}
+export async function renomearFunil(id: string, f: FormData) {
+  const { supabase } = await empresaAtual();
+  const nome = String(f.get("nome") ?? "").trim().slice(0, 60);
+  if (nome) await supabase.from("funis").update({ nome }).eq("id", id);
+  return volta();
+}
+export async function apagarFunil(id: string) {
+  const { supabase } = await empresaAtual();
+  const { count } = await supabase.from("funis").select("id", { count: "exact", head: true });
+  if ((count ?? 0) <= 1) return volta("A empresa precisa ter pelo menos um funil.");
+  const { error } = await supabase.from("funis").delete().eq("id", id);
+  return volta(error ? "Este funil tem negócios. Mova-os para outro funil antes de apagar." : undefined);
+}
 export async function adicionarEtapa(f: FormData) {
   const { supabase, empresaId } = await empresaAtual();
   const nome = String(f.get("nome") ?? "").trim();
-  if (!empresaId || !nome) return volta();
-  const { data: ult } = await supabase.from("etapas_funil").select("ordem").order("ordem", { ascending: false }).limit(1).maybeSingle();
-  await supabase.from("etapas_funil").insert({ empresa_id: empresaId, nome, ordem: (ult?.ordem ?? 0) + 1, tipo: String(f.get("tipo") ?? "aberta") });
+  const funilId = String(f.get("funil_id") ?? "");
+  if (!empresaId || !nome || !funilId) return volta();
+  const { data: ult } = await supabase.from("etapas_funil").select("ordem").eq("funil_id", funilId).order("ordem", { ascending: false }).limit(1).maybeSingle();
+  await supabase.from("etapas_funil").insert({ empresa_id: empresaId, funil_id: funilId, nome, ordem: (ult?.ordem ?? 0) + 1, tipo: String(f.get("tipo") ?? "aberta") });
   return volta();
 }
 export async function renomearEtapa(id: string, f: FormData) {
@@ -55,7 +77,9 @@ export async function renomearEtapa(id: string, f: FormData) {
 }
 export async function moverEtapa(id: string, direcao: -1 | 1) {
   const { supabase } = await empresaAtual();
-  const { data: lista } = await supabase.from("etapas_funil").select("id, ordem").order("ordem");
+  const { data: atual } = await supabase.from("etapas_funil").select("funil_id").eq("id", id).maybeSingle();
+  if (!atual) return volta();
+  const { data: lista } = await supabase.from("etapas_funil").select("id, ordem").eq("funil_id", atual.funil_id).order("ordem");
   if (!lista) return volta();
   const i = lista.findIndex((e) => e.id === id);
   const j = i + direcao;
