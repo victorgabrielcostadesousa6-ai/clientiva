@@ -67,10 +67,10 @@ export default async function Painel({ searchParams }: { searchParams: Promise<{
 
       <div className="mb-10">
         <CartoesMetricas itens={[
-          { icone: "trofeu", titulo: "Vendido no mês", valor: moeda(vendido), cor: "var(--bronze)", fundo: "#f3e0e5", serie: serieDiaria(ganhos.map((n) => ({ data: n.fechado_em, valor: Number(n.valor) }))), nota: `${ganhos.length} negócio(s) ganho(s)` },
-          { icone: "contatos", titulo: "Leads novos no mês", valor: String(leads ?? 0), cor: "var(--bronze)", fundo: "#f5e5e9" },
-          { icone: "alvo", titulo: "Conversão", valor: `${conversao}%`, cor: "#c28a5a", fundo: "#f5e9d7", nota: fechados ? `${ganhos.length} ganhos de ${fechados} fechados` : "Sem negócios fechados no mês" },
-          { icone: "pasta", titulo: "Em aberto no funil", valor: moeda(abertas.reduce((s, a) => s + a.total, 0)), cor: "var(--grafite)", fundo: "#ebe2df", nota: `${abertas.reduce((s, a) => s + a.qtd, 0)} negócio(s)` },
+          { icone: "trofeu", titulo: "Vendido no mês", valor: moeda(vendido), numero: vendido, formato: "moeda", cor: "var(--bronze)", fundo: "#f3e0e5", serie: serieDiaria(ganhos.map((n) => ({ data: n.fechado_em, valor: Number(n.valor) }))), nota: `${ganhos.length} negócio(s) ganho(s)` },
+          { icone: "contatos", titulo: "Leads novos no mês", valor: String(leads ?? 0), numero: leads ?? 0, formato: "inteiro", cor: "var(--bronze)", fundo: "#f5e5e9" },
+          { icone: "alvo", titulo: "Conversão", valor: `${conversao}%`, numero: conversao, formato: "percent", cor: "#c28a5a", fundo: "#f5e9d7", nota: fechados ? `${ganhos.length} ganhos de ${fechados} fechados` : "Sem negócios fechados no mês" },
+          { icone: "pasta", titulo: "Em aberto no funil", valor: moeda(abertas.reduce((s, a) => s + a.total, 0)), numero: abertas.reduce((s, a) => s + a.total, 0), formato: "moeda", cor: "var(--grafite)", fundo: "#ebe2df", nota: `${abertas.reduce((s, a) => s + a.qtd, 0)} negócio(s)` },
         ]} />
       </div>
 

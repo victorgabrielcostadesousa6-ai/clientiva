@@ -141,3 +141,12 @@ export async function apagarCampo(id: string) {
   await supabase.from("campos_personalizados").delete().eq("id", id);
   return volta();
 }
+
+// ---- Logo da empresa (dono)
+export async function salvarLogo(f: FormData) {
+  const { supabase, empresaId } = await empresaAtual();
+  const logo = String(f.get("logo") ?? "");
+  if (!empresaId || !["original", "orbita", "estrela", "elo"].includes(logo)) return volta();
+  const { error } = await supabase.from("empresas").update({ logo: logo === "original" ? null : logo }).eq("id", empresaId);
+  return volta(error ? "Sem permissão para alterar a logo." : undefined);
+}

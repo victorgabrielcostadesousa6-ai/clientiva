@@ -1,4 +1,5 @@
 import { Icone } from "@/components/icones";
+import { ValorAnimado } from "@/components/valor-animado";
 
 export const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: v % 1 ? 2 : 0 });
 
@@ -25,7 +26,7 @@ function Minigrafico({ valores, cor }: { valores: number[]; cor: string }) {
   );
 }
 
-export type Metrica = { icone: string; titulo: string; valor: string; cor: string; fundo: string; serie?: number[]; nota?: string };
+export type Metrica = { icone: string; titulo: string; valor: string; cor: string; fundo: string; serie?: number[]; nota?: string; numero?: number; formato?: "moeda" | "inteiro" | "percent" };
 
 export function CartoesMetricas({ itens }: { itens: Metrica[] }) {
   return (
@@ -37,7 +38,7 @@ export function CartoesMetricas({ itens }: { itens: Metrica[] }) {
             {m.titulo}
           </div>
           {m.serie && <Minigrafico valores={m.serie} cor={m.cor} />}
-          <strong className="relative mt-2.5 block w-fit max-w-full bg-card pr-1 text-[clamp(22px,1.8vw,32px)] font-semibold tracking-tight tabular-nums">{m.valor}</strong>
+          <strong className="relative mt-2.5 block w-fit max-w-full bg-card pr-1 text-[clamp(22px,1.8vw,32px)] font-semibold tracking-tight tabular-nums">{m.numero !== undefined && m.formato ? <ValorAnimado numero={m.numero} formato={m.formato} /> : m.valor}</strong>
           {m.nota && <p className="mt-1 text-xs text-suave">{m.nota}</p>}
         </div>
       ))}
@@ -54,9 +55,9 @@ export function metricasDoFunil(negocios: N[]): Metrica[] {
   const conv = fechados ? ((ganhos.length * 100) / fechados).toFixed(1).replace(".", ",") + "%" : "—";
   const soma = (a: N[]) => a.reduce((s, n) => s + Number(n.valor), 0);
   return [
-    { icone: "pasta", titulo: "Negócios abertos", valor: String(abertos.length), cor: "var(--bronze)", fundo: "#f5e5e9", serie: serieDiaria(abertos.map((n) => ({ data: n.criado_em, valor: 1 }))), nota: "criados por dia, 14 dias" },
-    { icone: "financeiro", titulo: "Valor em aberto", valor: moeda(soma(abertos)), cor: "var(--bronze)", fundo: "#f3e0e5", serie: serieDiaria(abertos.map((n) => ({ data: n.criado_em, valor: Number(n.valor) }))) },
-    { icone: "trofeu", titulo: "Valor ganho", valor: moeda(soma(ganhos)), cor: "var(--grafite)", fundo: "", serie: serieDiaria(ganhos.map((n) => ({ data: n.fechado_em, valor: Number(n.valor) }))) },
-    { icone: "alvo", titulo: "Taxa de conversão", valor: conv, cor: "#c28a5a", fundo: "#f5e9d7", nota: fechados ? `${ganhos.length} ganhos de ${fechados} fechados` : "Sem negócios fechados" },
+    { icone: "pasta", titulo: "Negócios abertos", valor: String(abertos.length), numero: abertos.length, formato: "inteiro", cor: "var(--bronze)", fundo: "#f5e5e9", serie: serieDiaria(abertos.map((n) => ({ data: n.criado_em, valor: 1 }))), nota: "criados por dia, 14 dias" },
+    { icone: "financeiro", titulo: "Valor em aberto", valor: moeda(soma(abertos)), numero: soma(abertos), formato: "moeda", cor: "var(--bronze)", fundo: "#f3e0e5", serie: serieDiaria(abertos.map((n) => ({ data: n.criado_em, valor: Number(n.valor) }))) },
+    { icone: "trofeu", titulo: "Valor ganho", valor: moeda(soma(ganhos)), numero: soma(ganhos), formato: "moeda", cor: "var(--grafite)", fundo: "", serie: serieDiaria(ganhos.map((n) => ({ data: n.fechado_em, valor: Number(n.valor) }))) },
+    { icone: "alvo", titulo: "Taxa de conversão", valor: conv, numero: fechados ? (ganhos.length * 100) / fechados : undefined, formato: "percent", cor: "#c28a5a", fundo: "#f5e9d7", nota: fechados ? `${ganhos.length} ganhos de ${fechados} fechados` : "Sem negócios fechados" },
   ];
 }

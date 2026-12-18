@@ -8,8 +8,8 @@ import { MenuLateral } from "@/components/menu-lateral";
 
 const nomes: Record<string, string> = { "": "Hoje", contatos: "Contatos", funil: "Funil de vendas", painel: "Painel", financeiro: "Financeiro", configuracoes: "Configurações", admin: "Administração", busca: "Busca" };
 
-export function CasaApp({ empresa, sair, ehAdmin, financeiro, pendentes, escuro, children }: {
-  escuro: boolean; empresa: string; sair: () => Promise<void>; ehAdmin?: boolean; financeiro?: boolean; pendentes: number; children: React.ReactNode;
+export function CasaApp({ empresa, sair, ehAdmin, financeiro, pendentes, escuro, logo, children }: {
+  escuro: boolean; logo?: string | null; empresa: string; sair: () => Promise<void>; ehAdmin?: boolean; financeiro?: boolean; pendentes: number; children: React.ReactNode;
 }) {
   const [aberto, setAberto] = useState(false);
   const [recolhido, setRecolhido] = useState(false);
@@ -47,17 +47,17 @@ export function CasaApp({ empresa, sair, ehAdmin, financeiro, pendentes, escuro,
   return (
     <div className="min-h-screen">
       <div className={recolhido ? "min-[1151px]:hidden" : ""}>
-        <MenuLateral empresa={empresa} sair={sair} ehAdmin={ehAdmin} financeiro={financeiro} pendentes={pendentes} escuro={escuro} aberto={aberto} fechar={() => setAberto(false)} />
+        <MenuLateral empresa={empresa} sair={sair} ehAdmin={ehAdmin} financeiro={financeiro} pendentes={pendentes} escuro={escuro} logo={logo} aberto={aberto} fechar={() => setAberto(false)} />
       </div>
       <div className={lateral ? "min-[1151px]:ml-[222px]" : ""}>
-        <header className="sticky top-0 z-10 flex h-[68px] items-center justify-between gap-3 border-b border-linha bg-card px-[3%]">
+        <header className="vidro-cabecalho cabecalho-entra sticky top-0 z-10 flex h-16 items-center justify-between gap-3 border-b border-white/60 px-[3%] shadow-[inset_0_-1px_0_rgba(120,31,62,.07)]">
           <div className="flex items-center gap-2">
             <button onClick={alternar} aria-label="Alternar menu" className="grid h-8 w-8 place-items-center rounded-lg text-suave hover:bg-areia"><Icone nome="painelLado" /></button>
             <span className="flex items-center gap-1 text-sm text-suave max-sm:hidden">Comercial <Icone nome="direita" className="h-4 w-4" /></span>
             <b className="text-sm">{tela}</b>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={() => setBusca(true)} className="flex h-10 w-[clamp(120px,23vw,360px)] items-center gap-2 rounded-[9px] border border-linha bg-marfim px-3 text-sm text-suave hover:bg-areia">
+            <button onClick={() => setBusca(true)} className="flex h-10 w-[clamp(120px,23vw,360px)] items-center gap-2 rounded-[9px] border border-linha bg-white px-3 text-sm text-suave">
               <Icone nome="busca" /> <span className="max-sm:hidden">Buscar em tudo</span>
               <kbd className="ml-auto rounded border border-linha bg-white px-1.5 py-0.5 text-[11px] max-sm:hidden">Ctrl K</kbd>
             </button>
@@ -67,30 +67,45 @@ export function CasaApp({ empresa, sair, ehAdmin, financeiro, pendentes, escuro,
             </Link>
           </div>
         </header>
-        <main className="mx-auto max-w-[1680px] px-[3%] pb-12 pt-7 max-sm:px-4">{children}</main>
+        <main key={caminho} className="pagina mx-auto max-w-[1680px] px-[3%] pb-12 pt-7 max-sm:px-4">{children}</main>
       </div>
-      {ajuda && (
-        <div className="fixed inset-0 z-40 grid place-items-start bg-[#0c1c3361] p-4 pt-[12vh] backdrop-blur-[3px]" onClick={() => setAjuda(false)}>
-          <div onClick={(e) => e.stopPropagation()} className="mx-auto w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-            <h2 className="mb-4 text-lg font-semibold">Atalhos do teclado</h2>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-              {[["Ctrl K  ou  /", "Buscar em tudo"], ["g depois h", "Hoje"], ["g depois c", "Contatos"], ["g depois f", "Funil"], ["g depois p", "Painel"], ["g depois n", "Novo negócio"], ["g depois k", "Novo contato"], ["g depois s", "Configurações"], ["?", "Mostrar esta ajuda"], ["Esc", "Fechar janelas"]].map(([t, d]) => (
-                <div key={t} className="contents"><dt><kbd className="rounded border border-linha bg-marfim px-1.5 py-0.5 text-xs">{t}</kbd></dt><dd className="text-suave">{d}</dd></div>
-              ))}
-            </dl>
-          </div>
+      <Janela aberta={ajuda} aoFechar={() => setAjuda(false)} topo="12vh">
+        <div className="mx-auto w-full max-w-md rounded-2xl border border-linha bg-card p-6 shadow-2xl">
+          <h2 className="mb-4 text-lg font-semibold">Atalhos do teclado</h2>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+            {[["Ctrl K  ou  /", "Buscar em tudo"], ["g depois h", "Hoje"], ["g depois c", "Contatos"], ["g depois f", "Funil"], ["g depois p", "Painel"], ["g depois n", "Novo negócio"], ["g depois k", "Novo contato"], ["g depois s", "Configurações"], ["?", "Mostrar esta ajuda"], ["Esc", "Fechar janelas"]].map(([t, d]) => (
+              <div key={t} className="contents"><dt><kbd className="rounded border border-linha bg-marfim px-1.5 py-0.5 text-xs">{t}</kbd></dt><dd className="text-suave">{d}</dd></div>
+            ))}
+          </dl>
         </div>
-      )}
-      {busca && (
-        <div className="fixed inset-0 z-40 grid place-items-start bg-[#0c1c3361] p-4 pt-[15vh] backdrop-blur-[3px]" onClick={() => setBusca(false)}>
-          <form onClick={(e) => e.stopPropagation()} className="mx-auto w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl"
-            onSubmit={(e) => { e.preventDefault(); const q = campo.current?.value.trim(); if (q) { setBusca(false); router.push(`/busca?q=${encodeURIComponent(q)}`); } }}>
-            <h2 className="mb-3 text-lg font-semibold">Buscar em tudo</h2>
-            <input ref={campo} placeholder="Contatos, negócios ou tarefas" className="h-10 w-full rounded-[9px] border border-linha px-3 text-sm outline-none focus:border-champanhe" />
-            <p className="mt-2 text-xs text-suave">Pressione Enter para buscar · Esc para fechar</p>
-          </form>
-        </div>
-      )}
+      </Janela>
+      <Janela aberta={busca} aoFechar={() => setBusca(false)} topo="15vh">
+        <form className="mx-auto w-full max-w-md rounded-2xl border border-linha bg-card p-5 shadow-2xl"
+          onSubmit={(e) => { e.preventDefault(); const q = campo.current?.value.trim(); if (q) { setBusca(false); router.push(`/busca?q=${encodeURIComponent(q)}`); } }}>
+          <h2 className="mb-3 text-lg font-semibold">Buscar em tudo</h2>
+          <input ref={campo} autoFocus placeholder="Contatos, negócios ou tarefas" className="h-10 w-full rounded-[9px] border border-linha bg-white px-3 text-sm outline-none focus:border-champanhe" />
+          <p className="mt-2 text-xs text-suave">Pressione Enter para buscar · Esc para fechar</p>
+        </form>
+      </Janela>
+    </div>
+  );
+}
+
+// Janela com entrada e saída animadas
+function Janela({ aberta, aoFechar, topo, children }: { aberta: boolean; aoFechar: () => void; topo: string; children: React.ReactNode }) {
+  const [montada, setMontada] = useState(aberta);
+  const [saindo, setSaindo] = useState(false);
+  useEffect(() => {
+    if (aberta) { setMontada(true); setSaindo(false); return; }
+    if (!montada) return;
+    setSaindo(true);
+    const t = setTimeout(() => { setMontada(false); setSaindo(false); }, 200);
+    return () => clearTimeout(t);
+  }, [aberta, montada]);
+  if (!montada) return null;
+  return (
+    <div className={`fixed inset-0 z-40 p-4 bg-[rgba(33,26,27,.42)] backdrop-blur-[3px] ${saindo ? "fundo-sai" : "fundo-entra"}`} style={{ paddingTop: topo }} onClick={aoFechar}>
+      <div className={saindo ? "dialogo-sai" : "dialogo-entra"} onClick={(e) => e.stopPropagation()}>{children}</div>
     </div>
   );
 }

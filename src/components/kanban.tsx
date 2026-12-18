@@ -1,6 +1,6 @@
 "use client";
 // Quadro Kanban: arraste um cartão para outra coluna para mudar a etapa.
-import { useState, useTransition } from "react";
+import { useLayoutEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { moverNegocio } from "@/app/(app)/funil/actions";
 import { moeda } from "@/components/metricas";
@@ -23,10 +23,41 @@ export function Kanban({ etapas, negocios: inicial }: { etapas: Etapa[]; negocio
   const [, iniciar] = useTransition();
   const hoje = new Date(Date.now() - 4 * 3600e3).toISOString().slice(0, 10);
 
+  const refs = useRef(new Map<string, HTMLElement>());
+  const posicoes = useRef<Map<string, DOMRect> | null>(null);
+  const [arrastando, setArrastando] = useState<string | null>(null);
+  const [ganho, setGanho] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<string | null>(null);
+
+  // FLIP: os cartões deslizam da posição antiga para a nova
+  useLayoutEffect(() => {
+    const antes = posicoes.current;
+    if (!antes) return;
+    posicoes.current = null;
+    refs.current.forEach((el, id) => {
+      const b = antes.get(id);
+      if (!b) return;
+      const r = el.getBoundingClientRect();
+      const dx = b.left - r.left, dy = b.top - r.top;
+      if (!dx && !dy) return;
+      el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "none" }], { duration: 440, easing: "cubic-bezier(.2,.8,.2,1)" });
+    });
+  }, [negocios]);
+
   function soltar(etapaId: string, id: string) {
     setSobre(null);
+    setArrastando(null);
     const antes = negocios;
     if (!id || antes.find((n) => n.id === id)?.etapa_id === etapaId) return;
+    const m = new Map<string, DOMRect>();
+    refs.current.forEach((el, k) => m.set(k, el.getBoundingClientRect()));
+    posicoes.current = m;
+    const destino = etapas.find((e) => e.id === etapaId);
+    if (destino?.tipo === "ganho") {
+      const n = antes.find((x) => x.id === id);
+      setGanho(id); setAviso(`Negócio ganho! ${n ? moeda(n.valor) : ""}`);
+      setTimeout(() => setGanho(null), 1400); setTimeout(() => setAviso(null), 3300);
+    }
     setNegocios(antes.map((n) => (n.id === id ? { ...n, etapa_id: etapaId } : n)));
     iniciar(async () => {
       const r = await moverNegocio(id, etapaId);
@@ -55,8 +86,9 @@ export function Kanban({ etapas, negocios: inicial }: { etapas: Etapa[]; negocio
               <p className="ml-4 mt-1 text-[13px] text-suave tabular-nums">{moeda(total)}</p>
             </div>
             {itens.map((n) => (
-              <article key={n.id} draggable onDragStart={(ev) => ev.dataTransfer.setData("text/plain", n.id)}
-                className="mb-2.5 cursor-grab rounded-[13px] border border-linha bg-card p-[14px_15px_15px] shadow-[0_2px_4px_rgba(25,47,73,0.03)] hover:-translate-y-0.5 hover:shadow-[0_5px_14px_rgba(23,46,68,0.08)] active:cursor-grabbing">
+              <article key={n.id} draggable ref={(el) => { if (el) refs.current.set(n.id, el); else refs.current.delete(n.id); }}
+                onDragStart={(ev) => { ev.dataTransfer.setData("text/plain", n.id); setArrastando(n.id); }} onDragEnd={() => setArrastando(null)}
+                className={`${ganho === n.id ? "cartao-ganho " : ""}${arrastando === n.id ? "scale-[.97] border-dashed opacity-35 " : ""}mb-2.5 cursor-grab rounded-[13px] border border-linha bg-card p-[14px_15px_15px] shadow-[0_2px_4px_rgba(25,47,73,0.03)] hover:-translate-y-0.5 hover:shadow-[0_5px_14px_rgba(23,46,68,0.08)] active:cursor-grabbing`}>
                 <Link href={`/funil/${n.id}`} draggable={false} className="block">
                   {n.tag && <span className="rounded-md bg-lavanda px-2 py-1 text-[11px] font-semibold text-champanhe">{n.tag}</span>}
                   <b className="mb-2 mt-3 block text-[15px] font-semibold leading-snug">{n.titulo}</b>
@@ -77,6 +109,9 @@ export function Kanban({ etapas, negocios: inicial }: { etapas: Etapa[]; negocio
           </section>
         );
       })}
+      <div role="status" aria-live="polite" className={`aviso fixed bottom-6 left-1/2 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-2.5 rounded-[14px] border border-white/10 bg-[rgba(33,26,27,.9)] px-4 py-3 font-medium text-[#fbf5e9] shadow-2xl backdrop-blur-xl pointer-events-none ${aviso ? "-translate-x-1/2 opacity-100" : "-translate-x-1/2 translate-y-4 scale-95 opacity-0"}`}>
+        <Icone nome="trofeu" className="h-[18px] w-[18px] text-[#76d6a3]" />{aviso}
+      </div>
     </div>
   );
 }

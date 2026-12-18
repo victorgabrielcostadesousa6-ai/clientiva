@@ -3,6 +3,7 @@ import { cookies, headers } from "next/headers";
 import * as a from "./actions";
 import { definirTema } from "../tema-actions";
 import { mesAtual } from "@/lib/datas";
+import { Logo, LOGOS } from "@/components/logo";
 
 const caixa = "rounded-lg border border-linha bg-white px-3 py-2 text-sm outline-none focus:border-champanhe";
 const botao = "rounded-lg bg-champanhe px-4 py-2 text-sm font-medium text-grafite hover:opacity-90";
@@ -12,7 +13,7 @@ const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", curr
 
 export default async function Configuracoes({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
   const { erro } = await searchParams;
-  const { supabase, papel, empresaId, empresaNome, financeiro } = await empresaAtual();
+  const { supabase, papel, empresaId, empresaNome, financeiro, logo } = await empresaAtual();
   const dono = papel === "dono";
   const gerencia = dono || papel === "gestor";
 
@@ -45,6 +46,26 @@ export default async function Configuracoes({ searchParams }: { searchParams: Pr
           <span className="text-sm text-bronze">Tema atual: {escuro ? "escuro" : "claro"} (salvo na sua conta)</span>
         </form>
       </section>
+
+      {dono && empresaId && (
+        <section className="mb-10">
+          <h2 className="mb-3 text-base font-semibold">Logo no menu</h2>
+          <form action={a.salvarLogo} className="max-w-2xl">
+            <div className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {LOGOS.map((l) => (
+                <label key={l.id} className="cursor-pointer">
+                  <input type="radio" name="logo" value={l.id} defaultChecked={(logo ?? "original") === l.id} className="peer sr-only" />
+                  <span className="block rounded-xl border border-linha bg-[#211a1b] p-3 text-center peer-checked:border-champanhe peer-checked:ring-2 peer-checked:ring-champanhe peer-focus-visible:ring-2">
+                    <span className="flex h-10 items-center justify-center"><Logo tipo={l.id === "original" ? null : l.id} className="h-8" /></span>
+                    <span className="mt-1 block text-xs text-[#dac8c4]">{l.nome}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            <button className={botao}>Salvar logo</button>
+          </form>
+        </section>
+      )}
 
       {dono && empresaId && (
         <section className="mb-10">
