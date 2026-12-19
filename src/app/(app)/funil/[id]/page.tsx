@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { empresaAtual } from "@/lib/empresa";
 import { NegocioForm } from "@/components/negocio-form";
@@ -10,7 +10,7 @@ export default async function EditarNegocio({ params }: { params: Promise<{ id: 
   const { supabase } = await empresaAtual();
   // O RLS devolve vazio se o negócio for de outra empresa.
   const { data: n } = await supabase.from("negocios").select("id, titulo, contato_id, produto_id, valor, etapa_id, data_prevista, status, motivo_perda").eq("id", id).maybeSingle();
-  if (!n) notFound();
+  if (!n) redirect("/funil?aviso=nao-encontrado");
   const [c, p, e, f] = await Promise.all([
     supabase.from("contatos").select("id, nome").order("nome"),
     supabase.from("produtos").select("id, nome, valor_padrao").order("nome"),

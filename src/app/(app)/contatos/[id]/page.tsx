@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { empresaAtual, linkWhatsapp } from "@/lib/empresa";
 import { ContatoForm } from "@/components/contato-form";
@@ -16,7 +16,7 @@ export default async function DetalheContato({ params }: { params: Promise<{ id:
   const mascarar = (d: string | null) => (d ? d.replace(/\d(?=(?:\D*\d){2})/g, "•") : null);
   // O RLS devolve vazio se o contato for de outra empresa.
   const { data: contato } = await supabase.from("contatos").select("*").eq("id", id).maybeSingle();
-  if (!contato) notFound();
+  if (!contato) redirect("/contatos?aviso=nao-encontrado");
   const { data: orgs } = await supabase.from("organizacoes").select("id, nome").order("nome");
   const { data: origens } = await supabase.from("origens").select("id, nome").order("nome");
   const { data: camposDef } = await supabase.from("campos_personalizados").select("id, nome, tipo").order("ordem");

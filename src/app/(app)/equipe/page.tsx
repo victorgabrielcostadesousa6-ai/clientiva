@@ -8,7 +8,7 @@ const quando = (iso: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: "Am
 export default async function TarefasDaEquipe({ searchParams }: { searchParams: Promise<{ resp?: string }> }) {
   const { resp = "" } = await searchParams;
   const { supabase, papel } = await empresaAtual();
-  if (papel !== "dono" && papel !== "gestor") redirect("/");
+  if (papel !== "dono" && papel !== "gestor") redirect("/voltar");
   let q = supabase.from("tarefas").select("id, titulo, data_hora, responsavel_id, contato_id, contatos(nome)").eq("concluida", false).order("data_hora").limit(500);
   if (resp) q = q.eq("responsavel_id", resp);
   const [{ data: tarefas }, { data: membros }] = await Promise.all([q, supabase.from("membros").select("usuario_id, nome, papel").order("nome")]);

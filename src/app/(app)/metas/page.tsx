@@ -18,7 +18,7 @@ function Barra({ vendido, meta }: { vendido: number; meta: number }) {
 
 export default async function Metas() {
   const { supabase, usuarioId, empresaId, papel } = await empresaAtual();
-  if (!empresaId) redirect("/");
+  if (!empresaId) redirect("/voltar");
   const gerencia = papel === "dono" || papel === "gestor";
   const { inicio, fim, nome } = mesAtual();
   const mesISO = inicio.toISOString().slice(0, 7) + "-01";

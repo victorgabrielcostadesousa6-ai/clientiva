@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { empresaAtual } from "@/lib/empresa";
 import { responder, registrarEntrada, transferir, alterarStatus, assumir, criarNegocioDaConversa } from "../actions";
@@ -12,7 +12,7 @@ export default async function Conversa({ params, searchParams }: { params: Promi
   const { supabase, usuarioId, papel } = await empresaAtual();
   // O RLS devolve vazio para conversa de outra empresa ou de outro vendedor.
   const { data: c } = await supabase.from("conversas").select("id, canal, assunto, status, responsavel_id, nao_lida, contato_id, contatos(nome, email, telefone)").eq("id", id).maybeSingle();
-  if (!c) notFound();
+  if (!c) redirect("/caixa?aviso=nao-encontrado");
   if (c.nao_lida) await supabase.from("conversas").update({ nao_lida: false }).eq("id", id);
   const [{ data: msgs }, { data: membros }] = await Promise.all([
     supabase.from("mensagens").select("id, direcao, texto, criado_em, status_envio").eq("conversa_id", id).order("criado_em"),

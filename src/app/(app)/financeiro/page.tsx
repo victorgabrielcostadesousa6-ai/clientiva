@@ -8,7 +8,7 @@ const caixa = "rounded-lg border border-linha bg-white px-3 py-2 text-sm outline
 
 export default async function Financeiro() {
   const { supabase, financeiro } = await empresaAtual();
-  if (!financeiro) redirect("/");
+  if (!financeiro) redirect("/voltar");
   const { data: lanc } = await supabase.from("lancamentos").select("id, tipo, descricao, categoria, valor, data, pago").order("data", { ascending: false }).limit(300);
   const mes = mesAtual().inicio.toISOString().slice(0, 7);
   const doMes = (lanc ?? []).filter((l) => l.data.startsWith(mes));

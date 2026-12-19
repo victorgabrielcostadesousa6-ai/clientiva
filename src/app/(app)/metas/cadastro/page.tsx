@@ -11,7 +11,7 @@ const vizinho = (mes: string, d: number) => { const [a, m] = mes.split("-").map(
 export default async function CadastroMetas({ searchParams }: { searchParams: Promise<{ mes?: string }> }) {
   const { mes: mesQ } = await searchParams;
   const { supabase, empresaId, papel } = await empresaAtual();
-  if (!empresaId || (papel !== "dono" && papel !== "gestor")) redirect("/");
+  if (!empresaId || (papel !== "dono" && papel !== "gestor")) redirect("/voltar");
   const padrao = mesAtual().inicio.toISOString().slice(0, 7);
   const mes = mesQ && /^\d{4}-\d{2}$/.test(mesQ) ? mesQ : padrao;
   const nomeMes = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${mes}-01T00:00:00Z`));

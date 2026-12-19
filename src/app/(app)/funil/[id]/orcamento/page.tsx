@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { empresaAtual } from "@/lib/empresa";
 import { BotaoImprimir } from "@/components/botao-imprimir";
@@ -11,7 +11,7 @@ export default async function Orcamento({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   const { supabase, empresaNome } = await empresaAtual();
   const { data: n } = await supabase.from("negocios").select("id, titulo, contatos(nome, email, telefone, organizacoes(nome))").eq("id", id).maybeSingle();
-  if (!n) notFound();
+  if (!n) redirect("/funil?aviso=nao-encontrado");
   const { data: o } = await supabase.from("orcamentos").select("id, numero, validade, desconto, observacoes, criado_em").eq("negocio_id", id).maybeSingle();
   if (!o) {
     return (

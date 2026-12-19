@@ -7,7 +7,7 @@ const pct = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
 
 export default async function Desempenho() {
   const { supabase, empresaId, papel } = await empresaAtual();
-  if (!empresaId || (papel !== "dono" && papel !== "gestor")) redirect("/");
+  if (!empresaId || (papel !== "dono" && papel !== "gestor")) redirect("/voltar");
   const d = await carregar(supabase);
   const r = resumoPorVendedor(d);
   const mes = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "America/Cuiaba" }).format(d.p.inicio);

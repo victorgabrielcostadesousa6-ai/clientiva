@@ -8,7 +8,7 @@ const TABELAS: Record<string, string> = { contatos: "contato", negocios: "negóc
 export default async function Auditoria({ searchParams }: { searchParams: Promise<{ acao?: string }> }) {
   const { acao } = await searchParams;
   const { supabase, empresaId, papel } = await empresaAtual();
-  if (!empresaId || papel !== "dono") redirect("/");
+  if (!empresaId || papel !== "dono") redirect("/voltar");
   let q = supabase.from("auditoria").select("id, usuario_id, acao, tabela, detalhe, ip, criado_em").eq("empresa_id", empresaId).order("criado_em", { ascending: false }).limit(300);
   if (acao && ACOES[acao]) q = q.eq("acao", acao);
   const [{ data: logs }, { data: membros }] = await Promise.all([q, supabase.from("membros").select("usuario_id, nome").eq("empresa_id", empresaId)]);

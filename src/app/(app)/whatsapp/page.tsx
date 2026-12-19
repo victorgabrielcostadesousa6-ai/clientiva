@@ -4,7 +4,7 @@ import { salvarAgente, adicionarRegra, apagarRegra, salvarCanal, simularMensagem
 
 export default async function Agente() {
   const { supabase, papel } = await empresaAtual();
-  if (papel !== "dono") redirect("/");
+  if (papel !== "dono") redirect("/voltar");
   const [{ data: canal }, { data: cfg }, { data: regras }, { data: modelos }] = await Promise.all([
     supabase.from("whatsapp_canais").select("modo, phone_number_id, waba_id, numero, ativo").maybeSingle(),
     supabase.from("agente_whatsapp").select("*").maybeSingle(),

@@ -7,7 +7,7 @@ import { BotaoImprimir } from "@/components/botao-imprimir";
 export default async function Relatorios({ searchParams }: { searchParams: Promise<{ tipo?: string; de?: string; ate?: string; v?: string }> }) {
   const q = await searchParams;
   const { supabase, empresaId, papel } = await empresaAtual();
-  if (!empresaId || (papel !== "dono" && papel !== "gestor")) redirect("/");
+  if (!empresaId || (papel !== "dono" && papel !== "gestor")) redirect("/voltar");
   const tipo = (TIPOS.find((t) => t.id === q.tipo)?.id ?? "resumo") as TipoRel;
   const d = await carregar(supabase, q.de, q.ate, q.v || undefined);
   const { data: todos } = await supabase.from("membros").select("usuario_id, nome").order("nome");

@@ -10,7 +10,7 @@ const moeda = (v: number) => v.toLocaleString("pt-BR", { style: "currency", curr
 
 export default async function Vendedores() {
   const { supabase, papel } = await empresaAtual();
-  if (papel !== "dono" && papel !== "gestor") redirect("/");
+  if (papel !== "dono" && papel !== "gestor") redirect("/voltar");
   const dono = papel === "dono";
   const gerencia = true;
   const { inicio, fim, nome } = mesAtual();

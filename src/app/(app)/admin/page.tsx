@@ -9,7 +9,7 @@ const caixa = "rounded-lg border border-linha bg-white px-3 py-2 text-sm outline
 export default async function Admin({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
   const { erro } = await searchParams;
   const { supabase, ehAdmin } = await empresaAtual();
-  if (!ehAdmin) redirect("/");
+  if (!ehAdmin) redirect("/voltar");
   // A administração enxerga todas as empresas (política do banco para administradores).
   const { data: empresas } = await supabase.from("empresas").select("id, nome, plano, ativa, criado_em").order("criado_em", { ascending: false });
   const { data: convites } = await supabase.from("convites").select("empresa_id, email, aceito, token, expira_em").eq("papel", "dono");
